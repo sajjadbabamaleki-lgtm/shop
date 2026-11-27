@@ -32,6 +32,8 @@
                 <a class="vp-cart-keep" href="{{ storefront_route('shop') }}">ادامه خرید</a>
             </div>
 
+            @include('promo.torobpay-codes', ['inset' => true])
+
             @if (session('status'))
                 <p class="vp-note is-good">{{ session('status') }}</p>
             @endif

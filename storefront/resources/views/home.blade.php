@@ -11,6 +11,8 @@
 @section('content')
     @include('home.stories')
     @include('home.hero')
+    {{-- ترب‌پی's Black Friday codes; draws nothing outside ۱–۱۰ آذر. --}}
+    @include('promo.torobpay-codes')
     @include('home.categories')
     @include('home.dice')
     {{-- «بالای بخش حراج پله ای» — above 992. On a phone it is drawn under

@@ -5,6 +5,7 @@ namespace App\Support\Checkout;
 use App\Models\Cart;
 use App\Models\DiscountCode;
 use App\Models\DiscountRedemption;
+use App\Support\Promo\TorobPayCampaign;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Session\Session;
 
@@ -72,6 +73,11 @@ class Discounts
             ->usableAt($this->tenant->id())
             ->where('code', $typed)
             ->first();
+
+        if ($code === null && TorobPayCampaign::owns($typed)) {
+            // ترب‌پی's Black Friday code, typed where the banner says not to.
+            return array_merge($none, ['problem' => 'این کد مخصوص درگاه قسطی ترب‌پی است؛ هنگام پرداخت، در صفحهٔ ترب‌پی وارد کنید.']);
+        }
 
         if ($code === null) {
             return array_merge($none, ['problem' => 'این کد شناخته نشد.']);

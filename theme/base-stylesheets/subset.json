@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "0f9e81b51a1d0ee0edadfed8975b8a0d5ef2d8987e9da60b7ea14fe4d88ca883",
-  "words": 7925,
+  "vocabulary": "65831be719270e578027540ad0f1e6c4e4a1388b0e0dd2eb6766fc3205db32eb",
+  "words": 7956,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -91,6 +91,7 @@
     "storefront/resources/views/partials/mobile-menu.blade.php",
     "storefront/resources/views/partials/scripts.blade.php",
     "storefront/resources/views/partials/whatsapp.blade.php",
+    "storefront/resources/views/promo/torobpay-codes.blade.php",
     "storefront/resources/views/shop/account-enter.blade.php",
     "storefront/resources/views/shop/account.blade.php",
     "storefront/resources/views/shop/birth-date.blade.php",

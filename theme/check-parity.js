@@ -82,7 +82,10 @@ async function shoot(browser, url, width, file) {
     // «فروشگاه» above the stepped sale is the third, and for the same reason:
     // its eight cards are the live catalogue, and a static copy of them would
     // be a catalogue invented for the preview.
-    document.querySelectorAll('.vp-home-reviews, .vp-home-arts, .vp-homeshop-area')
+    //
+    // ترب‌پی's Black Friday codes are the fourth: dated, and drawn only where
+    // that gateway is configured, so the preview has no copy of them.
+    document.querySelectorAll('.vp-home-reviews, .vp-home-arts, .vp-homeshop-area, .vp-tpcamp-area')
         .forEach((el) => { el.style.display = 'none'; });
 
     // **The daily deal's countdown, stopped and zeroed on both pages.**

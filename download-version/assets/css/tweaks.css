@@ -26571,6 +26571,175 @@ body.shoe-shop {
   }
 }
 
+/* ترب‌پی's Black Friday codes — «باید بزنیم توی وبسایت، بصورت بنر ولی کدا
+   باید قابل کپی باشه … فقط رو درگاه قسطی ترب‌پی فعاله».
+
+   A dark pane, because the campaign is Black Friday and the rest of the page
+   is white: on white it would be one more card. The ink is the pane tint's
+   own rgb(16,17,17), so it is this shop's black rather than a new one.
+   Colours on it, measured against #101111: white 18.9:1, the code's lit gold
+   #EFC94F 11.6:1, the muted lines at 72% white 10.4:1, the «فقط ترب‌پی» line
+   in lit gold 11.6:1. The copy button is the button rule from «گلد سبز» —
+   the fill-to-lit gradient, white text — and turns flat lit gold with ink
+   text when it has copied, so the state change is not colour alone (the
+   word changes too).
+
+   Two codes side by side from 768; stacked below it, where 390 leaves each
+   code 320px and the code and its button still share one line. Inset on the
+   basket, where the panel already gives the margins.
+
+   The code is a <span> and not a <code>: the RTL Bootstrap ships
+   `code { direction: rtl; unicode-bidi: bidi-override }`, which drew TP15PUS
+   as SUP51PT on screen while the clipboard got it right — measured in the
+   first render. `direction: ltr` with `isolate` keeps the Latin run whole. */
+.vp-tpcamp-area {
+  padding: 28px 0 8px;
+}
+
+.vp-tpcamp-area.is-inset {
+  padding: 0 0 20px;
+}
+
+.vp-tpcamp {
+  background: #101111;
+  color: #FFFFFF;
+  border-radius: 24px;
+  padding: 24px 20px;
+  font-family: 'Vazirmatn', var(--body-font);
+}
+
+.vp-tpcamp-eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vp-gold-lit);
+}
+
+.vp-tpcamp-title {
+  margin: 0;
+  font-family: 'Vazirmatn', var(--body-font);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #FFFFFF;
+}
+
+.vp-tpcamp-only {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 4px 12px;
+  border: 1px solid rgba(239, 201, 79, 0.55);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vp-gold-lit);
+}
+
+.vp-tpcamp-codes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-tpcamp-code {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.vp-tpcamp-off {
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.vp-tpcamp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.vp-tpcamp-text {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px dashed rgba(239, 201, 79, 0.6);
+  border-radius: 12px;
+  background: transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--vp-gold-lit);
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.vp-tpcamp-copy {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--vp-gold-fill), var(--vp-gold-lit));
+  font-family: 'Vazirmatn', var(--body-font);
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.vp-tpcamp-copy:hover {
+  filter: brightness(1.04);
+}
+
+.vp-tpcamp-copy:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+.vp-tpcamp-copy.is-done {
+  background: var(--vp-gold-lit);
+  color: #101111;
+}
+
+.vp-tpcamp-min {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.vp-tpcamp-how {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (min-width: 768px) {
+  .vp-tpcamp {
+    padding: 28px 32px;
+  }
+
+  .vp-tpcamp-title {
+    font-size: 26px;
+  }
+
+  .vp-tpcamp-codes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 :root {
   --vp-design: ok;
 }

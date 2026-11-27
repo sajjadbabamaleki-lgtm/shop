@@ -71,6 +71,48 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | ترب‌پی's Black Friday codes
+    |--------------------------------------------------------------------------
+    |
+    | Two codes ترب‌پی issued this shop for «بلک فرایدی»,
+    | ۱ to ۱۰ آذر ۱۴۰۵, read off the client's screenshots of their merchant
+    | panel and of their campaign banner on 2026-11-27.
+    |
+    | **They are ترب‌پی's codes, not this shop's.** They are typed on
+    | ترب‌پی's own payment page, which takes the discount off the instalment
+    | plan; this shop's `discount_codes` table has never heard of them, and the
+    | basket's code box refuses them. So the banner says where they go, and
+    | `Discounts::on()` answers anybody who types one in the basket with the
+    | same sentence rather than «این کد شناخته نشد».
+    |
+    | `off_toman` is null where nothing the shop was sent states the figure:
+    | ترب‌پی's banner states 1.5 million for TP15PUS, and the panel card for
+    | TP15YPS states the dates and the floor and no amount. A number printed
+    | on the site is a promise, so it is not guessed from the code's name.
+    |
+    | The window closes itself, deliberately and unlike the stepped sale: a
+    | code advertised after ترب‌پی stops honouring it is a shopper refused at
+    | their gateway. `TOROBPAY_CAMPAIGN=false` takes it down sooner, and the
+    | banner only ever draws while `torobpay` is one of the configured
+    | gateways — a code for a gateway the shop does not offer is a promise
+    | nobody can collect.
+    |
+    */
+
+    'torobpay_campaign' => [
+        'enabled' => env('TOROBPAY_CAMPAIGN', true),
+        'timezone' => 'Asia/Tehran',
+        'starts' => '2026-11-22 00:00:00',   // ۱ آذر ۱۴۰۵
+        'ends' => '2026-12-01 23:59:59',     // ۱۰ آذر ۱۴۰۵
+        'dates' => '۱ تا ۱۰ آذر',
+        'codes' => [
+            ['code' => 'TP15PUS', 'off_toman' => 1500000, 'min_toman' => 3000000],
+            ['code' => 'TP15YPS', 'off_toman' => null, 'min_toman' => 5000000],
+        ],
+    ],
+
     'game' => [
         'enabled' => env('GAME_DICE', true),
         'tries' => 5,
