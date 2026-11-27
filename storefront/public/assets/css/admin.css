@@ -3103,3 +3103,62 @@ a.vp-adm-mini {
   align-items: center;
   gap: 8px;
 }
+
+/* Sums of money under stars until tapped — components/admin-secret.
+   «اونجایی که قیمت ها زده شده ستاره ای بشه و وقتی روی ستاره میزنیم قیمت
+   مشخص بشه». The button borrows the text it sits in (font, weight, colour),
+   so a revealed figure reads exactly as it did before; only the stars carry
+   a tint of their own, so they read as something to press. 32px tall at
+   least, which is a finger, not a cursor. */
+.vp-adm-secret {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 10px;
+  border: 1px dashed var(--adm-line);
+  border-radius: 10px;
+  background: var(--adm-sunk);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vp-adm-secret-mask {
+  letter-spacing: 0.12em;
+  color: var(--adm-gold-ink);
+}
+
+.vp-adm-secret-value {
+  display: none;
+}
+
+.vp-adm-secret.is-open {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+}
+
+.vp-adm-secret.is-open .vp-adm-secret-mask {
+  display: none;
+}
+
+.vp-adm-secret.is-open .vp-adm-secret-value {
+  display: inline;
+}
+
+.vp-adm-secret:focus-visible {
+  outline: 2px solid var(--adm-gold-fill);
+  outline-offset: 2px;
+}
+
+@media print {
+  .vp-adm-secret-mask {
+    display: none;
+  }
+
+  .vp-adm-secret-value {
+    display: inline;
+  }
+}

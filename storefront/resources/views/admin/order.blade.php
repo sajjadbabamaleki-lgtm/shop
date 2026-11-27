@@ -110,23 +110,23 @@
                             <br><small>{{ fa_number($item->returned_quantity) }} مرجوع شد</small>
                         @endif
                     </td>
-                    <td>{{ toman($item->unit_price) }}</td>
-                    <td>{{ toman($item->line_total) }}</td>
+                    <td><x-admin-secret>{{ toman($item->unit_price) }}</x-admin-secret></td>
+                    <td><x-admin-secret>{{ toman($item->line_total) }}</x-admin-secret></td>
                 </tr>
             @endforeach
             </tbody>
         </table>
 
         <ul class="vp-adm-list vp-adm-totals">
-            <li><span>جمع اقلام</span><b>{{ toman($order->subtotal) }}</b></li>
+            <li><span>جمع اقلام</span><b><x-admin-secret>{{ toman($order->subtotal) }}</x-admin-secret></b></li>
             @if ($order->discount_total > 0)
-                <li><span>تخفیف</span><b>−{{ toman($order->discount_total) }}</b></li>
+                <li><span>تخفیف</span><b><x-admin-secret>−{{ toman($order->discount_total) }}</x-admin-secret></b></li>
             @endif
-            <li><span>ارسال</span><b>{{ $order->shippingLabel() }}</b></li>
+            <li><span>ارسال</span><b><x-admin-secret>{{ $order->shippingLabel() }}</x-admin-secret></b></li>
             @if ($order->shippingMethod)
                 <li><span>روش ارسال</span><b>{{ $order->shippingMethod->name }}</b></li>
             @endif
-            <li><span>مبلغ کل</span><b>{{ toman($order->grand_total) }} تومان</b></li>
+            <li><span>مبلغ کل</span><b><x-admin-secret>{{ toman($order->grand_total) }} تومان</x-admin-secret></b></li>
         </ul>
     </section>
 
@@ -195,7 +195,7 @@
                         </div>
                         <small>
                             {{ fa_date($attempt->created_at, true) }}
-                            · {{ toman($attempt->amount) }} تومان
+                            · <x-admin-secret>{{ toman($attempt->amount) }} تومان</x-admin-secret>
                             @if ($attempt->authority && ! str_starts_with($attempt->authority, 'PANEL-'))
                                 · تراکنش <bdi dir="ltr">{{ $attempt->authority }}</bdi>
                             @endif

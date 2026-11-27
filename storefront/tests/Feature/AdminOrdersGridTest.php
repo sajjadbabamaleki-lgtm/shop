@@ -275,6 +275,32 @@ class AdminOrdersGridTest extends TestCase
     }
 
     /**
+     * «اونجایی که قیمت ها زده شده ستاره ای بشه و وقتی روی ستاره میزنیم قیمت
+     * مشخص بشه». Every sum on the order screen sits inside a tap-to-reveal
+     * guard — the total most of all — and the figure is still in the page,
+     * because the guard is against a glance at the screen, not against the
+     * person signed in.
+     */
+    public function test_the_order_screen_keeps_its_sums_under_stars(): void
+    {
+        $order = $this->order(['status' => Order::PLACED]);
+
+        $html = $this->actingAs($this->admin(), 'web')->get('/admin/orders/'.$order->number)
+            ->assertOk()
+            ->assertSee('data-adm-secret', false)
+            ->getContent();
+
+        $this->assertStringContainsString(
+            '<span class="vp-adm-secret-value">'.toman($order->grand_total).' تومان</span>',
+            $html
+        );
+        $this->assertStringContainsString(
+            '<span class="vp-adm-secret-value">'.toman($order->subtotal).'</span>',
+            $html
+        );
+    }
+
+    /**
      * A shipped order is offered delivery and nothing else — no payment card
      * on an order already paid for, no cancel on a parcel already gone.
      */

@@ -387,6 +387,16 @@
         paint();
     })();
 </script>
+{{-- Stars over a sum of money until it is tapped — components/admin-secret. --}}
+<script>
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-adm-secret]') : null;
+        if (!b) return;
+        var open = b.classList.toggle('is-open');
+        b.setAttribute('aria-pressed', open ? 'true' : 'false');
+        b.setAttribute('aria-label', open ? 'پنهان کردن مبلغ' : 'نمایش مبلغ');
+    });
+</script>
 </body>
 
 </html>
