@@ -65,7 +65,10 @@ class TorobPayCampaignTest extends TestCase
         $page->assertSee('TP15PUS')->assertSee('TP15YPS');
         $page->assertSee('data-vp-copy="TP15PUS"', false)->assertSee('data-vp-copy="TP15YPS"', false);
         $page->assertSee('فقط روی درگاه پرداخت قسطی ترب‌پی فعال است');
-        $page->assertSee('۱٫۵ میلیون تومان تخفیف');
+        $page->assertSee('۱٫۵ میلیون تومان');
+        $page->assertSee('کد تخفیف ویژه');
+        $page->assertSee('از ۱ تا ۱۰ آذر');
+        $page->assertSee('کد تخفیف درگاه ترب‌پی');
         $page->assertSee('حداقل سبد خرید ۳ میلیون تومان');
         $page->assertSee('حداقل سبد خرید ۵ میلیون تومان');
     }
@@ -74,7 +77,7 @@ class TorobPayCampaignTest extends TestCase
     {
         // ترب‌پی's panel card for TP15YPS gives a floor and no amount; one
         // amount on the page is the one they stated.
-        $this->assertSame(1, substr_count($this->get('/')->getContent(), 'میلیون تومان تخفیف'));
+        $this->assertSame(1, substr_count($this->get('/')->getContent(), 'class="vp-tpcamp-off"'));
     }
 
     public function test_the_basket_carries_the_banner_too(): void

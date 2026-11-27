@@ -20,25 +20,29 @@
     <section @class(['vp-tpcamp-area', 'is-inset' => $vpTpInset]) aria-labelledby="vp-tpcamp-title">
         @unless ($vpTpInset)<div class="container th-container">@endunless
             <div class="vp-tpcamp">
-                <div class="vp-tpcamp-head">
-                    <p class="vp-tpcamp-eyebrow">بلک فرایدی · {{ \App\Support\Promo\TorobPayCampaign::dates() }}</p>
-                    <h2 class="vp-tpcamp-title" id="vp-tpcamp-title">تخفیف خرید قسطی با ترب‌پی</h2>
-                    <p class="vp-tpcamp-only">فقط روی درگاه پرداخت قسطی ترب‌پی فعال است</p>
+                <div class="vp-tpcamp-top">
+                    <div class="vp-tpcamp-head">
+                        <h2 class="vp-tpcamp-title" id="vp-tpcamp-title">بلک فرایدی</h2>
+                        <p class="vp-tpcamp-sub">تخفیف خرید قسطی با ترب‌پی</p>
+                        <span class="vp-tpcamp-date">از {{ \App\Support\Promo\TorobPayCampaign::dates() }}</span>
+                    </div>
+                    {{-- Drawn here, not their artwork: a lime tag in the shape of theirs. --}}
+                    <div class="vp-tpcamp-badge" aria-hidden="true"><span>BLACK<br>FRIDAY</span></div>
                 </div>
+                <p class="vp-tpcamp-only">فقط روی درگاه پرداخت قسطی ترب‌پی فعال است</p>
                 <ul class="vp-tpcamp-codes">
                     @foreach ($vpTpCodes as $vpTpCode)
                         <li class="vp-tpcamp-code">
-                            <span class="vp-tpcamp-off">
-                                @if ($vpTpCode['off_toman'])
-                                    {{ fa_number($vpTpCode['off_toman'] / 1000000) }} میلیون تومان تخفیف
-                                @else
-                                    کد تخفیف ترب‌پی
-                                @endif
-                            </span>
+                            @if ($vpTpCode['off_toman'])
+                                <span class="vp-tpcamp-off">{{ fa_number($vpTpCode['off_toman'] / 1000000) }} میلیون تومان</span>
+                            @else
+                                <span class="vp-tpcamp-off is-plain">کد تخفیف ویژه</span>
+                            @endif
                             <span class="vp-tpcamp-row">
+                                <span class="vp-tpcamp-label">کد تخفیف درگاه ترب‌پی</span>
                                 <span class="vp-tpcamp-text" dir="ltr">{{ $vpTpCode['code'] }}</span>
                                 <button type="button" class="vp-tpcamp-copy" data-vp-copy="{{ $vpTpCode['code'] }}"
-                                        aria-label="کپی کد {{ $vpTpCode['code'] }}">کپی کد</button>
+                                        aria-label="کپی کد {{ $vpTpCode['code'] }}">کپی</button>
                             </span>
                             <span class="vp-tpcamp-min">حداقل سبد خرید {{ fa_number($vpTpCode['min_toman'] / 1000000) }} میلیون تومان</span>
                         </li>
