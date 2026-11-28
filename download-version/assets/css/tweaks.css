@@ -26918,9 +26918,9 @@ body.shoe-shop {
    one frame — «بردی گذاشتیش تو قاب بازی؟». Now `.vp-dice-row` holds three
    siblings: the green card on the right (the grid's first column, RTL), the
    game's own card in the middle at the width of its own content, and the
-   text in a glass card of its own on the left, the game card's material and
-   corner so the two read as a pair either side of the green one. All three
-   are the row's height.
+   text in a card of its own on the left — green like the codes, «بنر سمت چپ
+   هم باید سبز باشه», so the campaign stands either side of the game. All
+   three are the row's height.
 
    Below 1200 the sides are not drawn, the row is an ordinary block and the
    game's card is what it always was; the codes are in their band under the
@@ -27014,27 +27014,50 @@ body.shoe-shop {
     font-size: 12px;
   }
 
-  /* The text's own card: the game card's glass and foot, to the decimal. */
+  /* The text's own card, in the codes card's green: «بنر سمت چپ هم باید
+     سبز باشه». The same ground, glow and corner as `.vp-tpcamp`, so the two
+     read as one campaign either side of the game. On it, the green card's
+     own colours: lime eyebrow, white title, 85% white body, a lime button
+     with dark green type (11.0:1) in place of the shop's gold. */
   .vp-pitch {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     padding: 40px 36px;
     border-radius: 50px;
-    background: rgba(16, 17, 17, 0.063);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 -1.4px 0 rgba(16, 17, 17, 0.07);
+    background:
+      radial-gradient(120% 90% at 100% 15%, rgba(38, 196, 150, 0.55) 0%, rgba(38, 196, 150, 0) 55%),
+      radial-gradient(90% 70% at 0% 100%, rgba(20, 110, 70, 0.55) 0%, rgba(20, 110, 70, 0) 60%),
+      linear-gradient(200deg, #0B3A2E 0%, #072A22 100%);
+    box-shadow: 0 14px 34px -18px rgba(7, 42, 34, 0.75);
     font-family: 'Vazirmatn', var(--body-font);
     text-align: start;
+    color: #FFFFFF;
+  }
+
+  .vp-pitch::before {
+    content: "%";
+    position: absolute;
+    z-index: -1;
+    right: -10px;
+    bottom: -34px;
+    font-size: 170px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.05);
+    transform: rotate(14deg);
+    pointer-events: none;
   }
 
   .vp-pitch-eyebrow {
     margin: 0 0 10px;
     font-size: 14px;
     font-weight: 800;
-    color: var(--vp-gold-ink);
+    color: #A6E05A;
   }
 
   .vp-pitch-title {
@@ -27042,28 +27065,28 @@ body.shoe-shop {
     font-size: 28px;
     font-weight: 900;
     line-height: 1.55;
-    color: #101111;
+    color: #FFFFFF;
   }
 
   .vp-pitch-say {
     margin: 0 0 16px;
     font-size: 15px;
     line-height: 2;
-    color: #4A4A4A;
+    color: rgba(255, 255, 255, 0.85);
   }
 
   .vp-pitch-say b {
     font-weight: 800;
-    color: #101111;
+    color: #FFFFFF;
   }
 
   .vp-pitch-code {
     padding: 1px 8px;
-    border: 1px dashed #2E7A1F;
+    border: 1px dashed rgba(166, 224, 90, 0.7);
     border-radius: 8px;
     font-weight: 800;
     letter-spacing: 0.03em;
-    color: #2E7A1F;
+    color: #D7F7EC;
   }
 
   .vp-pitch-clock {
@@ -27084,16 +27107,16 @@ body.shoe-shop {
     min-width: 200px;
     height: 52px;
     padding: 0 28px;
-    border-radius: 18px;
-    background: linear-gradient(96deg, var(--vp-gold-fill) 0%, var(--vp-gold-lit) 100%);
+    border-radius: 999px;
+    background: #A6E05A;
     font-size: 15px;
-    font-weight: 700;
-    color: #FFFFFF;
+    font-weight: 800;
+    color: #072A22;
   }
 
   .vp-pitch-go:hover {
-    filter: brightness(1.04);
-    color: #FFFFFF;
+    background: #B8EA73;
+    color: #072A22;
   }
 }
 
