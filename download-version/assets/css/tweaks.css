@@ -26595,7 +26595,9 @@ body.shoe-shop {
    as SUP51PT on screen while the clipboard got it right — measured in the
    first render. `direction: ltr` with `isolate` keeps the Latin run whole.
 
-   Directly under the hero at every width — home.blade.php includes it there.
+   Under the category row and above the shop at every width — «اون ۸ تا که از
+   چپ به راست میرن باید بیاد بالای بنر بلک فرایدی»; home/categories.blade.php
+   includes it there. It was directly under the hero for its first day.
    White ground around it below 992, like the bands either side of it (see the
    block above about one white ground on a phone). */
 .vp-tpcamp-area {
