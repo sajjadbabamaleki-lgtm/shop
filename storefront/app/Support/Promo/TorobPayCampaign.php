@@ -44,6 +44,20 @@ class TorobPayCampaign
         return array_values($config['codes'] ?? []);
     }
 
+    /**
+     * Whole days left including today, in Tehran: ۱۰ آذر itself is 1. Read
+     * by the promotional text beside the game, which says «امروز آخرین روز»
+     * on the last day rather than counting down to nought.
+     */
+    public static function daysLeft(?Carbon $now = null): int
+    {
+        $zone = config('storefront.torobpay_campaign.timezone', 'Asia/Tehran');
+        $today = ($now ?? Carbon::now())->copy()->setTimezone($zone)->startOfDay();
+        $last = Carbon::parse(config('storefront.torobpay_campaign.ends'), $zone)->startOfDay();
+
+        return max(0, (int) $today->diffInDays($last, false) + 1);
+    }
+
     public static function dates(): string
     {
         return (string) config('storefront.torobpay_campaign.dates', '');

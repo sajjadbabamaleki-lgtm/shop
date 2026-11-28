@@ -38,7 +38,7 @@
         {{-- ترب‌پی's Black Friday codes, under the category row and above the
              shop — «اون ۸ تا که از چپ به راست میرن باید بیاد بالای بنر بلک
              فرایدی». Draws nothing outside ۱–۱۰ آذر. --}}
-        @include('promo.torobpay-codes')
+        @include('promo.torobpay-codes', ['twin' => (bool) config('storefront.game.enabled')])
         {{-- On a phone the shop comes straight after the tiles — see the
              note at the top of home/shop-window. Hidden above 992. --}}
         @include('home.shop-window', ['place' => 'phone'])

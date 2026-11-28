@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "478023ce38495db452de42123a824f60dd1f2a277f4f9e561b75c6a6fb0e37d0",
-  "words": 7975,
+  "vocabulary": "ecfa5ccdbc0fa81d216897c3006b763cfe4148feeb338c40f6c0e613011c45ff",
+  "words": 8002,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -92,7 +92,10 @@
     "storefront/resources/views/partials/mobile-menu.blade.php",
     "storefront/resources/views/partials/scripts.blade.php",
     "storefront/resources/views/partials/whatsapp.blade.php",
+    "storefront/resources/views/promo/torobpay-card.blade.php",
     "storefront/resources/views/promo/torobpay-codes.blade.php",
+    "storefront/resources/views/promo/torobpay-copy-script.blade.php",
+    "storefront/resources/views/promo/torobpay-pitch.blade.php",
     "storefront/resources/views/shop/account-enter.blade.php",
     "storefront/resources/views/shop/account.blade.php",
     "storefront/resources/views/shop/birth-date.blade.php",

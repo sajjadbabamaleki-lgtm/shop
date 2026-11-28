@@ -77,7 +77,65 @@ class TorobPayCampaignTest extends TestCase
     {
         // ترب‌پی's panel card for TP15YPS gives a floor and no amount; one
         // amount on the page is the one they stated.
-        $this->assertSame(1, substr_count($this->get('/')->getContent(), 'class="vp-tpcamp-off"'));
+        // Two cards on the home page (the band, and the copy beside the
+        // game), each stating the one amount and leaving the other plain.
+        $html = $this->get('/')->getContent();
+        $this->assertSame(2, substr_count($html, 'class="vp-tpcamp-off"'));
+        $this->assertSame(2, substr_count($html, 'class="vp-tpcamp-off is-plain"'));
+    }
+
+    /**
+     * «ما مگه بغل اون گیم فضا نداشتیم؟ میذاشتی سمت راست گیم، سمت چپ هم یه
+     * متن تبلیغاتی» — above 1200 the codes stand beside the game and the band
+     * under the categories steps aside. Which of the two shows is CSS; what
+     * is held here is that both are in the page and marked for it.
+     */
+    public function test_the_codes_and_a_pitch_stand_beside_the_game(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('vp-dice-card has-campaign', $html);
+        $this->assertStringContainsString('vp-dice-side is-codes', $html);
+        $this->assertStringContainsString('vp-tpcamp is-side', $html);
+        $this->assertStringContainsString('vp-tpcamp-area has-twin', $html);
+
+        // The pitch states the amount and the floor from the config, and
+        // counts the days in Tehran: 6 آذر to the end of 10 آذر is five.
+        $this->assertStringContainsString('vp-dice-side is-pitch', $html);
+        $this->assertStringContainsString('فقط ۵ روز دیگر', $html);
+        $this->assertStringContainsString('<b>۱٫۵ میلیون تومان</b> کمتر بپرداز', $html);
+
+        // One copy listener however many cards drew a button.
+        $this->assertSame(1, substr_count($html, "closest('[data-vp-copy]')"));
+    }
+
+    public function test_the_last_day_says_so_instead_of_counting(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-01 20:00', 'Asia/Tehran'));
+
+        $this->assertSame(1, TorobPayCampaign::daysLeft());
+        $this->get('/')->assertSee('امروز آخرین روز است');
+    }
+
+    public function test_without_the_game_the_band_does_not_step_aside(): void
+    {
+        config()->set('storefront.game.enabled', false);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('has-twin', $html);
+        $this->assertStringNotContainsString('vp-dice-side', $html);
+        $this->assertStringContainsString('data-vp-copy="TP15PUS"', $html);
+    }
+
+    public function test_with_no_campaign_the_game_card_is_unchanged(): void
+    {
+        config()->set('storefront.torobpay_campaign.enabled', false);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<div class="vp-dice-card">', $html);
+        $this->assertStringNotContainsString('vp-dice-side', $html);
     }
 
     public function test_the_basket_carries_the_banner_too(): void
