@@ -15465,48 +15465,31 @@ body.shoe-shop {
     display: none;
   }
 
-  .vp-dice-card.has-campaign {
+  .vp-dice-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, auto) minmax(0, 1fr);
-
-    grid-template-rows: 1fr repeat(6, auto) 1fr;
-    align-content: center;
-    column-gap: 36px;
-    padding: 28px;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 420px) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 24px;
   }
 
-  .vp-dice-card.has-campaign > :not(.vp-dice-side) {
-    grid-column: 2;
-  }
-
-  .vp-dice-card.has-campaign > .vp-dice-title { grid-row: 2; }
-  .vp-dice-card.has-campaign > .vp-dice-say { grid-row: 3; }
-  .vp-dice-card.has-campaign > .vp-dice-pair { grid-row: 4; }
-  .vp-dice-card.has-campaign > .vp-dice-go { grid-row: 5; }
-  .vp-dice-card.has-campaign > .vp-dice-done { grid-row: 6; }
-  .vp-dice-card.has-campaign > .vp-dice-foot { grid-row: 7; }
-
-  .vp-dice-card.has-campaign > .vp-dice-side {
+  .vp-dice-row > .vp-dice-card {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    grid-row: 1 / -1;
+  }
+
+  .vp-dice-row > .vp-dice-side {
+    display: flex;
     min-width: 0;
-    text-align: start;
   }
 
-  .vp-dice-side.is-codes {
-    grid-column: 1;
-  }
-
-  .vp-dice-side.is-pitch {
-    grid-column: 3;
+  .vp-dice-row > .vp-dice-side > * {
+    flex: 1;
   }
 
   .vp-tpcamp.is-side {
-    height: 100%;
-    padding: 24px 22px 20px;
-    border-radius: 32px;
+    padding: 30px 28px 24px;
+    border-radius: 50px;
   }
 
   .vp-tpcamp.is-side .vp-tpcamp-title {
@@ -15561,8 +15544,18 @@ body.shoe-shop {
   }
 
   .vp-pitch {
-    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 36px;
+    border-radius: 50px;
+    background: rgba(16, 17, 17, 0.063);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 -1.4px 0 rgba(16, 17, 17, 0.07);
     font-family: 'Vazirmatn', var(--body-font);
+    text-align: start;
   }
 
   .vp-pitch-eyebrow {
@@ -15603,7 +15596,7 @@ body.shoe-shop {
 
   .vp-pitch-clock {
     display: inline-block;
-    margin: 0 0 18px;
+    margin: 0 0 20px;
     padding: 6px 14px;
     border-radius: 999px;
     background: #2E7A1F;
@@ -15616,7 +15609,6 @@ body.shoe-shop {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: fit-content;
     min-width: 200px;
     height: 52px;
     padding: 0 28px;
@@ -15634,12 +15626,21 @@ body.shoe-shop {
 }
 
 @media (min-width: 1200px) and (max-width: 1399.98px) {
+  .vp-dice-row {
+    grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
+    gap: 16px;
+  }
+
   .vp-tpcamp.is-side .vp-tpcamp-label {
     display: none;
   }
 
+  .vp-pitch {
+    padding: 32px 28px;
+  }
+
   .vp-pitch-title {
-    font-size: 24px;
+    font-size: 23px;
   }
 }
 

@@ -94,7 +94,12 @@ class TorobPayCampaignTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('vp-dice-card has-campaign', $html);
+        // Beside the game's card, never inside it: the row holds three
+        // frames and the game's own card carries nothing new.
+        $this->assertStringContainsString('<div class="vp-dice-row">', $html);
+        $this->assertStringContainsString('<div class="vp-dice-card">', $html);
+        $this->assertStringNotContainsString('has-campaign', $html);
+        $this->assertMatchesRegularExpression('~vp-dice-side is-codes.*?</div>\s*</div>\s*<div class="vp-dice-card">~s', $html);
         $this->assertStringContainsString('vp-dice-side is-codes', $html);
         $this->assertStringContainsString('vp-tpcamp is-side', $html);
         $this->assertStringContainsString('vp-tpcamp-area has-twin', $html);
@@ -136,6 +141,7 @@ class TorobPayCampaignTest extends TestCase
 
         $this->assertStringContainsString('<div class="vp-dice-card">', $html);
         $this->assertStringNotContainsString('vp-dice-side', $html);
+        $this->assertStringNotContainsString('vp-dice-row', $html);
     }
 
     public function test_the_basket_carries_the_banner_too(): void
