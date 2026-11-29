@@ -21,9 +21,11 @@ use Throwable;
  * telephone, with its output printed as it is.
  *
  * It writes nothing (the command opens no payment row and asks only what a
- * real order page asks). Owner-only — `platform.password.manage`, which no
- * role's list contains — because the output carries the server's outgoing
- * address and the shape of the merchant credentials.
+ * real order page asks). Platform administrators only — the owner and
+ * `admin`, through `platform.enquiry.manage` — and never a branch's staff,
+ * because the output carries the server's outgoing address and the shape of
+ * the merchant credentials. It was the owner's alone at first, and the
+ * person who needed it signs in as `admin`: «کو بررسی درگاه پرداخت؟».
  */
 class GatewayCheckController extends Controller
 {

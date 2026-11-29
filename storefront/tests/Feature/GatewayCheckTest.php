@@ -13,9 +13,9 @@ use Tests\TestCase;
 /**
  * `payment:test` from the panel — «چرا درگاه اسنپ پی نمایش داده نمیشه؟».
  *
- * The owner can ask the gateways from a telephone and read their answer; an
- * administrator cannot, because the output carries the server's outgoing
- * address and the shape of the merchant credentials.
+ * The owner and the administrators can ask the gateways from a telephone and
+ * read their answer; nobody else can, because the output carries the
+ * server's outgoing address and the shape of the merchant credentials.
  */
 class GatewayCheckTest extends TestCase
 {
@@ -49,11 +49,21 @@ class GatewayCheckTest extends TestCase
             ->assertSee('درگاه فعال');
     }
 
-    public function test_an_administrator_cannot_open_it(): void
+    /** The shop is run from an `admin` account, so it must reach this too. */
+    public function test_an_administrator_opens_it_from_the_menu(): void
     {
         $admin = $this->person(Role::ADMIN);
 
-        $this->actingAs($admin, 'web')->get('/admin/gateway-check')->assertForbidden();
-        $this->actingAs($admin, 'web')->post('/admin/gateway-check', ['amount' => '1000'])->assertForbidden();
+        $this->actingAs($admin, 'web')->get('/admin/enquiries')->assertOk()->assertSee(route('admin.gateway-check'), false);
+        $this->actingAs($admin, 'web')->get('/admin/gateway-check')->assertOk();
+    }
+
+    /** Never a branch's staff: the output names the server's address. */
+    public function test_a_platform_role_without_it_cannot_open_it(): void
+    {
+        $other = $this->person(Role::MARKETPLACE_MANAGER);
+
+        $this->actingAs($other, 'web')->get('/admin/gateway-check')->assertForbidden();
+        $this->actingAs($other, 'web')->post('/admin/gateway-check', ['amount' => '1000'])->assertForbidden();
     }
 }

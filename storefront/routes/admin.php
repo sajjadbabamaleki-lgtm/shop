@@ -391,13 +391,14 @@ Route::middleware('auth:web')->group(function (): void {
         ->middleware(RequirePlatformPermission::class.':platform.password.manage')
         ->name('passwords.update');
 
-    // `payment:test` from the panel, for the owner: why a lender's button
-    // does not appear, in the lender's own words. See GatewayCheckController.
+    // `payment:test` from the panel: why a lender's button does not appear,
+    // in the lender's own words. The platform administrators' screen — the
+    // owner and `admin` — not a branch's. See GatewayCheckController.
     Route::get('/gateway-check', [GatewayCheckController::class, 'show'])
-        ->middleware(RequirePlatformPermission::class.':platform.password.manage')
+        ->middleware(RequirePlatformPermission::class.':platform.enquiry.manage')
         ->name('gateway-check');
     Route::post('/gateway-check', [GatewayCheckController::class, 'show'])
-        ->middleware([RequirePlatformPermission::class.':platform.password.manage', 'throttle:10,1'])
+        ->middleware([RequirePlatformPermission::class.':platform.enquiry.manage', 'throttle:10,1'])
         ->name('gateway-check.run');
 
     Route::get('/reports/platform', [ReportController::class, 'platform'])
