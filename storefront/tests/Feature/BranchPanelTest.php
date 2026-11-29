@@ -260,7 +260,7 @@ class BranchPanelTest extends TestCase
             'counted' => 7,
             'low_stock_threshold' => 2,
             'note' => 'شمارش انبار',
-        ])->assertRedirect(route('admin.inventory'));
+        ])->assertRedirect(route('admin.inventory').'#vp-inv-'.$row->variant->product_id);
 
         $this->assertSame(7, $row->fresh()->stock_on_hand);
 

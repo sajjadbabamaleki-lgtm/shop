@@ -192,6 +192,9 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
     Route::post('/inventory', [InventoryController::class, 'update'])
         ->middleware(RequirePermission::class.':branch.inventory.manage')
         ->name('inventory.update');
+    Route::post('/inventory/bulk', [InventoryController::class, 'bulk'])
+        ->middleware(RequirePermission::class.':branch.inventory.manage')
+        ->name('inventory.bulk');
 
     Route::get('/pricing', [PricingController::class, 'index'])
         ->middleware(RequirePermission::class.':branch.pricing.manage')

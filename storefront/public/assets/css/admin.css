@@ -3162,3 +3162,86 @@ a.vp-adm-mini {
     display: inline;
   }
 }
+
+/* --- the inventory screen: one card per shoe -------------------------------
+   «باید خود کفش هم اونجا عکسش باشه» — the photograph heads each shoe's sizes
+   and opens it on the shop; beside it the shoe's name, and the «تغییرات
+   گروهی» form that moves every size at once. The head wraps rather than
+   scrolls: at 390 the form drops under the photograph and the name. */
+.vp-inv-shoe + .vp-inv-shoe {
+  margin-top: 14px;
+}
+
+.vp-inv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.vp-inv-shot img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--adm-r-sm);
+  border: 1px solid var(--adm-line);
+  background: var(--adm-sunk);
+}
+
+.vp-inv-shot .vp-adm-line-noshot {
+  width: 72px;
+  height: 72px;
+}
+
+.vp-inv-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.vp-inv-name .vp-adm-card-title {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.vp-inv-name .vp-adm-card-title:hover {
+  color: var(--adm-gold-ink);
+}
+
+.vp-inv-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-sm);
+  background: var(--adm-sunk-2);
+}
+
+.vp-inv-bulk-title {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-ink-2);
+}
+
+.vp-inv-bulk select {
+  height: 34px;
+  padding-inline: 10px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-sm);
+  background: var(--adm-surface);
+  color: var(--adm-ink);
+  font: inherit;
+}
+
+.vp-inv-bulk input.vp-adm-cell {
+  width: 72px;
+  text-align: center;
+}
