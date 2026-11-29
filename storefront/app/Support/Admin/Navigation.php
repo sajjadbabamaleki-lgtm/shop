@@ -110,6 +110,7 @@ class Navigation
                 // `branchPermission` is what keeps the item off a manager's
                 // sidebar entirely, rather than showing them a door that 403s.
                 ['route' => 'admin.passwords', 'label' => 'رمز کارکنان', 'icon' => 'gear', 'match' => 'admin.passwords*', 'permission' => 'platform.password.manage'],
+                ['route' => 'admin.gateway-check', 'label' => 'بررسی درگاه پرداخت', 'icon' => 'wallet', 'match' => 'admin.gateway-check*', 'permission' => 'platform.password.manage'],
                 ['route' => 'admin.settings', 'label' => 'تنظیمات', 'icon' => 'gear', 'match' => 'admin.settings*', 'branch' => true, 'branchPermission' => 'branch.settings.manage'],
             ],
         ],

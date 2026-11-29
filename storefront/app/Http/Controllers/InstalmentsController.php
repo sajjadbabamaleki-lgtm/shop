@@ -44,7 +44,14 @@ class InstalmentsController extends Controller
      */
     public function show(Request $request, Order $order, Gateways $gateways, ?string $gateway = null): JsonResponse
     {
-        if (! $request->session()->get("order.{$order->number}")) {
+        // The signed-in owner too, as the order page itself already allows:
+        // an order opened from /account had no session key, so this answered
+        // 403 and the instalment button never appeared for the person whose
+        // order it was.
+        $owner = $request->user('customer');
+        $isOwner = $owner !== null && $order->customer_id === $owner->id;
+
+        if (! $isOwner && ! $request->session()->get("order.{$order->number}")) {
             throw new AccessDeniedHttpException('این سفارش برای این نشست نیست.');
         }
 

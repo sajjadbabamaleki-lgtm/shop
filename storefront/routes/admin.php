@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\GatewayCheckController;
 use App\Http\Controllers\Admin\StaffPasswordController;
 use App\Http\Middleware\RequirePermission;
 use App\Http\Middleware\RequirePlatformPermission;
@@ -389,6 +390,15 @@ Route::middleware('auth:web')->group(function (): void {
     Route::post('/passwords/{person}', [StaffPasswordController::class, 'update'])
         ->middleware(RequirePlatformPermission::class.':platform.password.manage')
         ->name('passwords.update');
+
+    // `payment:test` from the panel, for the owner: why a lender's button
+    // does not appear, in the lender's own words. See GatewayCheckController.
+    Route::get('/gateway-check', [GatewayCheckController::class, 'show'])
+        ->middleware(RequirePlatformPermission::class.':platform.password.manage')
+        ->name('gateway-check');
+    Route::post('/gateway-check', [GatewayCheckController::class, 'show'])
+        ->middleware([RequirePlatformPermission::class.':platform.password.manage', 'throttle:10,1'])
+        ->name('gateway-check.run');
 
     Route::get('/reports/platform', [ReportController::class, 'platform'])
         ->middleware(RequirePlatformPermission::class.':report.view')

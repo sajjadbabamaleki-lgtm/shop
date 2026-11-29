@@ -3326,3 +3326,18 @@ a.vp-adm-mini {
 .vp-adm-size-actions .vp-adm-apply {
   margin-inline-start: auto;
 }
+
+/* The gateway check prints a console's output: keep its lines, wrap the
+   long JSON answer rather than scrolling the page sideways at 390. */
+.vp-gw-out {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-sm);
+  background: var(--adm-sunk-2);
+  color: var(--adm-ink);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

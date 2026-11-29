@@ -883,6 +883,30 @@ class SnappPayTest extends TestCase
             ->assertJson(['eligible' => false]);
     }
 
+    /**
+     * The customer who owns the order may ask, signed in, without the
+     * checkout's session key — the order page opens for them from /account,
+     * and before this the instalment check behind it answered 403 and the
+     * button never appeared there.
+     */
+    public function test_the_signed_in_owner_may_ask_for_their_own_order(): void
+    {
+        Http::fake([
+            '*/api/online/v1/oauth/token' => Http::response(['access_token' => 'bearer-1', 'expires_in' => 3600]),
+            '*/api/online/offer/v1/eligible*' => Http::response([
+                'successful' => true,
+                'response' => ['eligible' => true, 'title_message' => 'پرداخت اقساطی اسنپ‌پی', 'description' => 'چهار قسط'],
+            ]),
+        ]);
+
+        $order = $this->order();
+
+        $this->actingAs($order->customer, 'customer')
+            ->getJson("/orders/{$order->number}/instalments")
+            ->assertOk()
+            ->assertJson(['eligible' => true]);
+    }
+
     /** The amount is what is being asked about, so it is not asked by strangers. */
     public function test_a_stranger_cannot_ask_what_an_order_is_worth(): void
     {

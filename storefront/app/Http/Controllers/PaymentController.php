@@ -335,6 +335,15 @@ class PaymentController extends Controller
     /** The same proof the order page asks for. */
     private function mustBeTheirs(Request $request, Order $order): void
     {
+        // The signed-in owner may pay for their own order, as they may see
+        // it — OrderController::mustBeTheirs() already says so, and a page
+        // that draws a pay button the route then refuses is the worse half.
+        $owner = $request->user('customer');
+
+        if ($owner !== null && $order->customer_id === $owner->id) {
+            return;
+        }
+
         if (! $request->session()->get("order.{$order->number}")) {
             throw new AccessDeniedHttpException('برای پرداخت این سفارش باید شماره موبایل ثبت‌شده روی آن را وارد کنی.');
         }
