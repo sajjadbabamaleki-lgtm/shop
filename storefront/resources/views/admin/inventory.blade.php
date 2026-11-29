@@ -56,7 +56,7 @@
              panel's own edit screen, so neither way is lost. --}}
         <section class="vp-adm-card vp-inv-shoe" id="vp-inv-{{ $product->id }}">
             <div class="vp-inv-head">
-                <a class="vp-adm-line-card vp-inv-shot" href="{{ storefront_route('product', $product) }}"
+                <a class="vp-adm-line-card vp-inv-shot" href="{{ $branch->isCentral() ? route('product', $product) : route('branch.product', ['branch' => $branch->slug, 'product' => $product]) }}"
                    target="_blank" rel="noopener" title="دیدن این کفش در فروشگاه">
                     @if ($shot = $product->primaryMedia())
                         <img src="{{ asset($shot->path) }}" alt="{{ $product->title }}" loading="lazy">

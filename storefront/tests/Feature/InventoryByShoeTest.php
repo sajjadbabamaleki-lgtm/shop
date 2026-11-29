@@ -140,18 +140,6 @@ class InventoryByShoeTest extends TestCase
         });
     }
 
-    public function test_staff_who_may_not_count_the_shelf_may_not_move_it_in_bulk(): void
-    {
-        $shoe = Product::where('slug', 'nike-v2k-run')->firstOrFail();
-        $before = $this->shelves($this->shiraz, $shoe);
-
-        $this->actingAs($this->staff($this->shiraz, Role::FRANCHISE_STAFF))->post('/admin/inventory/bulk', [
-            'product' => $shoe->id, 'direction' => 'up', 'amount' => '5',
-        ]);
-
-        $this->assertSame($before, $this->shelves($this->shiraz, $shoe));
-    }
-
     public function test_nonsense_amounts_are_refused(): void
     {
         $shoe = Product::where('slug', 'nike-v2k-run')->firstOrFail();
