@@ -261,36 +261,151 @@
                 </table>
             @endif
 
-            <form class="vp-adm-form vp-adm-add-row" method="post" action="{{ route('admin.product.variants.store', $product) }}">
+            {{-- **The shoe once, then its sizes.** «برای ما بقی سایزهایی که
+                 میخوام ادد کنم پیش فرض اون اطلاعات ثابت کفش که شامل رنگ و قیمت
+                 هست بخوره … همه سایز ها ادد میکنم و در نهایت گزینه ثبت رو میزنم».
+                 Colour and price are typed once above the list and apply to every
+                 size in it; the list takes one row per size with its own count,
+                 «+ سایز دیگر» adds a row, and «از … تا …» fills a run of sizes in
+                 one go. Nothing is saved until «ثبت همه سایزها», and then all of
+                 them are, or none (a size already on this shoe in this colour
+                 refuses the list and is named).
+
+                 When the shoe already has sizes, the boxes open with the last
+                 one's colour and price, so a size added later costs one number.
+                 Without JavaScript the six rows drawn here still post. --}}
+            @php
+                $last = $product->variants->sortByDesc('id')->first();
+                $oldSizes = old('sizes', array_fill(0, 6, ''));
+                $oldStocks = old('stocks', []);
+            @endphp
+            <form class="vp-adm-add-sizes" method="post" action="{{ route('admin.product.variants.store', $product) }}">
                 @csrf
 
-                <div class="vp-adm-form">
-                    <label for="v-size">سایز</label>
-                    <input id="v-size" name="size_value" value="{{ old('size_value') }}" required maxlength="16" inputmode="numeric">
-                </div>
-                <div class="vp-adm-form">
-                    <label for="v-colour">رنگ</label>
-                    <input id="v-colour" name="display_color" value="{{ old('display_color', 'نامشخص') }}" required maxlength="60">
-                </div>
-                <div class="vp-adm-form">
-                    <label for="v-family">گروه رنگ</label>
-                    <input id="v-family" name="color_family" value="{{ old('color_family', 'unspecified') }}" required maxlength="60">
-                </div>
-                <div class="vp-adm-form">
-                    <label for="v-price">قیمت (تومان)</label>
-                    <input id="v-price" name="price" value="{{ old('price') }}" required inputmode="numeric">
-                </div>
-                <div class="vp-adm-form">
-                    <label for="v-compare">قبل از تخفیف</label>
-                    <input id="v-compare" name="compare_at_price" value="{{ old('compare_at_price') }}" inputmode="numeric">
-                </div>
-                <div class="vp-adm-form">
-                    <label for="v-stock">موجودی</label>
-                    <input id="v-stock" type="number" min="0" name="stock_on_hand" value="{{ old('stock_on_hand', 1) }}" required>
+                <p class="vp-adm-add-title">افزودن سایز، رنگ و قیمت یک بار، سایزها هر چند تا که بخواهی</p>
+
+                <div class="vp-adm-add-row is-shared">
+                    <div class="vp-adm-form">
+                        <label for="v-colour">رنگ</label>
+                        <input id="v-colour" name="display_color" value="{{ old('display_color', $last?->display_color ?? 'نامشخص') }}" required maxlength="60">
+                    </div>
+                    <div class="vp-adm-form">
+                        <label for="v-family">گروه رنگ</label>
+                        <input id="v-family" name="color_family" value="{{ old('color_family', $last?->color_family ?? 'unspecified') }}" required maxlength="60">
+                    </div>
+                    <div class="vp-adm-form">
+                        <label for="v-price">قیمت (تومان)</label>
+                        <input id="v-price" name="price" required inputmode="numeric"
+                               value="{{ old('price', $last?->offer ? fa_number((int) ($last->offer->price / 10)) : '') }}">
+                    </div>
+                    <div class="vp-adm-form">
+                        <label for="v-compare">قبل از تخفیف</label>
+                        <input id="v-compare" name="compare_at_price" inputmode="numeric"
+                               value="{{ old('compare_at_price', $last?->offer?->compare_at_price ? fa_number((int) ($last->offer->compare_at_price / 10)) : '') }}">
+                    </div>
+                    <div class="vp-adm-form">
+                        <label for="v-stock-all">موجودی هر سایز</label>
+                        <input id="v-stock-all" inputmode="numeric" value="{{ fa_number(1) }}" data-vp-stock-all>
+                    </div>
                 </div>
 
-                <button type="submit" class="vp-adm-apply">افزودن سایز</button>
+                <div class="vp-adm-size-range" data-vp-range hidden>
+                    <span>پر کردن سریع:</span>
+                    <label for="v-from">از</label>
+                    <input id="v-from" class="vp-adm-cell" inputmode="numeric" placeholder="۳۶">
+                    <label for="v-to">تا</label>
+                    <input id="v-to" class="vp-adm-cell" inputmode="numeric" placeholder="۴۱">
+                    <button type="button" class="vp-adm-mini is-quiet" data-vp-range-go>بچین</button>
+                </div>
+
+                <ol class="vp-adm-size-list" data-vp-sizes>
+                    @foreach ($oldSizes as $i => $size)
+                        <li class="vp-adm-size-row">
+                            <label>سایز
+                                <input class="vp-adm-cell" name="sizes[]" value="{{ $size }}" maxlength="16" inputmode="numeric">
+                            </label>
+                            <label>موجودی
+                                <input class="vp-adm-cell" name="stocks[]" value="{{ $oldStocks[$i] ?? fa_number(1) }}" inputmode="numeric">
+                            </label>
+                            <button type="button" class="vp-adm-mini is-quiet" data-vp-size-drop aria-label="حذف این ردیف">✕</button>
+                        </li>
+                    @endforeach
+                </ol>
+
+                <div class="vp-adm-size-actions">
+                    <button type="button" class="vp-adm-mini is-quiet" data-vp-size-add hidden>+ سایز دیگر</button>
+                    <button type="submit" class="vp-adm-apply">ثبت همه سایزها</button>
+                </div>
             </form>
+
+            <script>
+            (function () {
+                var form = document.querySelector('.vp-adm-add-sizes');
+                if (!form) return;
+                var list = form.querySelector('[data-vp-sizes]');
+                var all = form.querySelector('[data-vp-stock-all]');
+                var template = list.firstElementChild.cloneNode(true);
+                var fa = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
+                var en = function (s) { return String(s).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); };
+
+                function row(size) {
+                    var li = template.cloneNode(true);
+                    li.querySelector('[name="sizes[]"]').value = size || '';
+                    li.querySelector('[name="stocks[]"]').value = all.value;
+                    list.appendChild(li);
+                    return li;
+                }
+
+                // Rows nobody typed into are dropped from the screen once the
+                // script is here; the empty six are only the no-JavaScript case.
+                var filled = Array.prototype.filter.call(list.children, function (li) {
+                    return li.querySelector('[name="sizes[]"]').value.trim() !== '';
+                });
+                if (filled.length) {
+                    Array.prototype.forEach.call(Array.prototype.slice.call(list.children), function (li) {
+                        if (filled.indexOf(li) < 0) li.remove();
+                    });
+                } else {
+                    while (list.children.length > 1) list.lastElementChild.remove();
+                }
+
+                form.querySelector('[data-vp-size-add]').hidden = false;
+                form.querySelector('[data-vp-range]').hidden = false;
+
+                form.querySelector('[data-vp-size-add]').addEventListener('click', function () {
+                    row('').querySelector('[name="sizes[]"]').focus();
+                });
+
+                list.addEventListener('click', function (e) {
+                    var drop = e.target.closest('[data-vp-size-drop]');
+                    if (!drop) return;
+                    var li = drop.closest('li');
+                    if (list.children.length > 1) { li.remove(); } else { li.querySelector('[name="sizes[]"]').value = ''; }
+                });
+
+                // Typing the shared count moves every row still on the old one.
+                var previous = all.value;
+                all.addEventListener('input', function () {
+                    list.querySelectorAll('[name="stocks[]"]').forEach(function (box) {
+                        if (box.value === previous) box.value = all.value;
+                    });
+                    previous = all.value;
+                });
+
+                form.querySelector('[data-vp-range-go]').addEventListener('click', function () {
+                    var from = parseInt(en(form.querySelector('#v-from').value), 10);
+                    var to = parseInt(en(form.querySelector('#v-to').value), 10);
+                    if (isNaN(from) || isNaN(to) || to < from || to - from > 30) return;
+                    var have = {};
+                    list.querySelectorAll('[name="sizes[]"]').forEach(function (box) {
+                        var v = en(box.value).trim();
+                        if (v === '') { box.closest('li').remove(); } else { have[v] = true; }
+                    });
+                    for (var s = from; s <= to; s++) { if (!have[s]) row(fa(s)); }
+                    if (!list.children.length) row('');
+                });
+            })();
+            </script>
         </section>
     @else
         <section class="vp-adm-card">

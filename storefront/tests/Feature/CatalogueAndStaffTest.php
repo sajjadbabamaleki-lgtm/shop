@@ -135,6 +135,65 @@ class CatalogueAndStaffTest extends TestCase
     }
 
     /**
+     * «همه سایز ها ادد میکنم و در نهایت گزینه ثبت رو میزنم و همشون ادد میشن»
+     * — colour and price once, a list of sizes, one press. Every size is
+     * priced and shelved at this branch with its own count.
+     */
+    public function test_several_sizes_are_added_in_one_press_with_one_colour_and_price(): void
+    {
+        $product = Product::where('slug', 'nike-v2k-run')->firstOrFail();
+
+        $this->actingAs($this->admin())->post("/admin/catalogue/{$product->slug}/variants", [
+            'display_color' => 'سرمه‌ای',
+            'color_family' => 'navy',
+            'price' => '۳٬۲۰۰٬۰۰۰',
+            // Persian digits, a blank row the form left over, and a count each.
+            'sizes' => ['۳۷', '38', '', '39'],
+            'stocks' => ['۲', '5', '', ''],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $added = $product->variants()->where('display_color', 'سرمه‌ای')->orderBy('size_value')->get();
+
+        $this->assertSame(['37', '38', '39'], $added->pluck('size_value')->all());
+
+        $this->tenant->forBranch($this->central, function () use ($added) {
+            foreach ($added as $variant) {
+                $this->assertSame(32_000_000, $variant->fresh()->offer->price);
+            }
+
+            $this->assertSame([2, 5, 0], $added->map(fn ($v) => $v->fresh()->stock->stock_on_hand)->all());
+        });
+    }
+
+    /** All or nothing: one size already on the shoe refuses the whole list. */
+    public function test_one_size_already_there_refuses_the_whole_list(): void
+    {
+        $product = Product::where('slug', 'nike-v2k-run')->firstOrFail();
+        $existing = $product->variants->first();
+        $before = $product->variants()->count();
+
+        $this->actingAs($this->admin())->post("/admin/catalogue/{$product->slug}/variants", [
+            'display_color' => $existing->display_color,
+            'color_family' => $existing->color_family,
+            'price' => '1000000',
+            'sizes' => ['46', $existing->size_value],
+            'stocks' => ['1', '1'],
+        ])->assertSessionHasErrors('size_value');
+
+        $this->assertSame($before, $product->variants()->count());
+
+        $this->actingAs($this->admin())->post("/admin/catalogue/{$product->slug}/variants", [
+            'display_color' => 'تازه',
+            'color_family' => 'new',
+            'price' => '1000000',
+            'sizes' => ['46', '۴۶'],
+            'stocks' => ['1', '1'],
+        ])->assertSessionHasErrors('size_value');
+
+        $this->assertSame($before, $product->variants()->count());
+    }
+
+    /**
      * A size that has been sold is on an order line, and an order is a record
      * of a day in the past. So it is retired, not deleted.
      */

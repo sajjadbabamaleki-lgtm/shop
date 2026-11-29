@@ -3245,3 +3245,84 @@ a.vp-adm-mini {
   width: 72px;
   text-align: center;
 }
+
+/* --- the product screen: several sizes in one press -------------------------
+   «همه سایز ها ادد میکنم و در نهایت گزینه ثبت رو میزنم». Colour and price
+   once in the shared row, then one short row per size. The rows are a plain
+   list rather than a table so the panel's phone labeller leaves them alone:
+   each row already carries its own two words. */
+.vp-adm-add-sizes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--adm-line);
+}
+
+.vp-adm-add-sizes .vp-adm-add-row {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vp-adm-add-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vp-adm-size-range,
+.vp-adm-size-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--adm-ink-2);
+}
+
+.vp-adm-size-range input.vp-adm-cell {
+  width: 64px;
+  text-align: center;
+}
+
+.vp-adm-size-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-adm-size-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--adm-line);
+  border-radius: var(--adm-r-sm);
+  background: var(--adm-sunk-2);
+}
+
+.vp-adm-size-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--adm-ink-2);
+}
+
+.vp-adm-size-row input.vp-adm-cell {
+  width: 72px;
+  text-align: center;
+}
+
+.vp-adm-size-row [data-vp-size-drop] {
+  margin-inline-start: auto;
+}
+
+.vp-adm-size-actions .vp-adm-apply {
+  margin-inline-start: auto;
+}

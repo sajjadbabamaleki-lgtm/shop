@@ -357,15 +357,48 @@ class CatalogueController extends Controller
      */
     public function storeVariant(Request $request, Product $product, TenantContext $tenant): RedirectResponse
     {
+        // **Several sizes in one press.** «وقتی سایز اول را ادد میکنم … رنگ و
+        // قیمت … برای ما بقی سایزها پیش فرض … بخوره و من فقط لازم باشه سایزهارو
+        // ادد کنم … در نهایت گزینه ثبت رو میزنم و همشون ادد میشن». The form
+        // sends the shoe's colour and price once and a list of sizes, each with
+        // its own count; one size the old way (`size_value`, `stock_on_hand`)
+        // is the same request with a list of one.
+        if (! $request->has('sizes')) {
+            $request->merge([
+                'sizes' => [(string) $request->input('size_value')],
+                'stocks' => [$request->input('stock_on_hand')],
+            ]);
+        }
+
+        // Persian digits fold before anything compares them: «۳۸» and «38»
+        // are one size, and the duplicate check below must see that.
+        $rows = [];
+        foreach ((array) $request->input('sizes', []) as $i => $size) {
+            $size = trim(latin_digits((string) $size));
+            $stock = trim(latin_digits((string) ($request->input('stocks')[$i] ?? '')));
+
+            if ($size === '') {
+                continue; // an empty row the form left over is not a size
+            }
+
+            $rows[] = ['size' => $size, 'stock' => $stock === '' ? '0' : $stock];
+        }
+
+        $request->merge(['rows' => $rows]);
+
         $input = $request->validate([
-            'size_value' => ['required', 'string', 'max:16'],
+            'rows' => ['required', 'array', 'min:1', 'max:40'],
+            'rows.*.size' => ['required', 'string', 'max:16'],
+            'rows.*.stock' => ['required', 'integer', 'min:0', 'max:100000'],
             'display_color' => ['required', 'string', 'max:60'],
             'color_family' => ['required', 'string', 'max:60'],
             'sku' => ['nullable', 'string', 'max:64', Rule::unique('variants', 'sku')],
             'price' => ['required', 'string'],
             'compare_at_price' => ['nullable', 'string'],
-            'stock_on_hand' => ['required', 'integer', 'min:0'],
-        ], [], ['size_value' => 'سایز', 'price' => 'قیمت']);
+        ], [
+            'rows.required' => 'دست‌کم یک سایز وارد کن.',
+            'rows.*.stock.integer' => 'موجودی هر سایز باید یک عدد باشد.',
+        ], ['price' => 'قیمت']);
 
         $price = $this->rial($input['price']);
         $compare = $this->rial($input['compare_at_price'] ?? null);
@@ -378,43 +411,72 @@ class CatalogueController extends Controller
             return back()->withErrors(['compare_at_price' => 'قیمت قبل از تخفیف نمی‌تواند کمتر از قیمت فروش باشد.'])->withInput();
         }
 
-        if ($product->variants()->where('size_value', $input['size_value'])->where('display_color', $input['display_color'])->exists()) {
-            return back()->withErrors(['size_value' => 'این سایز و رنگ قبلاً ثبت شده.'])->withInput();
+        // **All or nothing.** A size typed twice in this list, or one this
+        // shoe already has in this colour, refuses the whole list and names
+        // it — half a list saved is a shoe somebody believes is finished.
+        $sizes = array_column($input['rows'], 'size');
+        $typedTwice = array_unique(array_diff_assoc($sizes, array_unique($sizes)));
+        $existing = $product->variants()
+            ->where('display_color', $input['display_color'])
+            ->pluck('size_value')
+            ->map(fn ($v) => latin_digits((string) $v))
+            ->all();
+        $already = array_values(array_intersect($sizes, $existing));
+
+        if ($typedTwice !== [] || $already !== []) {
+            $named = fn (array $list) => implode('، ', array_map(
+                fn ($s) => strtr($s, ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']),
+                array_unique($list),
+            ));
+
+            return back()->withErrors(['size_value' => $already !== []
+                ? 'این سایز و رنگ قبلاً ثبت شده: '.$named($already)
+                : 'این سایز دو بار در فهرست آمده: '.$named($typedTwice),
+            ])->withInput();
         }
 
-        DB::transaction(function () use ($product, $input, $price, $compare, $tenant) {
-            $variant = $product->variants()->create([
-                'sku' => ($input['sku'] ?? null) ?: $this->freeSku($product, $input['size_value']),
-                'display_color' => $input['display_color'],
-                'color_family' => $input['color_family'],
-                'size_system' => 'EU',
-                'size_value' => $input['size_value'],
-                'status' => 'active',
-            ]);
+        // A typed SKU names one variant; with several sizes every one gets
+        // its own, made the usual way.
+        $typedSku = count($input['rows']) === 1 ? (($input['sku'] ?? null) ?: null) : null;
 
-            BranchOffer::create([
-                'branch_id' => $tenant->id(),
-                'variant_id' => $variant->id,
-                'price' => $price,
-                'compare_at_price' => $compare,
-                'status' => 'active',
-            ]);
+        DB::transaction(function () use ($product, $input, $price, $compare, $tenant, $typedSku) {
+            foreach ($input['rows'] as $row) {
+                $variant = $product->variants()->create([
+                    'sku' => $typedSku ?: $this->freeSku($product, $row['size']),
+                    'display_color' => $input['display_color'],
+                    'color_family' => $input['color_family'],
+                    'size_system' => 'EU',
+                    'size_value' => $row['size'],
+                    'status' => 'active',
+                ]);
 
-            BranchInventory::create([
-                'branch_id' => $tenant->id(),
-                'variant_id' => $variant->id,
-                'stock_on_hand' => $input['stock_on_hand'],
-                'stock_reserved' => 0,
-            ]);
+                BranchOffer::create([
+                    'branch_id' => $tenant->id(),
+                    'variant_id' => $variant->id,
+                    'price' => $price,
+                    'compare_at_price' => $compare,
+                    'status' => 'active',
+                ]);
 
-            // The first size becomes the one a card prices, unless somebody
-            // has already chosen.
-            if ($product->default_variant_id === null) {
-                $product->update(['default_variant_id' => $variant->id]);
+                BranchInventory::create([
+                    'branch_id' => $tenant->id(),
+                    'variant_id' => $variant->id,
+                    'stock_on_hand' => (int) $row['stock'],
+                    'stock_reserved' => 0,
+                ]);
+
+                // The first size becomes the one a card prices, unless
+                // somebody has already chosen.
+                if ($product->default_variant_id === null) {
+                    $product->update(['default_variant_id' => $variant->id]);
+                }
             }
         });
 
-        return redirect()->route('admin.product.edit', $product)->with('status', 'سایز اضافه شد.');
+        $count = count($input['rows']);
+
+        return redirect()->route('admin.product.edit', $product)
+            ->with('status', $count === 1 ? 'سایز اضافه شد.' : fa_number($count).' سایز اضافه شد.');
     }
 
     /**
