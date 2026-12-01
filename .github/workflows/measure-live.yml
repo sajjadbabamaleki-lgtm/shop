@@ -1,0 +1,20 @@
+# Temporary: measures the live shop after the 2026-12-01 deploy. Delete after use.
+name: Measure live
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/measure-live.yml']
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          for p in / / / /products /products /categories/sneaker /categories/sneaker /brands/nike; do
+            curl -s -o page.html -D h.txt -w "$p  %{http_code}  total=%{time_total}s\n" "https://vikyplus.ir$p"
+            grep -i "x-page-cache\|server-timing" h.txt | tr -d '\r'
+          done
+          u=$(curl -s https://vikyplus.ir/sitemap.xml | grep -o '<loc>[^<]*V2K[^<]*</loc>' | head -1 | sed 's#<loc>##; s#</loc>##')
+          echo "product: $u"; curl -s "$u" | grep -o '<title>[^<]*</title>'
+          curl -s https://vikyplus.ir/sitemap.xml | grep -c 'vp-test-item\|/tsty\|/mhsol' || true
+          curl -s https://vikyplus.ir/categories/sneaker | grep -o 'vp-shop-about-title">[^<]*' | head -1
