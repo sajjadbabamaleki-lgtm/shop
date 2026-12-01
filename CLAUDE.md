@@ -31,6 +31,16 @@ in this block exists because of that.
 like; a push to a working branch runs the whole test suite and deploys
 *nothing*. A change is «فرستاده شده» when `main` carries it and not before.
 
+### ⛔ Ship only when the client says so — one deploy per batch
+
+«همه تغییرات رو باید ما بسازیم … و یک جا و یک باره انتشارش کنیم، چون … کردیتای
+لیارامون زود تمام میشه» (2026-12-01). Every push to `main` is a Liara deploy and
+costs the shop credit. So: build, test and commit on the working branch (that
+deploys nothing), **and push to `main` only when the client explicitly asks for
+the finished batch to go live** — not after each change, and not on «ادامه
+بده». Say plainly at the end of each piece of work that it is saved but not
+live yet.
+
 ### Start every session here
 
 ```
