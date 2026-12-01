@@ -22,6 +22,9 @@ return [
         'home_title' => 'ویکی پلاس | فروشگاه اینترنتی کفش و کیف زنانه، کتونی، بوت و کفش مجلسی',
         'home_description' => 'خرید اینترنتی کفش و کیف زنانه از ویکی پلاس: کتونی، بوت و نیم‌بوت، کفش مجلسی و صندل از برندهای نایک، آدیداس، گلدن گوس و آن رانینگ، با ارسال به سراسر ایران و امکان خرید اقساطی.',
         'logo' => 'assets/img/favicons/android-icon-512x512.png',
+        // Google Search Console's proof that the shop owns vikyplus.ir (the
+        // "HTML tag" method). Public by design; removing it un-verifies.
+        'google_verification' => env('GOOGLE_SITE_VERIFICATION', 'p77h7JhSC6wgkAsjc2AdFC0EIgAb_YIdRkFfDoX7YsM'),
     ],
 
     /*

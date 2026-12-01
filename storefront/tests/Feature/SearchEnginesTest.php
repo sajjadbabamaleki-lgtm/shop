@@ -147,6 +147,7 @@ class SearchEnginesTest extends TestCase
         $this->assertSame(config('storefront.seo.home_title'), $this->title($html));
         $this->assertStringContainsString('<meta name="description" content="'.e(config('storefront.seo.home_description')).'">', $html);
         $this->assertSame('OnlineStore', $this->block($html, 'OnlineStore')['@type'] ?? null);
+        $this->assertStringContainsString('<meta name="google-site-verification" content="'.config('storefront.seo.google_verification').'">', $html);
         $this->assertStringContainsString(
             '/search?q={search_term_string}',
             $this->block($html, 'WebSite')['potentialAction']['target']['urlTemplate'] ?? '',

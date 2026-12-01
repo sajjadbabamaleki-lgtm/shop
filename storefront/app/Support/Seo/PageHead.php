@@ -85,6 +85,10 @@ class PageHead
         $lines[] = '<meta property="og:image" content="'.e($image).'">';
         $lines[] = '<meta name="twitter:card" content="summary_large_image">';
 
+        if ($verification = (string) config('storefront.seo.google_verification')) {
+            $lines[] = '<meta name="google-site-verification" content="'.e($verification).'">';
+        }
+
         return $head."\n    ".implode("\n    ", $lines)."\n";
     }
 
