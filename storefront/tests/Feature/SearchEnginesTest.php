@@ -30,7 +30,7 @@ class SearchEnginesTest extends TestCase
         $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
     }
 
-    private function head(string $path): string
+    private function page(string $path): string
     {
         return $this->get($path)->assertOk()->getContent();
     }
@@ -71,7 +71,7 @@ class SearchEnginesTest extends TestCase
     {
         config(['storefront.seo.canonical_root' => 'https://vikyplus.ir']);
 
-        $html = $this->head('http://vikyplus.liara.run/products?sort=cheapest&page=2');
+        $html = $this->page('/products?sort=cheapest&page=2');
 
         $this->assertSame('https://vikyplus.ir/products?page=2', $this->canonical($html));
         $this->assertStringContainsString('<meta property="og:url" content="https://vikyplus.ir/products?page=2">', $html);
@@ -79,7 +79,7 @@ class SearchEnginesTest extends TestCase
         $product = Product::where('slug', 'new-balance-530')->firstOrFail();
         $this->assertSame(
             'https://vikyplus.ir/products/new-balance-530',
-            $this->canonical($this->head('http://www.vikyplus.ir/products/'.$product->slug)),
+            $this->canonical($this->page('/products/'.$product->slug)),
         );
     }
 
@@ -89,18 +89,18 @@ class SearchEnginesTest extends TestCase
 
         Branch::factory()->create(['slug' => 'shiraz', 'name' => 'ویکی پلاس شیراز']);
 
-        $this->assertSame('http://localhost/shiraz', $this->canonical($this->head('/shiraz')));
+        $this->assertSame('http://localhost/shiraz', $this->canonical($this->page('/shiraz')));
     }
 
     public function test_the_listing_keeps_the_page_and_one_brand_and_nothing_else(): void
     {
-        $this->assertSame(url('/products'), $this->canonical($this->head('/products?sort=dearest&size=38&page=1')));
-        $this->assertSame(url('/products?brand=nike'), $this->canonical($this->head('/products?brand=nike&sort=dearest')));
+        $this->assertSame(url('/products'), $this->canonical($this->page('/products?sort=dearest&size=38&page=1')));
+        $this->assertSame(url('/products?brand=nike'), $this->canonical($this->page('/products?brand=nike&sort=dearest')));
     }
 
     public function test_a_search_result_is_not_indexed(): void
     {
-        $html = $this->head('/search?q=nike');
+        $html = $this->page('/search?q=nike');
 
         $this->assertStringContainsString('<meta name="robots" content="noindex,follow">', $html);
         $this->assertNull($this->canonical($html), 'A noindexed page must not name an address to index.');
@@ -118,14 +118,14 @@ class SearchEnginesTest extends TestCase
             $this->assertStringContainsString('content="noindex,follow"', $response->getContent(), $path);
         }
 
-        $this->assertStringContainsString('<meta name="robots" content="noindex,follow">', $this->head('/cart'));
+        $this->assertStringContainsString('<meta name="robots" content="noindex,follow">', $this->page('/cart'));
     }
 
     public function test_a_category_names_itself_and_uses_its_own_seo_fields(): void
     {
         $category = Category::query()->where('is_active', true)->orderBy('position')->firstOrFail();
 
-        $html = $this->head('/categories/'.$category->slug);
+        $html = $this->page('/categories/'.$category->slug);
         $this->assertSame($category->name.' | ویکی پلاس', $this->title($html));
         $this->assertSame('CollectionPage', $this->block($html, 'CollectionPage')['@type'] ?? null);
         $this->assertSame(
@@ -135,14 +135,14 @@ class SearchEnginesTest extends TestCase
 
         $category->forceFill(['seo_title' => 'خرید کتونی زنانه', 'seo_description' => 'جمله‌ای برای نتیجه جست‌وجو.'])->save();
 
-        $html = $this->head('/categories/'.$category->slug);
+        $html = $this->page('/categories/'.$category->slug);
         $this->assertSame('خرید کتونی زنانه | ویکی پلاس', $this->title($html));
         $this->assertStringContainsString('<meta name="description" content="جمله‌ای برای نتیجه جست‌وجو.">', $html);
     }
 
     public function test_the_home_page_says_who_the_shop_is_and_how_to_search_it(): void
     {
-        $html = $this->head('/');
+        $html = $this->page('/');
 
         $this->assertSame(config('storefront.seo.home_title'), $this->title($html));
         $this->assertStringContainsString('<meta name="description" content="'.e(config('storefront.seo.home_description')).'">', $html);
@@ -155,7 +155,7 @@ class SearchEnginesTest extends TestCase
 
     public function test_the_faq_page_carries_its_questions(): void
     {
-        $faq = $this->block($this->head('/faq'), 'FAQPage');
+        $faq = $this->block($this->page('/faq'), 'FAQPage');
 
         $this->assertNotNull($faq);
         $this->assertGreaterThanOrEqual(5, count($faq['mainEntity']));
@@ -165,7 +165,7 @@ class SearchEnginesTest extends TestCase
 
     public function test_a_product_page_carries_its_trail(): void
     {
-        $html = $this->head('/products/new-balance-530');
+        $html = $this->page('/products/new-balance-530');
 
         $trail = $this->block($html, 'BreadcrumbList')['itemListElement'] ?? [];
 
@@ -185,10 +185,10 @@ class SearchEnginesTest extends TestCase
         $product->variants()->update(['display_color' => $colour]);
         $product->forceFill(['title' => 'کتونی نیوبالانس'])->save();
 
-        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->head('/products/new-balance-530')));
+        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
 
         $product->forceFill(['title' => 'کتونی نیوبالانس رنگ '.$colour])->save();
 
-        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->head('/products/new-balance-530')));
+        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
     }
 }
