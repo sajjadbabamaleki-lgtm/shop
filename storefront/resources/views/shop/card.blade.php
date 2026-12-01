@@ -71,7 +71,7 @@
     {{-- Six words at most; the whole name is on the product's own page. A
          name already that short is printed unchanged, which is every one of
          the shop's own. --}}
-    <a class="vp-card-name" href="{{ storefront_route('product', $product) }}">{{ $product->cardName() }}</a>
+    <a class="vp-card-name" href="{{ storefront_route('product', $product) }}">{{ $product->cardNameWithColour() }}</a>
 
     <strong class="vp-card-price">{{ toman($offer->price) }} <span>تومان</span></strong>
 

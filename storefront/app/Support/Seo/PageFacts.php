@@ -78,7 +78,24 @@ class PageFacts
     public static function nameWithColour(Product $product): string
     {
         $title = trim((string) $product->title);
+        $colour = self::colourOf($product);
 
+        if ($colour === null || str_contains(fold_persian($title), fold_persian($colour))) {
+            return $title;
+        }
+
+        return $title.' رنگ '.$colour;
+    }
+
+    /**
+     * The one colour a product is sold in, or null when that is not known.
+     *
+     * The panel's own `display_color` when every active size shares one that
+     * is not «نامشخص»; otherwise the words after «رنگ» in the slug, which is
+     * where `basalam:import` writes it («…-رنگ-نقره-ای-Nike…»).
+     */
+    public static function colourOf(Product $product): ?string
+    {
         $colours = $product->variants
             ->filter(fn (Variant $v) => $v->status === 'active')
             ->pluck('display_color')
@@ -87,15 +104,7 @@ class PageFacts
             ->unique(fn ($c) => fold_persian($c))
             ->values();
 
-        // An imported shoe's sizes all say «نامشخص»; its colour is in its
-        // slug instead, which `basalam:import` writes as «…-رنگ-نقره-ای-Nike…».
-        $colour = $colours->count() === 1 ? $colours->first() : self::colourInSlug((string) $product->slug);
-
-        if ($colour === null || str_contains(fold_persian($title), fold_persian($colour))) {
-            return $title;
-        }
-
-        return $title.' رنگ '.$colour;
+        return $colours->count() === 1 ? $colours->first() : self::colourInSlug((string) $product->slug);
     }
 
     /** What the panel and the importer write when a colour is not known. */

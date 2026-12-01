@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Variant;
 use App\Support\Catalogue\ProductByOldAddress;
 use App\Support\Catalogue\SameShoe;
+use App\Support\Seo\PageFacts;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -526,7 +527,7 @@ class TorobFeedController extends Controller
              * merged entries would cost it products.
              */
             'product_group_id' => null,
-            'title' => Str::limit($product->title, 500, ''),
+            'title' => Str::limit(PageFacts::nameWithColour($product), 500, ''),
             // Usually the English name, which is exactly what `title_latin`
             // holds — it was split off the stored title for the listing.
             'subtitle' => $product->title_latin ? Str::limit($product->title_latin, 500, '') : null,

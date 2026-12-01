@@ -215,7 +215,7 @@
 
                     <div class="vp-pdp-head">
                         <div class="vp-pdp-naming">
-                            <h1 class="vp-pdp-title">{{ $product->title }}</h1>
+                            <h1 class="vp-pdp-title">{{ \App\Support\Seo\PageFacts::nameWithColour($product) }}</h1>
 
                             {{-- The line under the name. On the phone it is
                                  the sale — «زیر اسم به جای اون گلدن گوس زرد

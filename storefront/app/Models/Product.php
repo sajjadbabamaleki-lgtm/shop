@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Seo\PageFacts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -271,6 +272,35 @@ class Product extends Model
      * جردن وان ایر» at exactly four. That is why no existing card moves and
      * check-parity.js still prints zero.
      */
+    /**
+     * The card's name with the colour kept, «رنگارو هم بیاریم تو اسم ها».
+     *
+     * Several colourways of one shoe are several products here with one title,
+     * so a grid of «کتونی نایک وی تو کی» cards could not be told apart without
+     * the photograph. The model is trimmed (five words, «کتونی» off the front)
+     * and the colour is added after it whole — trimming the combined name instead would
+     * cut the colour, which is the part that tells the cards apart. A title
+     * that carries «رنگ …» itself has that tail replaced, not repeated. With
+     * no colour known it is `cardName()` exactly.
+     */
+    public function cardNameWithColour(int $words = 4): string
+    {
+        $colour = PageFacts::colourOf($this);
+
+        if ($colour === null) {
+            return $this->cardName($words);
+        }
+
+        $model = trim(preg_split('/\s+رنگ(\s+|$)/u', $this->persianTitle(), 2)[0]);
+
+        // «کتونی» comes off the front, as it does in «پرفروش‌ترین‌ها», and the
+        // model gets a fifth word for it: «نایک وی تو کی» is one name, and four
+        // words with the kind in front cut it to «کتونی نایک وی تو…».
+        $model = preg_replace('/^کتونی\s+/u', '', $model);
+
+        return Str::words($model, $words + 1, '…').' رنگ '.$colour;
+    }
+
     public function cardName(int $words = 4): string
     {
         return Str::words($this->persianTitle(), $words, '…');

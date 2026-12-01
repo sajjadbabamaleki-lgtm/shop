@@ -76,7 +76,7 @@
                                      beside the photograph, which is what makes the card
                                      scan top-to-bottom instead of corner-to-corner. --}}
                                 <div class="vp-cart-what">
-                                    <a class="vp-cart-name" href="{{ storefront_route('product', $variant->product) }}">{{ $variant->product?->title }}</a>
+                                    <a class="vp-cart-name" href="{{ storefront_route('product', $variant->product) }}">{{ $variant->product ? \App\Support\Seo\PageFacts::nameWithColour($variant->product) : '' }}</a>
 
                                     <div class="vp-cart-money">
                                         @if ($line['offer'])
