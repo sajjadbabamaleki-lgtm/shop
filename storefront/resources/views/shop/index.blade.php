@@ -531,6 +531,13 @@
                         <div class="vp-shop-pages">{{ $products->links('pagination.vikyplus') }}</div>
                     @endif
 
+                    @if ($seo['about'])
+                        <section class="vp-shop-about">
+                            <h2 class="vp-shop-about-title">{{ $seo['about']['heading'] }}</h2>
+                            <p class="vp-shop-about-text">{{ $seo['about']['text'] }}</p>
+                        </section>
+                    @endif
+
                     @endif
 
                 </div>

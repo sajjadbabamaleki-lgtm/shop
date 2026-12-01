@@ -27139,6 +27139,37 @@ body.shoe-shop {
   }
 }
 
+/* «دربارهٔ …» under a brand's or a section's grid (2026-12-01).
+   The words the shop writes at /admin/seo, printed on the page so a search
+   engine reads them as content — a meta description is shown in a result and
+   carries no weight in ranking. Under the grid and the page numbers on
+   purpose: the top of the listing on a phone is untouched, shoppers meet the
+   shoes first, and a crawler reads the whole page wherever the text sits.
+   Quiet by design — a hairline, a small heading, body text at the body's
+   colour a step lighter — so it reads as the page's footnote, not a band. */
+.vp-shop-about {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(16, 17, 17, 0.08);
+}
+
+.vp-shop-about-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--title-color);
+}
+
+.vp-shop-about-text {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--body-color);
+  opacity: 0.85;
+}
+
 :root {
   --vp-design: ok;
 }

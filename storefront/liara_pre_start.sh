@@ -73,5 +73,7 @@ php artisan storage:link --force || true
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+# Pages stored for guests were built by the previous deploy's code.
+php artisan page-cache:clear || true
 
 echo "storefront: ready"

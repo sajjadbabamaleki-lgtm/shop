@@ -450,7 +450,7 @@ class ShopController extends Controller
      * single brand, which is the one filter the shop links to as a page.
      *
      * @param  array<string, mixed>  $filters
-     * @return array{title: string, description: string, robots: string, canonical: string, data: list<array>}
+     * @return array{title: string, description: string, robots: string, canonical: string, data: list<array>, about: ?array{heading: string, text: string}}
      */
     private function seo(Request $request, array $filters, string $heading, LengthAwarePaginator $products): array
     {
@@ -464,6 +464,7 @@ class ShopController extends Controller
                 'robots' => 'noindex,follow',
                 'canonical' => '',
                 'data' => [],
+                'about' => null,
             ];
         }
 
@@ -509,7 +510,22 @@ class ShopController extends Controller
                 : Canonical::url(storefront_route('shop'));
         }
 
+        // The same words under the grid, as text a search engine reads on the
+        // page itself — a meta description is shown in a result and weighs
+        // nothing in ranking. Only on the brand's or the section's own first
+        // page, never on a filtered or later page, and only when the shop
+        // wrote something: the generated sentence is for a result, not a page.
+        $about = null;
+
+        if ($page === 1 && $brand && trim((string) $brand->description) !== '') {
+            $about = ['heading' => 'دربارهٔ کفش '.$brand->name, 'text' => trim(strip_tags((string) $brand->description))];
+        } elseif ($page === 1 && $category && $heading === $category->name) {
+            $text = trim(strip_tags((string) ($category->seo_description ?: $category->description)));
+            $about = $text === '' ? null : ['heading' => 'دربارهٔ '.$category->name, 'text' => $text];
+        }
+
         return [
+            'about' => $about,
             'title' => $title,
             'description' => Str::limit(preg_replace('/\s+/u', ' ', $description), 160, ''),
             'robots' => '',

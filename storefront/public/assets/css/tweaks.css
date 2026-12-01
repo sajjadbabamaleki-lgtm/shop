@@ -15663,6 +15663,29 @@ body.shoe-shop {
   }
 }
 
+.vp-shop-about {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(16, 17, 17, 0.08);
+}
+
+.vp-shop-about-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--title-color);
+}
+
+.vp-shop-about-text {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--body-color);
+  opacity: 0.85;
+}
+
 :root {
   --vp-design: ok;
 }

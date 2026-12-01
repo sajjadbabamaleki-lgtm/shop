@@ -232,4 +232,24 @@ class SearchEnginesTest extends TestCase
             $this->title($this->page('/products/'.rawurlencode('کتونی-نیوبالانس-New-balance-530-رنگ-قهوه-ای'))),
         );
     }
+
+    /**
+     * The shop's own words about a brand or a section are on the page itself,
+     * under the grid — and only on its own first page.
+     */
+    public function test_a_brand_and_a_section_carry_their_own_words_under_the_grid(): void
+    {
+        Brand::where('slug', 'nike')->update(['description' => 'متن دربارهٔ نایک برای صفحه.']);
+
+        $this->get('/brands/nike')
+            ->assertSeeInOrder(['vp-shop-grid', 'دربارهٔ کفش نایک', 'متن دربارهٔ نایک برای صفحه.'], false);
+        $this->get('/brands/nike?page=2')->assertDontSee('vp-shop-about', false);
+
+        $category = Category::where('is_active', true)->orderBy('position')->firstOrFail();
+        $category->forceFill(['seo_description' => 'متن دسته برای صفحه.'])->save();
+
+        $this->get('/categories/'.$category->slug)->assertSee('متن دسته برای صفحه.');
+        $this->get('/categories/'.$category->slug.'?sort=cheapest')->assertSee('متن دسته برای صفحه.');
+        $this->get('/products')->assertDontSee('vp-shop-about', false);
+    }
 }
