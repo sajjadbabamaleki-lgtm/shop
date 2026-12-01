@@ -87,7 +87,7 @@
             document.addEventListener('DOMContentLoaded', function () {
                 var note = document.createElement('div');
                 note.dir = "rtl";
-                note.setAttribute('style', 'visibility:visible;position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#fff;color:#101111;font:400 16px/1.9 Tahoma,Arial,sans-serif;text-align:center');
+                note.setAttribute('style', 'visibility:visible;position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:#fff;color:#101111;font:400 16px/1.9 Tahoma,Arial,sans-serif;text-align:center');
                 note.innerHTML =
                     '<strong style="font-size:22px;letter-spacing:.2px">ویکی پلاس</strong>'
                     + '<span>سایت در حال به‌روزرسانی است.</span>'
@@ -95,6 +95,10 @@
                     + '<button type="button" style="margin-top:6px;padding:10px 26px;border:0;border-radius:999px;background:#101111;color:#fff;font:inherit;cursor:pointer">تلاش دوباره</button>';
                 note.querySelector('button').addEventListener('click', function () { location.reload(); });
                 document.body.appendChild(note);
+                // The page under the notice is revealed, not left hidden: a person
+                // sees only the white panel, a reader of text sees the shop.
+                root.style.overflow = 'hidden';
+                show();
             });
         })();
     </script>

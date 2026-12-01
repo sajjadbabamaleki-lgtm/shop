@@ -1317,26 +1317,23 @@ the client saw an old page and had no way to tell why. So, plainly:
   about which model, on an address an aggregator holds, is worse than no
   answer. If the catalogue ever carries one Jordan One where it now carries
   two, it starts redirecting on its own.
-- **⛔ The design gate hides the whole page from any crawler that does not load
-  stylesheets, and that is still true.** Measured both locally and against the
-  live site on 19 Sept: with `*.css` blocked, a product page renders
-  `visibility: hidden` and **82 characters of text** — «سایت در حال به‌روزرسانی
-  است» — instead of 1,512 characters of shoe. A bandwidth-saving crawler gets
-  the notice on *every* page of this site. It is not what ترب hit (their
-  screenshotter loads CSS, and the JSON-LD above is in the raw HTML and needs
-  neither CSS nor JavaScript), but it is real and it is next.
-  The fix is not a user-agent sniff: on the notice path, append the opaque
-  overlay **and then** reveal the document with `overflow:hidden`, so a person
-  still sees only the white notice and a text extractor sees the document under
-  it. **It is blocked on a landmine, not on the design**: `theme/make-blade.js`
-  **cannot run on a clean checkout** — it throws «expected 8 inline scripts
-  after main.js, found 9», so the gate, which lives in the generated
-  `partials/head.blade.php`, cannot be regenerated. Bumping the count to 9 is
-  not enough on its own: it also rewrites `partials/scripts.blade.php` (the
-  daily deal's countdown moves), and that drift has to be understood before it
-  is shipped. Verified during this round that **no script is lost** by the
-  bump — every one of the six inline scripts is still reachable afterwards —
-  so the remaining question is only ordering.
+- **The design gate used to hide the whole page from a crawler that does not
+  load stylesheets; fixed 2026-12-01.** With `*.css` blocked a product page
+  rendered `visibility: hidden` and 82 characters — «سایت در حال به‌روزرسانی
+  است» — on every page of the site. The notice path now appends the opaque
+  overlay **and then** reveals the document with `overflow:hidden`, so a person
+  still sees only the white notice and a text extractor reads the shop under it
+  (measured on `/products` with tweaks.css aborted: 82 → 1,975 characters; the
+  person's screenshot unchanged). Applied by hand to the generated
+  `partials/head.blade.php` **and** in `theme/make-rtl-page.js`, which writes
+  the identical markup — the same exception as the footer note, because
+  `make-blade.js` still throws «expected 8 inline scripts, found 9» on a clean
+  checkout; bumping that count also rewrites `partials/scripts.blade.php` and
+  that drift still has to be understood before it ships. `DesignGateTest`
+  counts three `show()`s now and asserts the third is under the notice.
+  (With *every* stylesheet blocked, headless Chromium draws a blank white
+  screen whether or not the document is revealed — measured on the old gate
+  too, and caused by the unstyled stories row; not a regression.)
 - **`/wholesale` and `/franchise` are the two things the shop advertises and
   had no way of hearing about.** «خرید تکی و عمده» has been on the front page's
   trust row and in the footer's strap since the template was dressed with no

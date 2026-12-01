@@ -194,15 +194,23 @@ class DesignGateTest extends TestCase
         $gate = substr($gate, 0, (int) strpos($gate, '</script>'));
 
         $this->assertSame(
-            2,
+            3,
             substr_count($gate, 'show()'),
             implode("\n", [
                 'The gate has a path that neither reveals the page nor replaces it',
                 'with the notice: both bail-outs — the browser too old to have',
                 'custom properties, and the design arriving intact — must call',
                 'show(), or that visitor is left looking at a hidden document.',
+                'The notice path calls it too, under the notice: a crawler that',
+                'does not fetch stylesheets read 82 characters of «سایت در حال',
+                'به‌روزرسانی است» on every page of the shop until it did.',
             ])
         );
+
+        // The document is revealed under the notice and never above it.
+        $notice = substr($gate, (int) strpos($gate, 'appendChild(note)'));
+        $this->assertStringContainsString("root.style.overflow = 'hidden';", $notice);
+        $this->assertStringContainsString('show();', $notice);
     }
 
     private function assertSignedLast(string $file): void
