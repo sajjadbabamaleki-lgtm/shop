@@ -46,6 +46,13 @@ working branch (what `main` serves now against what it will serve), in plain
 Persian and with screenshots where something can be seen, so they know what
 the deploy is about to do before they say «بفرست».
 
+### ⛔ Speak to the client in Persian, always
+
+«فارسی باید حرف بزنی، فارسی» (2026-12-01, said twice in one session). Every
+message to the client is in plain Persian — reports, questions, deploy results,
+before/after summaries — with no slipping back into English partway through.
+Code, commit messages and these notes stay in English.
+
 ### Start every session here
 
 ```
