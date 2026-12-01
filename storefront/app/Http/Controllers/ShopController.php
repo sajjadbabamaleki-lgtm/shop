@@ -98,6 +98,22 @@ class ShopController extends Controller
 
     public const PRICE_TABS = ['cheapest', 'dearest'];
 
+    /**
+     * `/brands/{brand}`: the listing narrowed to one brand, at an address of
+     * its own. It is `?brand=<slug>` and nothing else — the filter is put on
+     * the request so the rail, the chips and the paging all read it the way
+     * they already do — and `seo()` makes this address the canonical one for
+     * that filter, so the two addresses are one page to a search engine.
+     */
+    public function brand(Request $request, Brand $brand): View
+    {
+        abort_unless($brand->is_active, 404);
+
+        $request->query->set('brand', $brand->slug);
+
+        return $this->__invoke($request);
+    }
+
     public function __invoke(Request $request, ?Category $category = null): View
     {
         $filters = $this->filters($request, $category);
@@ -466,12 +482,32 @@ class ShopController extends Controller
             $title .= ' — صفحه '.fa_number($page);
         }
 
-        $canonical = Canonical::forRequest($request, ['brand', 'page']);
-
         $trail = [config('storefront.seo.site_name') => Canonical::url(storefront_route('home'))];
-        $trail[$category ? $category->name : self::EVERYTHING] = $category
-            ? Canonical::url(storefront_route('category', $category))
-            : Canonical::url(storefront_route('shop'));
+
+        // One brand and nothing else that makes a page: that is the brand's
+        // own page, whichever of its two addresses was asked.
+        $brand = ! $category && count($filters['brand']) === 1
+            ? Brand::where('slug', $filters['brand'][0])->where('is_active', true)->first()
+            : null;
+
+        if ($brand) {
+            $address = Canonical::url(storefront_route('brand', $brand));
+            $canonical = $address.($page > 1 ? '?page='.$page : '');
+            $trail[$brand->name] = $address;
+
+            $latin = $brand->name_latin && $brand->name_latin !== $brand->name ? ' '.$brand->name_latin : '';
+            $title = 'خرید کفش '.$brand->name.$latin.($page > 1 ? ' — صفحه '.fa_number($page) : '');
+
+            $own = trim(strip_tags((string) $brand->description));
+            $description = $own !== ''
+                ? $own
+                : 'خرید کفش '.$brand->name.$latin.' از ویکی پلاس: '.fa_number($products->total()).' مدل با قیمت روز، ارسال به سراسر ایران و امکان خرید اقساطی.';
+        } else {
+            $canonical = Canonical::forRequest($request, ['brand', 'page']);
+            $trail[$category ? $category->name : self::EVERYTHING] = $category
+                ? Canonical::url(storefront_route('category', $category))
+                : Canonical::url(storefront_route('shop'));
+        }
 
         return [
             'title' => $title,

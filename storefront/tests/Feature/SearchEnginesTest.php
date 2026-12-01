@@ -95,8 +95,7 @@ class SearchEnginesTest extends TestCase
     public function test_the_listing_keeps_the_page_and_one_brand_and_nothing_else(): void
     {
         $this->assertSame(url('/products'), $this->canonical($this->page('/products?sort=dearest&size=38&page=1')));
-        $this->assertSame(url('/products?brand=nike'), $this->canonical($this->page('/products?brand=nike&sort=dearest')));
-    }
+            }
 
     public function test_a_search_result_is_not_indexed(): void
     {
@@ -191,5 +190,25 @@ class SearchEnginesTest extends TestCase
         $product->forceFill(['title' => 'کتونی نیوبالانس رنگ '.$colour])->save();
 
         $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
+    }
+
+    /**
+     * «کفش نایک» is searched for; `?brand=nike` is not an answer a search
+     * engine gives. A brand has a page of its own, both addresses name it as
+     * the one to index, and the sitemap lists it.
+     */
+    public function test_a_brand_has_a_page_of_its_own(): void
+    {
+        $brand = \App\Models\Brand::where('slug', 'nike')->firstOrFail();
+
+        $html = $this->page('/brands/nike');
+
+        $this->assertStringStartsWith('خرید کفش '.$brand->name, $this->title($html));
+        $this->assertSame(url('/brands/nike'), $this->canonical($html));
+        $this->assertSame(url('/brands/nike'), $this->canonical($this->page('/products?brand=nike&sort=dearest')));
+        $this->assertSame(url('/brands/nike'), last($this->block($html, 'BreadcrumbList')['itemListElement'])['item']);
+
+        $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/brands/nike').'</loc>', false);
+        $this->get('/brands/no-such-brand')->assertNotFound();
     }
 }

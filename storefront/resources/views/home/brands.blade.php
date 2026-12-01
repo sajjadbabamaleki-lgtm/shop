@@ -42,7 +42,7 @@
                  photograph four times the size the mosaic was cut for. --}}
             <div class="vp-brands-row" style="--vp-brands-cols: {{ min(4, max(2, count($brands))) }}">
                 @foreach ($brands as $tile)
-                <a class="vp-brand" href="{{ storefront_route('shop', ['brand' => $tile['brand']->slug]) }}">
+                <a class="vp-brand" href="{{ storefront_route('brand', $tile['brand']) }}">
                     <span class="vp-brand-mosaic" aria-hidden="true">
                         @foreach ($tile['mosaic'] as $photo)
                         <span class="vp-brand-cell{{ $loop->first ? ' is-lead' : '' }}"><img src="{{ asset($photo) }}"{!! photo_srcset($photo) !!} alt="" loading="lazy"></span>

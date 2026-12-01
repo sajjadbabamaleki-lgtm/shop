@@ -62,6 +62,11 @@ $storefront = function (): void {
     Route::get('/search', ShopController::class)->name('search');
     Route::get('/categories/{category}', ShopController::class)->name('category');
 
+    // A brand as a page of its own, because a page whose address is a query
+    // string does not rank: «کفش نایک» is searched for and `?brand=nike` is
+    // not an answer a search engine gives. The same listing as `?brand=`.
+    Route::get('/brands/{brand}', [ShopController::class, 'brand'])->name('brand');
+
     Route::get('/products/{product}', ProductController::class)->name('product')
         // No row carries that slug — it is very likely an address from the
         // previous website, whose slugs are different strings. See

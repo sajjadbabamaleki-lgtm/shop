@@ -86,13 +86,16 @@ class BrandStripCountsTest extends TestCase
      */
     public function test_the_tile_opens_the_shop_on_that_brand_alone(): void
     {
-        $this->get('/')->assertSee('href="'.route('shop', ['brand' => 'nike']).'"', false);
+        $this->get('/')->assertSee('href="'.route('brand', 'nike').'"', false);
 
         // **The grid alone.** The whole page names every product twice over —
         // the story rings across the top are the catalogue — so a test that
         // searched the document for a title would pass whatever the filter
         // did.
         $grid = $this->grid($this->listing('nike'));
+
+        // And the brand's own address is the same listing, row for row.
+        $this->assertSame($grid, $this->grid($this->get('/brands/nike')->assertOk()->getContent()));
 
         $id = Brand::where('slug', 'nike')->value('id');
         $nike = Product::where('brand_id', $id)->pluck('title');

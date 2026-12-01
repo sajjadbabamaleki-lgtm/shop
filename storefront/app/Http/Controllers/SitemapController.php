@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Enquiry;
 use App\Models\Product;
@@ -127,6 +128,7 @@ class SitemapController extends Controller
         $xml = Cache::remember($key, self::FRESH_FOR, fn (): string => $this->xml([
             ...$this->fixedPages(),
             ...$this->categories(),
+            ...$this->brands(),
             ...$this->products(),
             ...$this->articles(),
         ]));
@@ -194,6 +196,18 @@ class SitemapController extends Controller
      *
      * @return list<array{loc: string, lastmod?: string}>
      */
+    /** Every brand with something listed, at its own address. */
+    private function brands(): array
+    {
+        return Brand::query()
+            ->where('is_active', true)
+            ->whereHas('products', fn (Builder $p) => $p->listable())
+            ->orderBy('position')
+            ->get()
+            ->map(fn (Brand $b) => $this->row(storefront_route('brand', $b), $b->updated_at))
+            ->all();
+    }
+
     private function products(): array
     {
         return Product::query()

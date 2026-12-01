@@ -205,7 +205,7 @@
                          arrangement — settled over a dozen rounds — is not
                          touched. The stylesheet hides them below 992. --}}
                     @if ($product->brand)
-                        <a class="vp-pdp-maker" href="{{ storefront_route('shop', ['brand' => $product->brand->slug]) }}">
+                        <a class="vp-pdp-maker" href="{{ storefront_route('brand', $product->brand) }}">
                             @if ($product->brand->logo_path)
                                 <img src="{{ asset($product->brand->logo_path) }}" alt="" loading="lazy">
                             @endif
@@ -236,7 +236,7 @@
                             @endif
 
                             @if ($product->brand)
-                                <a class="vp-pdp-brand" href="{{ storefront_route('shop', ['brand' => $product->brand->slug]) }}">{{ $product->brand->name }}</a>
+                                <a class="vp-pdp-brand" href="{{ storefront_route('brand', $product->brand) }}">{{ $product->brand->name }}</a>
                             @endif
                         </div>
 
