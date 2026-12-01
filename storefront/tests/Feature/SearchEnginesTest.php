@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Branch;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\BranchSeeder;
@@ -95,7 +96,7 @@ class SearchEnginesTest extends TestCase
     public function test_the_listing_keeps_the_page_and_one_brand_and_nothing_else(): void
     {
         $this->assertSame(url('/products'), $this->canonical($this->page('/products?sort=dearest&size=38&page=1')));
-            }
+    }
 
     public function test_a_search_result_is_not_indexed(): void
     {
@@ -199,7 +200,7 @@ class SearchEnginesTest extends TestCase
      */
     public function test_a_brand_has_a_page_of_its_own(): void
     {
-        $brand = \App\Models\Brand::where('slug', 'nike')->firstOrFail();
+        $brand = Brand::where('slug', 'nike')->firstOrFail();
 
         $html = $this->page('/brands/nike');
 
