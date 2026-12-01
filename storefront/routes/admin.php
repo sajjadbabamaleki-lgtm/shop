@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReturnsController;
 use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
@@ -235,6 +236,18 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
      * Adding a size is the one place the two meet — it opens that size for
      * sale at the branch the person is standing in.
      */
+    // «سئو برندها و دسته‌ها»: the words a search engine shows for a brand page
+    // and a section page. The platform's, like the catalogue.
+    Route::get('/seo', [SeoController::class, 'index'])
+        ->middleware(RequirePlatformPermission::class.':catalogue.manage')
+        ->name('seo');
+    Route::post('/seo/brands/{brand}', [SeoController::class, 'brand'])
+        ->middleware(RequirePlatformPermission::class.':catalogue.manage')
+        ->name('seo.brand');
+    Route::post('/seo/categories/{category}', [SeoController::class, 'category'])
+        ->middleware(RequirePlatformPermission::class.':catalogue.manage')
+        ->name('seo.category');
+
     Route::get('/catalogue', [CatalogueController::class, 'index'])
         ->middleware(RequirePlatformPermission::class.':catalogue.manage')
         ->name('catalogue');

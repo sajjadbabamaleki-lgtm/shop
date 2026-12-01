@@ -1317,6 +1317,22 @@ the client saw an old page and had no way to tell why. So, plainly:
   about which model, on an address an aggregator holds, is worse than no
   answer. If the catalogue ever carries one Jordan One where it now carries
   two, it starts redirecting on its own.
+- **Every page names itself to a search engine, since 2026-12-01.**
+  `App\Support\Seo\PageHead` dresses the generated head for every storefront
+  page (title + « | ویکی پلاس», description, robots, canonical, Open Graph,
+  Google's verification tag) from a view's `title`/`description`/`canonical`/
+  `robots`/`og-type`/`og-image` sections; `Canonical` puts every central page
+  on `storefront.seo.canonical_root` (vikyplus.ir) and keeps a franchise on its
+  own address; `PageFacts` builds the JSON-LD (Product, BreadcrumbList,
+  CollectionPage, OnlineStore + WebSite/SearchAction, FAQPage, Article).
+  `/brands/{slug}` is the brand's own page (the listing with `?brand=`, which
+  now canonicalises to it). The words are written at **`/admin/seo`**
+  («سئو», `catalogue.manage`): a brand's `description`, a section's
+  `seo_title`/`seo_description` — the columns existed from the first
+  migration with no screen, and the client was once told to fill them in
+  before one existed. The vikyplus.ir property is verified in Google Search
+  Console by the HTML tag (`storefront.seo.google_verification`) — **removing
+  it un-verifies the shop.** `SearchEnginesTest` and `SeoPanelTest` hold it.
 - **The design gate used to hide the whole page from a crawler that does not
   load stylesheets; fixed 2026-12-01.** With `*.css` blocked a product page
   rendered `visibility: hidden` and 82 characters — «سایت در حال به‌روزرسانی

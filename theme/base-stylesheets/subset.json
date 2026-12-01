@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "022aa807ae0c69b0be025694be6f001e227326f5b5ad4ac4b777df0f8b615aa9",
-  "words": 8044,
+  "vocabulary": "020ba1b27b10354c307ebc44a705b57496d88c688fcdf5a2b0afe151a558172b",
+  "words": 8048,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -37,6 +37,7 @@
     "storefront/resources/views/admin/reports-platform.blade.php",
     "storefront/resources/views/admin/reports.blade.php",
     "storefront/resources/views/admin/search.blade.php",
+    "storefront/resources/views/admin/seo.blade.php",
     "storefront/resources/views/admin/settings.blade.php",
     "storefront/resources/views/admin/settlements.blade.php",
     "storefront/resources/views/admin/staff.blade.php",
