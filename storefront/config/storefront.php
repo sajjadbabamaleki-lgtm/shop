@@ -9,6 +9,10 @@ return [
      */
     'sweep_unpaid_orders' => env('SWEEP_UNPAID_ORDERS', true),
 
+    // A stored copy of a catalogue page for a visitor with no session yet —
+    // first-time visitors and crawlers. See ServeStoredPageToNewVisitors.
+    'page_cache' => env('PAGE_CACHE', true),
+
     /*
      * Search engines. `canonical_root` is the one address every central page
      * is indexed under: the app answers on vikyplus.ir, www.vikyplus.ir and

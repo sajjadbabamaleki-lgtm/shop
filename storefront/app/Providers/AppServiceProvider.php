@@ -2,10 +2,21 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\ServeStoredPageToNewVisitors;
 use App\Listeners\TellTheOwnerSomebodySignedIn;
+use App\Models\Article;
+use App\Models\BranchInventory;
+use App\Models\BranchOffer;
+use App\Models\Brand;
 use App\Models\Category;
+use App\Models\FrontPagePlacement;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductComment;
+use App\Models\ShippingMethod;
+use App\Models\Variant;
+use App\Models\VariantMedia;
+use App\Models\VendorOffer;
 use App\Observers\OrderMessages;
 use App\Support\Checkout\CartManager;
 use App\Support\FrontPage;
@@ -45,6 +56,18 @@ class AppServiceProvider extends ServiceProvider
          * are filled in.
          */
         Event::listen(Login::class, TellTheOwnerSomebodySignedIn::class);
+
+        // Anything a guest's stored page draws, saved or deleted, throws every
+        // stored page away (ServeStoredPageToNewVisitors).
+        foreach ([
+            Product::class, Variant::class, VariantMedia::class,
+            BranchOffer::class, BranchInventory::class, Category::class,
+            Brand::class, FrontPagePlacement::class, Article::class,
+            ProductComment::class, ShippingMethod::class, VendorOffer::class,
+        ] as $model) {
+            $model::saved(fn () => ServeStoredPageToNewVisitors::forget());
+            $model::deleted(fn () => ServeStoredPageToNewVisitors::forget());
+        }
 
         /*
          * The text messages an order sends as it moves — reserved, paid, the

@@ -21,6 +21,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VendorApplicationController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\ServeStoredPageToNewVisitors;
 use App\Models\Enquiry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -380,9 +381,9 @@ Route::prefix('vendor')->name('vendor.')->group(base_path('routes/vendor.php'));
  */
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 
-Route::middleware(ResolveTenant::class)->group($storefront);
+Route::middleware([ResolveTenant::class, ServeStoredPageToNewVisitors::class])->group($storefront);
 
 Route::prefix('{branch}')
-    ->middleware(ResolveTenant::class)
+    ->middleware([ResolveTenant::class, ServeStoredPageToNewVisitors::class])
     ->name('branch.')
     ->group($storefront);

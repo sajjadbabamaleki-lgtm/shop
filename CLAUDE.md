@@ -1355,6 +1355,20 @@ the client saw an old page and had no way to tell why. So, plainly:
   before one existed. The vikyplus.ir property is verified in Google Search
   Console by the HTML tag (`storefront.seo.google_verification`) — **removing
   it un-verifies the shop.** `SearchEnginesTest` and `SeoPanelTest` hold it.
+- **A first-time visitor and every crawler get a stored copy of a catalogue
+  page** (`ServeStoredPageToNewVisitors`, 2026-12-01). A GET with **no session
+  cookie**, on a route in `PAGES`, with no query beyond `page`/`brand`, is
+  served from the cache with that visitor's own CSRF token put back in for a
+  placeholder; anybody with a session gets the page built for them, so nothing
+  personal is ever stored. Measured locally: home 49 → 7 queries, a product
+  page 36 → 8; on the live machine that is most of the ~1s the probe records.
+  Any save of a model a guest's page draws (`AppServiceProvider`'s list) calls
+  `forget()`, which moves the version **and deletes the stored rows** — the
+  live store is the database, which otherwise keeps every orphaned page for
+  ever — and `TTL` (10 min) bounds what model events cannot see. Verified with
+  curl against `artisan serve`: a stored page's token adds to the basket (302),
+  a wrong one is still 419. `PAGE_CACHE=false` switches it off without a
+  deploy; `PageCacheTest` holds it, and it is off in phpunit.xml.
 - **The design gate used to hide the whole page from a crawler that does not
   load stylesheets; fixed 2026-12-01.** With `*.css` blocked a product page
   rendered `visibility: hidden` and 82 characters — «سایت در حال به‌روزرسانی
