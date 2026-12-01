@@ -181,7 +181,7 @@ class SearchEnginesTest extends TestCase
     public function test_a_colourway_is_named_with_its_colour_when_the_title_lacks_it(): void
     {
         $product = Product::with('variants')->where('slug', 'new-balance-530')->firstOrFail();
-        $colour = $product->variants->first()->display_color;
+        $colour = 'مشکی';
 
         $product->variants()->update(['display_color' => $colour]);
         $product->forceFill(['title' => 'کتونی نیوبالانس'])->save();
@@ -211,5 +211,25 @@ class SearchEnginesTest extends TestCase
 
         $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/brands/nike').'</loc>', false);
         $this->get('/brands/no-such-brand')->assertNotFound();
+    }
+
+    /**
+     * An imported shoe's sizes say «نامشخص» and its colour is in its slug.
+     * «رنگ نامشخص» must never reach a title; the slug's colour should.
+     */
+    public function test_an_unknown_colour_is_never_named_and_the_slug_supplies_one(): void
+    {
+        $product = Product::with('variants')->where('slug', 'new-balance-530')->firstOrFail();
+        $product->variants()->update(['display_color' => 'نامشخص']);
+        $product->forceFill(['title' => 'کتونی نیوبالانس'])->save();
+
+        $this->assertSame('کتونی نیوبالانس | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
+
+        $product->forceFill(['slug' => 'کتونی-نیوبالانس-New-balance-530-رنگ-قهوه-ای'])->save();
+
+        $this->assertSame(
+            'کتونی نیوبالانس رنگ قهوه ای | ویکی پلاس',
+            $this->title($this->page('/products/'.rawurlencode('کتونی-نیوبالانس-New-balance-530-رنگ-قهوه-ای'))),
+        );
     }
 }

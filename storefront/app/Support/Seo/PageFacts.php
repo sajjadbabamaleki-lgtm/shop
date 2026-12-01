@@ -83,21 +83,53 @@ class PageFacts
             ->filter(fn (Variant $v) => $v->status === 'active')
             ->pluck('display_color')
             ->map(fn ($c) => trim((string) $c))
-            ->filter()
+            ->filter(fn ($c) => $c !== '' && fold_persian($c) !== fold_persian(self::UNKNOWN_COLOUR))
             ->unique(fn ($c) => fold_persian($c))
             ->values();
 
-        if ($colours->count() !== 1) {
-            return $title;
-        }
+        // An imported shoe's sizes all say «نامشخص»; its colour is in its
+        // slug instead, which `basalam:import` writes as «…-رنگ-نقره-ای-Nike…».
+        $colour = $colours->count() === 1 ? $colours->first() : self::colourInSlug((string) $product->slug);
 
-        $colour = $colours->first();
-
-        if (str_contains(fold_persian($title), fold_persian($colour))) {
+        if ($colour === null || str_contains(fold_persian($title), fold_persian($colour))) {
             return $title;
         }
 
         return $title.' رنگ '.$colour;
+    }
+
+    /** What the panel and the importer write when a colour is not known. */
+    private const UNKNOWN_COLOUR = 'نامشخص';
+
+    /**
+     * The Persian words after «رنگ» in a slug, up to the first Latin word:
+     * «کتونی-نایک-وی-تو-کی-Nike-V2K-رنگ-نقره-ای» → «نقره ای». Null when the
+     * slug names no colour.
+     */
+    private static function colourInSlug(string $slug): ?string
+    {
+        $words = explode('-', $slug);
+        $at = array_search('رنگ', $words, true);
+
+        if ($at === false) {
+            return null;
+        }
+
+        $colour = [];
+
+        foreach (array_slice($words, $at + 1) as $word) {
+            if ($word === '' || preg_match('/[A-Za-z0-9]/', $word)) {
+                break;
+            }
+
+            $colour[] = $word;
+        }
+
+        // «قهوه-ای» is one colour written as two slug words; joined with a
+        // space it reads «قهوه ای», which is how the shop spells it.
+        $text = implode(' ', $colour);
+
+        return $text === '' ? null : $text;
     }
 
     /**

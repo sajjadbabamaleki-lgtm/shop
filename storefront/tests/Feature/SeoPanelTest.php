@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\Tenancy\TenantContext;
@@ -114,5 +115,25 @@ class SeoPanelTest extends TestCase
         foreach (Brand::whereNotNull('description')->pluck('description') as $sentence) {
             $this->assertLessThanOrEqual(160, mb_strlen($sentence), 'a description longer than a search result is cut mid-word');
         }
+    }
+
+    /**
+     * The seven test items go, matched on slug *and* title; a real product
+     * that happens to carry one of those slugs stays.
+     */
+    public function test_the_test_items_are_deleted_and_nothing_else(): void
+    {
+        $shoe = Product::where('slug', 'new-balance-530')->firstOrFail();
+        $fake = $shoe->replicate()->forceFill(['slug' => 'tsty', 'title' => 'تستی']);
+        $fake->save();
+        $real = $shoe->replicate()->forceFill(['slug' => 'mhsol', 'title' => 'کتونی واقعی']);
+        $real->save();
+
+        $migration = require database_path('migrations/2026_12_01_130000_delete_the_test_items_from_the_shop.php');
+        $migration->up();
+
+        $this->assertDatabaseMissing('products', ['id' => $fake->id]);
+        $this->assertDatabaseHas('products', ['id' => $real->id]);
+        $this->assertDatabaseHas('products', ['id' => $shoe->id]);
     }
 }

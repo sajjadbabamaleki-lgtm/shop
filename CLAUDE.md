@@ -40,6 +40,11 @@ deploys nothing), **and push to `main` only when the client explicitly asks for
 the finished batch to go live** — not after each change, and not on «ادامه
 بده». Say plainly at the end of each piece of work that it is saved but not
 live yet.
+**Before that push, show the client the batch** — «قبلش میای به من نشون میدی
+که … این قبلشه … این بعدشه»: a before/after of every change waiting on the
+working branch (what `main` serves now against what it will serve), in plain
+Persian and with screenshots where something can be seen, so they know what
+the deploy is about to do before they say «بفرست».
 
 ### Start every session here
 
