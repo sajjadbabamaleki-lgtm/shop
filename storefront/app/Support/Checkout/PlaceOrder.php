@@ -15,6 +15,7 @@ use App\Models\Variant;
 use App\Models\VendorOffer;
 use App\Support\Marketplace\Sellers;
 use App\Support\Payments\Gateways;
+use App\Support\Seo\PageFacts;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 
@@ -237,7 +238,12 @@ class PlaceOrder
             'attributes' => [
                 'variant_id' => $variant->id,
                 'vendor_id' => $item->vendor_id,
-                'product_title' => $variant->product?->title ?? $variant->sku,
+                // With its colour — «اسم کالا با رنگ … در پنل ادمینم باید ثبت
+                // بشه»: several colourways share one title here, and this line
+                // is what the panel, the invoice and the label print.
+                'product_title' => $variant->product
+                    ? PageFacts::nameWithColour($variant->product)
+                    : $variant->sku,
                 'sku' => $variant->sku,
                 'size_value' => $variant->size_value,
                 'display_color' => $variant->display_color,
