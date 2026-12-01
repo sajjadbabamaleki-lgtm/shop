@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo;
 
+use App\Models\Article;
 use App\Models\BranchOffer;
 use App\Models\Product;
 use App\Models\Variant;
@@ -191,7 +192,7 @@ class PageFacts
     /**
      * One article, as schema.org's Article.
      */
-    public static function article(\App\Models\Article $article, string $url): array
+    public static function article(Article $article, string $url): array
     {
         return array_filter([
             '@context' => 'https://schema.org',
