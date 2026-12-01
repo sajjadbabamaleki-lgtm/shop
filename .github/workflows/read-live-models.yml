@@ -1,0 +1,40 @@
+# Temporary: reads material, sizes and the current description of one product
+# per model family off the live shop, for writing product copy. Delete after use.
+name: Read live models
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/read-live-models.yml']
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          curl -s --max-time 60 https://vikyplus.ir/sitemap.xml | grep -o '<loc>[^<]*/products/[^<]*</loc>' | sed 's#<loc>##; s#</loc>##' > urls.txt
+          wc -l urls.txt
+          python3 - <<'PY'
+          import re, json, urllib.parse, urllib.request
+          urls=[l.strip() for l in open('urls.txt')]
+          fams=['Jordan-1-Low','Jordan-1-High','travis-scott','Adidas-Samba-رنگ','Samba-Sandal','Nike-V2K','Vomero','New-balance-530','Golden-Goose','ON-Running','All-Star-Low','All-Star-High','Zara-Vans','Polo-Vans','air-force','ayrfors']
+          for f in fams:
+              hits=[u for u in urls if f.lower() in urllib.parse.unquote(u).lower()]
+              print('=====', f, len(hits), 'products')
+              for u in hits[:2]:
+                  try:
+                      html=urllib.request.urlopen(u, timeout=30).read().decode('utf8','replace')
+                  except Exception as e:
+                      print('ERR', e); continue
+                  for block in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S):
+                      try: d=json.loads(block)
+                      except Exception: continue
+                      if d.get('@type')=='Product':
+                          print('  name:', d.get('name'))
+                          print('  material:', d.get('material'))
+                          print('  category:', d.get('category'))
+                          print('  price:', d.get('offers',{}).get('lowPrice'), '-', d.get('offers',{}).get('highPrice'))
+                          print('  desc:', (d.get('description') or '')[:400])
+                  m=re.search(r'سایزهای[^<]{0,80}', html); print('  sizes:', m.group(0) if m else None)
+                  body=re.search(r'class="vp-pdp-desc[^"]*"[^>]*>(.*?)</', html, re.S)
+                  if body: print('  page-desc:', re.sub(r'\s+',' ',re.sub('<[^>]+>','',body.group(1)))[:600])
+          PY
