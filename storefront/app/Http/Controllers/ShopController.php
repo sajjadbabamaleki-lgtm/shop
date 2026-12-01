@@ -9,11 +9,14 @@ use App\Models\Product;
 use App\Models\Variant;
 use App\Support\Catalogue\ShoeModel;
 use App\Support\Search;
+use App\Support\Seo\Canonical;
+use App\Support\Seo\PageFacts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * The listing: everything this branch sells, narrowed by whatever the visitor
@@ -101,12 +104,15 @@ class ShopController extends Controller
 
         $products = $this->products($filters);
 
+        $heading = $this->heading($filters);
+
         return view('shop.index', [
             'products' => $products,
             'filters' => $filters,
             'sorts' => array_map(fn (array $sort) => $sort[0], self::SORTS),
             'facets' => $this->facets(),
-            'heading' => $this->heading($filters),
+            'heading' => $heading,
+            'seo' => $this->seo($request, $filters, $heading, $products),
             // The strip of categories above the grid. The same list the phone
             // drawer and the home page's tiles read, in the same order, so a
             // category is in the same place wherever it is offered.
@@ -411,6 +417,70 @@ class ShopController extends Controller
             'price' => [
                 'min' => BranchOffer::active()->min('price'),
                 'max' => BranchOffer::active()->max('price'),
+            ],
+        ];
+    }
+
+    /**
+     * What this listing tells a search engine: its name, one sentence, the
+     * address it is indexed under, and the shoes on it.
+     *
+     * A section's own `seo_title` and `seo_description` come first — the
+     * columns have been on `categories` since the first migration and nothing
+     * read them. A search result is `noindex`: a query string is an unbounded
+     * space of pages, which is also why the sitemap leaves `/search` out.
+     * Sorting and the price, size and colour boxes narrow one listing rather
+     * than making another, so the canonical keeps only the page number and a
+     * single brand, which is the one filter the shop links to as a page.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{title: string, description: string, robots: string, canonical: string, data: list<array>}
+     */
+    private function seo(Request $request, array $filters, string $heading, LengthAwarePaginator $products): array
+    {
+        $category = $filters['category'];
+        $page = $products->currentPage();
+
+        if ($filters['q'] || $request->routeIs('search', 'branch.search')) {
+            return [
+                'title' => $heading,
+                'description' => '',
+                'robots' => 'noindex,follow',
+                'canonical' => '',
+                'data' => [],
+            ];
+        }
+
+        $title = ($category?->seo_title && $heading === $category->name) ? $category->seo_title : $heading;
+
+        if ($title === self::EVERYTHING) {
+            $title = 'خرید کفش و کیف زنانه';
+        }
+
+        $own = trim(strip_tags((string) ($category?->seo_description ?: $category?->description)));
+        $description = $own !== '' && $heading === $category?->name
+            ? $own
+            : 'خرید '.$heading.' از ویکی پلاس: '.fa_number($products->total()).' مدل با قیمت روز، ارسال به سراسر ایران و امکان خرید اقساطی.';
+
+        if ($page > 1) {
+            $title .= ' — صفحه '.fa_number($page);
+        }
+
+        $canonical = Canonical::forRequest($request, ['brand', 'page']);
+
+        $trail = [config('storefront.seo.site_name') => Canonical::url(storefront_route('home'))];
+        $trail[$category ? $category->name : self::EVERYTHING] = $category
+            ? Canonical::url(storefront_route('category', $category))
+            : Canonical::url(storefront_route('shop'));
+
+        return [
+            'title' => $title,
+            'description' => Str::limit(preg_replace('/\s+/u', ' ', $description), 160, ''),
+            'robots' => '',
+            'canonical' => $canonical,
+            'data' => [
+                PageFacts::collection($heading, $canonical, $products->getCollection()),
+                PageFacts::trail($trail),
             ],
         ];
     }

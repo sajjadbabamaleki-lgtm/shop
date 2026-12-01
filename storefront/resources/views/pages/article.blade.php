@@ -1,6 +1,17 @@
 @extends('layouts.storefront')
 
 @section('title', $article->title)
+@section('description', $article->summary())
+@section('og-type', 'article')
+@if ($article->image)
+@section('og-image', \App\Support\Seo\Canonical::url(url($article->image)))
+@endif
+
+@section('meta')
+<script type="application/ld+json">
+{!! json_encode(\App\Support\Seo\PageFacts::article($article, \App\Support\Seo\Canonical::forRequest(request())), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endsection
 
 {{--
     One article, to the client's reference: the photograph across the top of the

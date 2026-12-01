@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'حراج پله‌ای ویکی پلاس')
+@section('description', 'حراج پله‌ای ویکی پلاس: کفش و کیف زنانه با تخفیف‌های پله‌ای تا ٪۷۰ روی کتونی، بوت و کفش مجلسی.')
 
 {{--
     «حراج پله‌ای» — the page that explains it.

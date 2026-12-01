@@ -1,5 +1,8 @@
 @extends('layouts.storefront')
 
+@section('title', 'سفارش')
+@section('robots', 'noindex,follow')
+
 {{--
     One order, as its customer reads it.
 

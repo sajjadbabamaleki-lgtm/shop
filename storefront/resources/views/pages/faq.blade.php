@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'سوالات متداول')
+@section('description', 'پاسخ سوالات متداول خرید از ویکی پلاس: هزینه ارسال، پرداخت و خرید اقساطی، پیگیری سفارش، تعویض و انتخاب سایز.')
 
 {{--
     «سوالات متداول».
@@ -17,6 +18,14 @@
     does not exist. `storefront.content.exchange_days` is the window, and it is
     a placeholder waiting on the client.
 --}}
+
+@section('meta')
+@if ($vpFaq = \App\Support\Seo\PageFacts::faq(view('partials.faq-items')->render()))
+<script type="application/ld+json">
+{!! json_encode($vpFaq, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endif
+@endsection
 
 @section('content')
 <section class="vp-shop-section">

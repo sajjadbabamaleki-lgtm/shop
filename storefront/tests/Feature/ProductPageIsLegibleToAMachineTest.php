@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Branch;
 use App\Models\Product;
+use App\Support\Seo\PageFacts;
 use App\Support\Tenancy\TenantContext;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\CatalogueSeeder;
@@ -128,7 +129,7 @@ class ProductPageIsLegibleToAMachineTest extends TestCase
         $data = $this->structuredData('/products/'.$product->slug);
 
         $this->assertSame('Product', $data['@type']);
-        $this->assertSame($product->title, $data['name']);
+        $this->assertSame(PageFacts::nameWithColour($product->load('variants')), $data['name']);
         $this->assertSame(url('/products/'.$product->slug), $data['url']);
         $this->assertNotEmpty($data['image'], 'A product with no image in its structured data is half a listing.');
         $this->assertSame($product->brand?->name, $data['brand']['name'] ?? null);
@@ -193,25 +194,27 @@ class ProductPageIsLegibleToAMachineTest extends TestCase
         $data = $this->structuredData('/products/on-cloudtilt');
 
         $this->assertSame('Product', $data['@type']);
-        $this->assertSame($product->title, $data['name']);
+        $this->assertSame(PageFacts::nameWithColour($product->load('variants')), $data['name']);
         $this->assertSame('https://schema.org/Discontinued', $data['offers']['availability']);
     }
 
     /**
-     * Every other page keeps the shop's own sentence.
+     * Every other page names itself too.
      *
-     * The swap happens in the layout, on a tag that is already in a generated
-     * file, and a page that defines no description of its own has to come out
-     * byte for byte as the generator wrote it — that is what keeps
-     * `check-parity.js` at zero.
+     * Until December only a product page did: the home page, the listing and
+     * every category were «VikyPlus» in a search result. The home page keeps
+     * the shop's name first and says what the shop sells; the listing says
+     * what it lists.
      */
-    public function test_a_page_that_is_not_about_one_thing_is_left_alone(): void
+    public function test_the_home_page_and_the_listing_name_themselves(): void
     {
-        foreach (['/', '/products'] as $path) {
-            $this->get($path)
-                ->assertOk()
-                ->assertSee('<title>VikyPlus</title>', false)
-                ->assertSee('فروشگاه اینترنتی کیف و کفش زنانه: کتانی', false);
-        }
+        $home = $this->get('/')->assertOk()->getContent();
+        preg_match('~<title>(.*?)</title>~s', $home, $m);
+        $this->assertSame(config('storefront.seo.home_title'), html_entity_decode($m[1] ?? ''));
+
+        $listing = $this->get('/products')->assertOk()->getContent();
+        preg_match('~<title>(.*?)</title>~s', $listing, $m);
+        $this->assertStringContainsString('ویکی پلاس', html_entity_decode($m[1] ?? ''));
+        $this->assertNotSame('VikyPlus', $m[1] ?? '');
     }
 }

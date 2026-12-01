@@ -18,6 +18,12 @@
 
 @section('title', $seoTitle)
 @section('description', $seoDescription)
+@section('canonical', $canonical)
+@section('og-type', 'product')
+@section('robots', 'noindex,follow')
+@if (! empty($facts['image'][0]))
+@section('og-image', $facts['image'][0])
+@endif
 
 {{-- **The shop says «discontinued» in schema.org's own word as well as in
      Persian.** An aggregator holding this address needs to be told, in a field

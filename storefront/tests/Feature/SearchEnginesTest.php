@@ -1,0 +1,194 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Branch;
+use App\Models\Category;
+use App\Models\Product;
+use Database\Seeders\BranchSeeder;
+use Database\Seeders\CatalogueSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * What every storefront page tells a search engine about itself.
+ *
+ * Until December only a product page had a title of its own; every other page
+ * was «VikyPlus» in a search result, with no canonical and no Open Graph, and
+ * the app answering on three hosts meant three copies of each. These are the
+ * fields `App\Support\Seo\PageHead` and `PageFacts` write, asserted as fields,
+ * because no check that counts pixels can see a single one of them.
+ */
+class SearchEnginesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
+    }
+
+    private function head(string $path): string
+    {
+        return $this->get($path)->assertOk()->getContent();
+    }
+
+    private function canonical(string $html): ?string
+    {
+        return preg_match('~<link rel="canonical" href="([^"]*)">~', $html, $m) ? html_entity_decode($m[1]) : null;
+    }
+
+    private function title(string $html): string
+    {
+        preg_match('~<title>(.*?)</title>~s', $html, $m);
+
+        return html_entity_decode($m[1] ?? '');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function blocks(string $html): array
+    {
+        preg_match_all('~<script type="application/ld\+json">\s*(.*?)\s*</script>~s', $html, $m);
+
+        return array_map(fn ($json) => json_decode($json, true), $m[1]);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function block(string $html, string $type): ?array
+    {
+        foreach ($this->blocks($html) as $block) {
+            if (($block['@type'] ?? null) === $type) {
+                return $block;
+            }
+        }
+
+        return null;
+    }
+
+    public function test_every_central_page_is_indexed_under_one_host(): void
+    {
+        config(['storefront.seo.canonical_root' => 'https://vikyplus.ir']);
+
+        $html = $this->head('http://vikyplus.liara.run/products?sort=cheapest&page=2');
+
+        $this->assertSame('https://vikyplus.ir/products?page=2', $this->canonical($html));
+        $this->assertStringContainsString('<meta property="og:url" content="https://vikyplus.ir/products?page=2">', $html);
+
+        $product = Product::where('slug', 'new-balance-530')->firstOrFail();
+        $this->assertSame(
+            'https://vikyplus.ir/products/new-balance-530',
+            $this->canonical($this->head('http://www.vikyplus.ir/products/'.$product->slug)),
+        );
+    }
+
+    public function test_a_franchise_keeps_its_own_address(): void
+    {
+        config(['storefront.seo.canonical_root' => 'https://vikyplus.ir']);
+
+        Branch::factory()->create(['slug' => 'shiraz', 'name' => 'ویکی پلاس شیراز']);
+
+        $this->assertSame('http://localhost/shiraz', $this->canonical($this->head('/shiraz')));
+    }
+
+    public function test_the_listing_keeps_the_page_and_one_brand_and_nothing_else(): void
+    {
+        $this->assertSame(url('/products'), $this->canonical($this->head('/products?sort=dearest&size=38&page=1')));
+        $this->assertSame(url('/products?brand=nike'), $this->canonical($this->head('/products?brand=nike&sort=dearest')));
+    }
+
+    public function test_a_search_result_is_not_indexed(): void
+    {
+        $html = $this->head('/search?q=nike');
+
+        $this->assertStringContainsString('<meta name="robots" content="noindex,follow">', $html);
+        $this->assertNull($this->canonical($html), 'A noindexed page must not name an address to index.');
+    }
+
+    public function test_the_private_pages_are_not_indexed(): void
+    {
+        foreach (['/cart', '/orders', '/account/enter'] as $path) {
+            $response = $this->get($path);
+
+            if ($response->status() !== 200) {
+                continue;
+            }
+
+            $this->assertStringContainsString('content="noindex,follow"', $response->getContent(), $path);
+        }
+
+        $this->assertStringContainsString('<meta name="robots" content="noindex,follow">', $this->head('/cart'));
+    }
+
+    public function test_a_category_names_itself_and_uses_its_own_seo_fields(): void
+    {
+        $category = Category::query()->where('is_active', true)->orderBy('position')->firstOrFail();
+
+        $html = $this->head('/categories/'.$category->slug);
+        $this->assertSame($category->name.' | ویکی پلاس', $this->title($html));
+        $this->assertSame('CollectionPage', $this->block($html, 'CollectionPage')['@type'] ?? null);
+        $this->assertSame(
+            url('/categories/'.$category->slug),
+            last($this->block($html, 'BreadcrumbList')['itemListElement'])['item'],
+        );
+
+        $category->forceFill(['seo_title' => 'خرید کتونی زنانه', 'seo_description' => 'جمله‌ای برای نتیجه جست‌وجو.'])->save();
+
+        $html = $this->head('/categories/'.$category->slug);
+        $this->assertSame('خرید کتونی زنانه | ویکی پلاس', $this->title($html));
+        $this->assertStringContainsString('<meta name="description" content="جمله‌ای برای نتیجه جست‌وجو.">', $html);
+    }
+
+    public function test_the_home_page_says_who_the_shop_is_and_how_to_search_it(): void
+    {
+        $html = $this->head('/');
+
+        $this->assertSame(config('storefront.seo.home_title'), $this->title($html));
+        $this->assertStringContainsString('<meta name="description" content="'.e(config('storefront.seo.home_description')).'">', $html);
+        $this->assertSame('OnlineStore', $this->block($html, 'OnlineStore')['@type'] ?? null);
+        $this->assertStringContainsString(
+            '/search?q={search_term_string}',
+            $this->block($html, 'WebSite')['potentialAction']['target']['urlTemplate'] ?? '',
+        );
+    }
+
+    public function test_the_faq_page_carries_its_questions(): void
+    {
+        $faq = $this->block($this->head('/faq'), 'FAQPage');
+
+        $this->assertNotNull($faq);
+        $this->assertGreaterThanOrEqual(5, count($faq['mainEntity']));
+        $this->assertSame('هزینه ارسال چقدر است؟', $faq['mainEntity'][0]['name']);
+        $this->assertNotSame('', $faq['mainEntity'][0]['acceptedAnswer']['text']);
+    }
+
+    public function test_a_product_page_carries_its_trail(): void
+    {
+        $html = $this->head('/products/new-balance-530');
+
+        $trail = $this->block($html, 'BreadcrumbList')['itemListElement'] ?? [];
+
+        $this->assertSame('ویکی پلاس', $trail[0]['name'] ?? null);
+        $this->assertSame(url('/products/new-balance-530'), last($trail)['item']);
+        $this->assertStringContainsString('<meta property="og:type" content="product">', $html);
+    }
+
+    /**
+     * Five colourways called «کتونی نایک وومرو» were five pages with one title.
+     */
+    public function test_a_colourway_is_named_with_its_colour_when_the_title_lacks_it(): void
+    {
+        $product = Product::with('variants')->where('slug', 'new-balance-530')->firstOrFail();
+        $colour = $product->variants->first()->display_color;
+
+        $product->variants()->update(['display_color' => $colour]);
+        $product->forceFill(['title' => 'کتونی نیوبالانس'])->save();
+
+        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->head('/products/new-balance-530')));
+
+        $product->forceFill(['title' => 'کتونی نیوبالانس رنگ '.$colour])->save();
+
+        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->head('/products/new-balance-530')));
+    }
+}

@@ -35,28 +35,12 @@
     that runs, so the design gate still sits directly under the links it
     vouches for.
 
-    The description is the awkward half. The generated head carries the shop's
-    own sentence, which is the right answer for most pages here and the wrong
-    one for a page about a single shoe — and a second `<meta name="description">`
-    would not replace the first, it would sit under it, and a crawler reading
-    the first would learn nothing it did not already know. So the page's own
-    sentence is swapped into the tag that is already there, once, and a page
-    that defines no `description` section renders the head byte for byte as
-    the generator wrote it. That last part is what keeps `check-parity.js` at
-    zero.
+    The title, the description, the robots tag, the canonical and the Open
+    Graph tags are `App\Support\Seo\PageHead`'s, which says how a page asks
+    for each of them.
 --}}
 @php
-    $vpHead = view('partials.head')->render();
-    $vpOwnDescription = trim($__env->yieldContent('description'));
-
-    if ($vpOwnDescription !== '') {
-        $vpHead = preg_replace(
-            '~<meta name="description" content="[^"]*">~u',
-            '<meta name="description" content="'.e($vpOwnDescription).'">',
-            $vpHead,
-            1
-        );
-    }
+    $vpHead = \App\Support\Seo\PageHead::dress(view('partials.head')->render(), $__env, request());
 @endphp
 {!! $vpHead !!}
 @yield('meta')

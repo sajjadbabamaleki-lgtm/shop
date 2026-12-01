@@ -8,6 +8,7 @@ use App\Models\Variant;
 use App\Support\Catalogue\ProductByOldAddress;
 use App\Support\Catalogue\SameShoe;
 use App\Support\Marketplace\Sellers;
+use App\Support\Seo\Canonical;
 use App\Support\Seo\PageFacts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -135,7 +136,8 @@ class ProductController extends Controller
              */
             'seoTitle' => PageFacts::title($product),
             'seoDescription' => PageFacts::description($product, $sold),
-            'canonical' => $canonical = storefront_route('product', $product),
+            'canonical' => $canonical = Canonical::url(storefront_route('product', $product)),
+            'crumbs' => PageFacts::breadcrumbs($product, $canonical),
             'facts' => PageFacts::product($product, $sold, $canonical),
             // The headline price is the cheapest anybody here charges, which
             // is not always the branch's. With nothing sellable it falls back
@@ -279,7 +281,7 @@ class ProductController extends Controller
      */
     private function gone(Product $product): Response
     {
-        $canonical = storefront_route('product', $product);
+        $canonical = Canonical::url(storefront_route('product', $product));
 
         return response()
             ->view('shop.gone', [

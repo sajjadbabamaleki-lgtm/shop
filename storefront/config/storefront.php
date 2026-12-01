@@ -10,6 +10,21 @@ return [
     'sweep_unpaid_orders' => env('SWEEP_UNPAID_ORDERS', true),
 
     /*
+     * Search engines. `canonical_root` is the one address every central page
+     * is indexed under: the app answers on vikyplus.ir, www.vikyplus.ir and
+     * the Liara address alike, and three hosts serving one page is three
+     * copies of it to a crawler. Empty means "the host that was asked", which
+     * is what the suite uses. A franchise is never rewritten — see Canonical.
+     */
+    'seo' => [
+        'canonical_root' => env('SEO_CANONICAL_ROOT', 'https://vikyplus.ir'),
+        'site_name' => 'ویکی پلاس',
+        'home_title' => 'ویکی پلاس | فروشگاه اینترنتی کفش و کیف زنانه، کتونی، بوت و کفش مجلسی',
+        'home_description' => 'خرید اینترنتی کفش و کیف زنانه از ویکی پلاس: کتونی، بوت و نیم‌بوت، کفش مجلسی و صندل از برندهای نایک، آدیداس، گلدن گوس و آن رانینگ، با ارسال به سراسر ایران و امکان خرید اقساطی.',
+        'logo' => 'assets/img/vikyplus-appicon.png',
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Template pages
     |--------------------------------------------------------------------------

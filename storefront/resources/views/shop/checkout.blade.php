@@ -1,5 +1,8 @@
 @extends('layouts.storefront')
 
+@section('title', 'ثبت سفارش')
+@section('robots', 'noindex,follow')
+
 {{--
     Checkout: who, and where.
 

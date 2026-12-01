@@ -55,9 +55,226 @@ class PageFacts
      */
     public static function title(Product $product): string
     {
-        $name = trim((string) ($product->seo_title ?: $product->title));
+        $own = trim((string) $product->seo_title);
 
-        return $name.' — '.config('app.name');
+        if ($own !== '') {
+            return $own;
+        }
+
+        return self::nameWithColour($product);
+    }
+
+    /**
+     * The shoe's name, with its colour when the name does not already carry it.
+     *
+     * This catalogue names a colourway two ways (CLAUDE.md, under
+     * `ProductByOldAddress`): «کتونی گلدن گوس رنگ صورتی» carries it, and five
+     * «کتونی نایک وومرو» do not — five pages with one title, which
+     * a search engine reads as one page five times and shows once. The colour
+     * is the panel's own `display_color`, only when the shoe has exactly one,
+     * and only when the title does not contain it already, folded.
+     */
+    public static function nameWithColour(Product $product): string
+    {
+        $title = trim((string) $product->title);
+
+        $colours = $product->variants
+            ->filter(fn (Variant $v) => $v->status === 'active')
+            ->pluck('display_color')
+            ->map(fn ($c) => trim((string) $c))
+            ->filter()
+            ->unique(fn ($c) => fold_persian($c))
+            ->values();
+
+        if ($colours->count() !== 1) {
+            return $title;
+        }
+
+        $colour = $colours->first();
+
+        if (str_contains(fold_persian($title), fold_persian($colour))) {
+            return $title;
+        }
+
+        return $title.' رنگ '.$colour;
+    }
+
+    /**
+     * The trail to a shoe: the shop, its first section, the shoe.
+     */
+    public static function breadcrumbs(Product $product, string $url): array
+    {
+        $trail = [config('storefront.seo.site_name') => Canonical::url(storefront_route('home'))];
+
+        if ($category = $product->categories->first()) {
+            $trail[$category->name] = Canonical::url(storefront_route('category', $category));
+        }
+
+        $trail[self::nameWithColour($product)] = $url;
+
+        return self::trail($trail);
+    }
+
+    /**
+     * schema.org's BreadcrumbList from name ⇒ absolute URL, in order.
+     *
+     * @param  array<string, string>  $trail
+     */
+    public static function trail(array $trail): array
+    {
+        $items = [];
+        $position = 1;
+
+        foreach ($trail as $name => $url) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $position++,
+                'name' => (string) $name,
+                'item' => $url,
+            ];
+        }
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $items,
+        ];
+    }
+
+    /**
+     * Who the shop is and how it is searched — the home page's two blocks.
+     *
+     * `SearchAction` is what lets a search engine draw a search box under the
+     * shop's own result; the target is the listing's search, which already
+     * reads `q`.
+     */
+    public static function site(): array
+    {
+        $home = Canonical::url(storefront_route('home'));
+        $contact = config('storefront.contact');
+
+        return [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'OnlineStore',
+                'name' => config('storefront.seo.site_name'),
+                'alternateName' => 'VikyPlus',
+                'url' => $home,
+                'logo' => Canonical::url(url(config('storefront.seo.logo'))),
+                'telephone' => $contact['phone'] ?? null,
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => $contact['address'] ?? null,
+                    'addressLocality' => 'تهران',
+                    'addressCountry' => 'IR',
+                ],
+                'sameAs' => array_values(array_filter([$contact['whatsapp_href'] ?? null])),
+            ],
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => config('storefront.seo.site_name'),
+                'url' => $home,
+                'inLanguage' => 'fa-IR',
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => [
+                        '@type' => 'EntryPoint',
+                        'urlTemplate' => Canonical::url(storefront_route('search')).'?q={search_term_string}',
+                    ],
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * One article, as schema.org's Article.
+     */
+    public static function article(\App\Models\Article $article, string $url): array
+    {
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $article->title,
+            'description' => $article->summary(),
+            'url' => $url,
+            'mainEntityOfPage' => $url,
+            'image' => $article->image ? Canonical::url(url($article->image)) : null,
+            'datePublished' => $article->published_at?->toAtomString(),
+            'dateModified' => $article->updated_at?->toAtomString(),
+            'inLanguage' => 'fa-IR',
+            'author' => ['@type' => 'Organization', 'name' => config('storefront.seo.site_name')],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => config('storefront.seo.site_name'),
+                'logo' => ['@type' => 'ImageObject', 'url' => Canonical::url(url(config('storefront.seo.logo')))],
+            ],
+        ], fn ($value) => $value !== null && $value !== '');
+    }
+
+    /**
+     * The questions on a page, as schema.org's FAQPage.
+     *
+     * Read off the rendered `partials/faq-items` rather than written a second
+     * time: the answers are built from the application (the delivery answer is
+     * the shipping methods the checkout offers), and a second copy of them here
+     * would be the copy that goes stale.
+     */
+    public static function faq(string $html): ?array
+    {
+        preg_match_all('~<summary>(.*?)</summary>\s*<div class="vp-faq-a">(.*?)</div>\s*</details>~su', $html, $found, PREG_SET_ORDER);
+
+        $clean = fn (string $text): string => trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES)));
+
+        $questions = [];
+
+        foreach ($found as [, $question, $answer]) {
+            $questions[] = [
+                '@type' => 'Question',
+                'name' => $clean($question),
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $clean($answer)],
+            ];
+        }
+
+        return $questions === [] ? null : [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $questions,
+        ];
+    }
+
+    /**
+     * A listing: what it is called, and the shoes on this page of it, in order.
+     *
+     * @param  iterable<Product>  $products
+     */
+    public static function collection(string $name, string $url, iterable $products): array
+    {
+        $items = [];
+        $position = 1;
+
+        foreach ($products as $product) {
+            $items[] = [
+                '@type' => 'ListItem',
+                'position' => $position++,
+                'url' => Canonical::url(storefront_route('product', $product)),
+                'name' => self::nameWithColour($product),
+            ];
+        }
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $name,
+            'url' => $url,
+            'inLanguage' => 'fa-IR',
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'numberOfItems' => count($items),
+                'itemListElement' => $items,
+            ],
+        ];
     }
 
     /**
@@ -76,7 +293,7 @@ class PageFacts
             return Str::limit(preg_replace('/\s+/u', ' ', $own), self::DESCRIPTION_LIMIT, '');
         }
 
-        $parts = [$product->title];
+        $parts = [self::nameWithColour($product)];
 
         if ($product->brand?->name) {
             $parts[] = 'برند '.$product->brand->name;
@@ -133,7 +350,7 @@ class PageFacts
         $data = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Product',
-            'name' => $product->title,
+            'name' => self::nameWithColour($product),
             'description' => self::description($product, $offer),
             'url' => $url,
             'image' => self::images($product),
@@ -192,7 +409,7 @@ class PageFacts
 
         return $product->media
             ->sortByDesc(fn ($media) => $media->is($primary))
-            ->map(fn ($media) => url($media->path))
+            ->map(fn ($media) => Canonical::url(url($media->path)))
             ->unique()
             ->values()
             ->all();

@@ -1,5 +1,8 @@
 @extends('layouts.storefront')
 
+@section('title', 'پیگیری سفارش')
+@section('robots', 'noindex,follow')
+
 {{--
     «پیگیری سفارش».
 

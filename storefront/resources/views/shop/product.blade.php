@@ -15,6 +15,11 @@
 
 @section('title', $seoTitle)
 @section('description', $seoDescription)
+@section('canonical', $canonical)
+@section('og-type', 'product')
+@if (! empty($facts['image'][0]))
+@section('og-image', $facts['image'][0])
+@endif
 
 @section('meta')
     @include('shop.meta', ['facts' => $facts, 'canonical' => $canonical])
@@ -92,7 +97,7 @@
                                 @foreach ($gallery as $i => $shot)
                                     <img id="vp-shot-{{ $product->id }}-{{ $i }}"
                                          src="{{ asset($shot->path) }}"{!! photo_srcset($shot->path) !!}
-                                         alt="{{ $product->title }}"
+                                         alt="{{ $product->title }}{{ $i ? ' — عکس '.fa_number($i + 1) : '' }}"
                                          @if ($i) loading="lazy" @endif>
                                 @endforeach
                             </div>

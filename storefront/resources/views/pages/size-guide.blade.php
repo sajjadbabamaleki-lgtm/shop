@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'راهنمای سایز کفش زنانه')
+@section('description', 'راهنمای انتخاب سایز کفش زنانه در ویکی پلاس: جدول سایز و روش اندازه‌گیری طول پا پیش از خرید اینترنتی کتونی و بوت.')
 
 {{--
     «راهنمای سایز» — the page a shoe shop cannot do without, and the one the

@@ -1,5 +1,8 @@
 @extends('layouts.storefront')
 
+@section('title', 'سبد خرید')
+@section('robots', 'noindex,follow')
+
 {{-- «این صفحه نباید هدر داشته باشه و بکگراند هم بشه سفید ۹۴ درصد آیتم های روش
      هم سفید بشن» — no header, and the page and its cards swap grounds: the
      page becomes the tinted one and the cards on it go white. `vp-bare` is

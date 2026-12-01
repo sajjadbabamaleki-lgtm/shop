@@ -1,5 +1,5 @@
 {{--
-    Canonical, Open Graph and schema.org, for one product.
+    schema.org, for one product: the product, and the trail to it.
 
     Included from a page's `meta` section; `$facts` is the array
     `App\Support\Seo\PageFacts` built, and `$canonical` the address this page
@@ -16,18 +16,11 @@
     an assumption, because a product description is typed by a person in the
     panel.
 --}}
-<link rel="canonical" href="{{ $canonical }}">
-
-<meta property="og:type" content="product">
-<meta property="og:site_name" content="{{ config('app.name') }}">
-<meta property="og:title" content="{{ $facts['name'] ?? config('app.name') }}">
-<meta property="og:description" content="{{ $facts['description'] ?? '' }}">
-<meta property="og:url" content="{{ $canonical }}">
-@if (! empty($facts['image'][0]))
-    <meta property="og:image" content="{{ $facts['image'][0] }}">
-@endif
-<meta name="twitter:card" content="summary_large_image">
-
 <script type="application/ld+json">
 {!! json_encode($facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
 </script>
+@isset($crumbs)
+<script type="application/ld+json">
+{!! json_encode($crumbs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endisset

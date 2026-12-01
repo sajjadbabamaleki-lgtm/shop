@@ -1,5 +1,7 @@
 @extends('layouts.storefront')
 
+@section('robots', 'noindex,follow')
+
 @section('title', $conversation->subject)
 
 {{--

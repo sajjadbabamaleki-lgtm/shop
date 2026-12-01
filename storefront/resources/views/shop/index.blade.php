@@ -13,6 +13,19 @@
     does, so a filtered listing can be linked to, bookmarked, and gone back to.
 --}}
 
+@section('title', $seo['title'])
+@section('description', $seo['description'])
+@section('robots', $seo['robots'])
+@section('canonical', $seo['canonical'])
+
+@section('meta')
+@foreach ($seo['data'] as $block)
+<script type="application/ld+json">
+{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endforeach
+@endsection
+
 @section('content')
 <section class="vp-shop-section">
     <div class="container th-container">

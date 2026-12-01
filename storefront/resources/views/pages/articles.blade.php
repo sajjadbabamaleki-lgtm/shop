@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', $tag ? 'مقالات — '.$tag : 'مقالات')
+@section('description', 'مقالات ویکی پلاس درباره کفش و کیف زنانه: راهنمای خرید، انتخاب سایز، ست کردن و نگهداری کفش.')
 
 {{--
     «مقالات» — the list.

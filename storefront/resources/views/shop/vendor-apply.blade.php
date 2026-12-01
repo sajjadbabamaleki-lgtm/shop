@@ -1,5 +1,7 @@
 @extends('layouts.storefront')
 
+@section('title', 'فروشنده ویکی پلاس شوید')
+
 {{--
     «فروشنده شوید».
 

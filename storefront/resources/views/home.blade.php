@@ -8,6 +8,16 @@
     Only the offer banner and the footer are still wholly the template's.
 --}}
 
+@section('description', config('storefront.seo.home_description'))
+
+@section('meta')
+@foreach (\App\Support\Seo\PageFacts::site() as $block)
+<script type="application/ld+json">
+{!! json_encode($block, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endforeach
+@endsection
+
 @section('content')
     @include('home.stories')
     @include('home.hero')
