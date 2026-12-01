@@ -1,0 +1,53 @@
+# Temporary: a contact sheet of every live product — its own photograph and the
+# name with the colour read off its address — for the client to check. Delete after use.
+name: Colour sheet
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/colour-sheet.yml']
+jobs:
+  sheet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Collect
+        run: |
+          mkdir sheet img
+          curl -s --max-time 60 https://vikyplus.ir/sitemap.xml | grep -o '<loc>[^<]*/products/[^<]*</loc>' | sed 's#<loc>##; s#</loc>##' > urls.txt
+          python3 - <<'PY'
+          import re, json, urllib.request, html, os
+          rows=[]
+          for i,u in enumerate(l.strip() for l in open('urls.txt')):
+              try: page=urllib.request.urlopen(u, timeout=30).read().decode('utf8','replace')
+              except Exception as e: continue
+              for b in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', page, re.S):
+                  try: d=json.loads(b)
+                  except Exception: continue
+                  if d.get('@type')=='Product':
+                      img=(d.get('image') or [None])[0]
+                      local=None
+                      if img:
+                          try:
+                              data=urllib.request.urlopen(img, timeout=30).read()
+                              local=f'img/{i}'+os.path.splitext(img.split('?')[0])[1]
+                              open(local,'wb').write(data)
+                          except Exception: pass
+                      rows.append((d.get('name',''), local))
+          rows.sort()
+          cells=''.join(f'<div class="c"><img src="../{p}"><p>{html.escape(n.replace("رنگ نامشخص","").strip())}</p></div>' for n,p in rows if p)
+          open('sheet/index.html','w').write('<!doctype html><meta charset=utf-8><style>body{font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;margin:16px;background:#fff}h1{font-size:20px}.g{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.c{border:1px solid #ddd;border-radius:10px;padding:8px;text-align:center}.c img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}.c p{font-size:13px;margin:6px 0 0;line-height:1.6}</style><h1>همه‌ی کالاهای سایت: عکس واقعی و اسم با رنگ</h1><div class=g>'+cells+'</div>')
+          print(len(rows),'products')
+          PY
+      - name: Render
+        run: |
+          npm i -s playwright@1.49.1 >/dev/null 2>&1 && npx -y playwright@1.49.1 install --with-deps chromium >/dev/null 2>&1
+          sudo apt-get install -y fonts-vazirmatn >/dev/null 2>&1 || true
+          node -e "
+          const { chromium } = require('playwright');
+          (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
+          await p.goto('file://' + process.cwd() + '/sheet/index.html'); await p.waitForTimeout(3000);
+          await p.screenshot({ path: 'sheet.png', fullPage: true }); await b.close(); })();"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colour-sheet
+          path: sheet.png
