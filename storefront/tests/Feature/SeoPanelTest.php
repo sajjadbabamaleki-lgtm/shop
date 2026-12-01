@@ -96,4 +96,23 @@ class SeoPanelTest extends TestCase
         $this->assertTrue(in_array($status, [302, 403], true), "a stranger's post answered {$status}");
         $this->assertNotSame('x', $brand->fresh()->description);
     }
+
+    /**
+     * The written copy fills a blank and never a sentence the shop typed.
+     */
+    public function test_the_shipped_copy_fills_only_blanks(): void
+    {
+        Brand::where('slug', 'nike')->update(['description' => null]);
+        Brand::where('slug', 'jordan')->update(['description' => 'نوشتهٔ خود فروشگاه']);
+
+        $migration = require database_path('migrations/2026_12_01_120000_write_the_seo_copy_for_brands_and_sections.php');
+        $migration->up();
+
+        $this->assertStringStartsWith('خرید کتونی نایک', (string) Brand::where('slug', 'nike')->value('description'));
+        $this->assertSame('نوشتهٔ خود فروشگاه', Brand::where('slug', 'jordan')->value('description'));
+
+        foreach (Brand::whereNotNull('description')->pluck('description') as $sentence) {
+            $this->assertLessThanOrEqual(160, mb_strlen($sentence), 'a description longer than a search result is cut mid-word');
+        }
+    }
 }
