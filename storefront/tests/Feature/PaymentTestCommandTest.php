@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Payment;
 use App\Support\Payments\Gateway;
+use App\Support\Payments\Gateways;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -185,7 +187,7 @@ class PaymentTestCommandTest extends TestCase
      * wrong password. The lender's own answer is what tells them apart, and an
      * edge that refuses an address answers a bare 403 with no JSON at all.
      */
-    private function refusedSnappPayToken(\Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface $token): void
+    private function refusedSnappPayToken(PromiseInterface $token): void
     {
         config()->set('services.payment.instalments', 'snapppay');
         config()->set('services.payment.snapppay', [
@@ -197,7 +199,7 @@ class PaymentTestCommandTest extends TestCase
             'commission_type' => 100,
         ]);
         $this->app->forgetInstance(Gateway::class);
-        $this->app->forgetInstance(\App\Support\Payments\Gateways::class);
+        $this->app->forgetInstance(Gateways::class);
 
         Http::preventStrayRequests();
         Http::fake([

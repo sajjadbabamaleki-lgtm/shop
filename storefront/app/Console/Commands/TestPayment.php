@@ -368,14 +368,10 @@ class TestPayment extends Command
         $folded = strtolower($said);
 
         return match (true) {
-            str_contains($folded, 'access denied') || str_contains($folded, 'forbidden') || str_contains($folded, ' 403')
-                => '→ IP این سرور (بالا) در لیست مجاز این درگاه نیست. همین IP را برای پشتیبانی بفرستید تا روی سرور اصلی (نه تستی) مجاز کنند.',
-            str_contains($folded, 'invalid_grant') || str_contains($folded, 'bad credentials')
-                => '→ نام کاربری یا رمز عبور پذیرنده اشتباه است. متغیرهای USERNAME و PASSWORD را در لیارا با اطلاعات اتصال مقایسه کنید.',
-            str_contains($folded, 'invalid_client') || str_contains($folded, 'unauthorized')
-                => '→ CLIENT_ID یا CLIENT_SECRET اشتباه است، یا برای این آدرس سرویس (اصلی/تستی) صادر نشده.',
-            str_contains($folded, 'unreachable')
-                => '→ این سرور اصلاً به آدرس سرویس نرسید (شبکه یا آدرس اشتباه)، نه رد شدن اطلاعات.',
+            str_contains($folded, 'access denied') || str_contains($folded, 'forbidden') || str_contains($folded, ' 403') => '→ IP این سرور (بالا) در لیست مجاز این درگاه نیست. همین IP را برای پشتیبانی بفرستید تا روی سرور اصلی (نه تستی) مجاز کنند.',
+            str_contains($folded, 'invalid_grant') || str_contains($folded, 'bad credentials') => '→ نام کاربری یا رمز عبور پذیرنده اشتباه است. متغیرهای USERNAME و PASSWORD را در لیارا با اطلاعات اتصال مقایسه کنید.',
+            str_contains($folded, 'invalid_client') || str_contains($folded, 'unauthorized') => '→ CLIENT_ID یا CLIENT_SECRET اشتباه است، یا برای این آدرس سرویس (اصلی/تستی) صادر نشده.',
+            str_contains($folded, 'unreachable') => '→ این سرور اصلاً به آدرس سرویس نرسید (شبکه یا آدرس اشتباه)، نه رد شدن اطلاعات.',
             default => '→ این متن را کامل برای پشتیبانی درگاه بفرستید.',
         };
     }
