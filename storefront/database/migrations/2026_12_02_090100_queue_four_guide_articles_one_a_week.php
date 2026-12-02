@@ -4,11 +4,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Four guide articles, written for search (2026-12-02), as **drafts**.
+ * Four guide articles, written for search (2026-12-02), **queued one a week**.
  *
- * The client reads and publishes them from /admin/articles — a draft is on no
- * page, in no sitemap and in no listing, so nothing reaches the shop until
- * somebody presses «منتشر شده». Each needs its photograph added there too.
+ * «خودت اتومات هفته یه دونش رو منتشر کنی» — so each is stored published with
+ * a date to come: the first the morning after this runs (10:00 Tehran), then
+ * a week apart. `Article::scopePublished()` already waits for the date, so no
+ * cron is needed — the page, the listing and the sitemap pick each one up on
+ * its day. In /admin/articles each reads «زمان‌بندی‌شده» with its date, and the
+ * shop can edit it, give it a photograph, or turn it back into a draft, which
+ * cancels its date.
  *
  * Written against the live catalogue: the models named are the ones on sale
  * (read off the sitemap on 2026-12-01), the sizing is the shop's own word —
@@ -24,8 +28,9 @@ return new class extends Migration
     public function up(): void
     {
         $now = now();
+        $first = now('Asia/Tehran')->addDay()->setTime(10, 0)->utc();
 
-        foreach ($this->articles() as $article) {
+        foreach ($this->articles() as $week => $article) {
             if (DB::table('articles')->where('slug', $article['slug'])->exists()) {
                 continue;
             }
@@ -41,8 +46,8 @@ return new class extends Migration
                 'gallery' => null,
                 'tags' => json_encode($article['tags'], JSON_UNESCAPED_UNICODE),
                 'shop_links' => json_encode($article['links'], JSON_UNESCAPED_UNICODE),
-                'status' => 'draft',
-                'published_at' => null,
+                'status' => 'published',
+                'published_at' => $first->copy()->addWeeks($week),
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
@@ -53,7 +58,6 @@ return new class extends Migration
     {
         DB::table('articles')
             ->whereIn('slug', array_column($this->articles(), 'slug'))
-            ->where('status', 'draft')
             ->delete();
     }
 

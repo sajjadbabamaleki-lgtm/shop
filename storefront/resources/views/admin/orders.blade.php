@@ -39,6 +39,15 @@
 
 @section('content')
 
+{{-- «هر ۲۴ ساعت هی باید برای ما بیاد بالا که یادمون نره ارسالشون کنیم»: on
+     the screen every time it is opened, until nothing confirmed is unsent. --}}
+@if ($awaiting > 0)
+    <p class="vp-adm-note is-bad">
+        <b>{{ fa_number($awaiting) }} سفارش تأییدشده هنوز ارسال نشده است</b>@if ($awaitingLate > 0)، {{ fa_number($awaitingLate) }} تا بیش از ۲۴ ساعت@endif.
+        <a href="{{ route('admin.orders.sheet') }}" target="_blank" rel="noopener">خروجی تعیین وضعیت سفارش‌ها</a>
+    </p>
+@endif
+
 {{-- --- search and filters, §24 ------------------------------------------ --}}
 <form class="vp-adm-filters" method="get" action="{{ route('admin.orders') }}">
     <input type="hidden" name="sort" value="{{ $filters['sort'] }}">

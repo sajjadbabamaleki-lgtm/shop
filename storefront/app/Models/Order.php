@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToBranch;
 use App\Models\Concerns\RecordsAudits;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -365,5 +366,25 @@ class Order extends Model
     public function shippingMethod(): BelongsTo
     {
         return $this->belongsTo(ShippingMethod::class);
+    }
+
+    /**
+     * Confirmed and not yet sent — what «تعیین وضعیت سفارش‌ها» lists, and
+     * what the orders screen counts at the top until it is empty.
+     *
+     * «فقط تأیید شدن و ارسال نشدن … هر ۲۴ ساعت هی باید برای ما بیاد بالا که
+     * یادمون نره ارسالشون کنیم». Confirmed means the shop pressed «تأیید» or
+     * the money arrived — a paid order nobody confirmed by hand is still an
+     * order to send. Not sent means not shipped, delivered or cancelled and
+     * no handover recorded. An unpaid order whose hold has lapsed is not
+     * waiting for a courier.
+     */
+    public function scopeAwaitingDispatch(Builder $query): Builder
+    {
+        return $query
+            ->whereIn('status', [self::PLACED, self::PAID])
+            ->whereNull('actual_shipped_at')
+            ->whereNull('reservation_released_at')
+            ->where(fn (Builder $q) => $q->where('status', self::PAID)->orWhereNotNull('confirmed_at'));
     }
 }

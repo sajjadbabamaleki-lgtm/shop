@@ -103,27 +103,38 @@ class ArticleSeedTest extends TestCase
     }
 
     /**
-     * The four guides of 2026-12-02 arrive as drafts: on no page until the
-     * shop publishes them.
+     * The four guides of 2026-12-02 are queued one a week: on no page until
+     * their day, and up by themselves on it, with nobody pressing anything.
      */
-    public function test_the_four_guides_wait_as_drafts(): void
+    public function test_the_four_guides_go_up_one_a_week_by_themselves(): void
     {
-        $guides = Article::whereIn('slug', [
+        $slugs = [
             'جردن-وان-ساق-کوتاه-یا-ساق-بلند',
             'ست-کردن-کتونی-روشن-با-لباس-روزمره',
             'تمیز-کردن-و-نگهداری-کتونی-و-ونس',
             'راهنمای-انتخاب-بوت-و-نیم-بوت-زنانه',
-        ])->get();
+        ];
+
+        $guides = Article::whereIn('slug', $slugs)->orderBy('published_at')->get();
 
         $this->assertCount(4, $guides);
 
-        foreach ($guides as $guide) {
-            $this->assertSame(Article::DRAFT, $guide->status);
+        foreach ($guides as $i => $guide) {
+            $this->assertTrue($guide->isScheduled(), "{$guide->slug} is not queued");
             $this->assertNotEmpty($guide->linkList());
             $this->assertDoesNotMatchRegularExpression('/(^|[\s،.])(اصل|اورجینال|اوریجینال)([\s،.]|$)/u', $guide->body.' '.$guide->title, 'a guide claims a shoe is original');
-            $this->get('/articles/'.$guide->slug)->assertNotFound();
+
+            if ($i > 0) {
+                $this->assertSame(7, (int) round($guides[$i - 1]->published_at->diffInDays($guide->published_at)), 'the guides are not a week apart');
+            }
         }
 
-        $this->get('/sitemap.xml')->assertDontSee('جردن-وان-ساق-کوتاه-یا-ساق-بلند', false);
+        $this->get('/articles/'.$slugs[0])->assertNotFound();
+        $this->get('/sitemap.xml')->assertDontSee($slugs[0], false);
+
+        // The day after the first one's date it is up; the last is still waiting.
+        $this->travelTo($guides[0]->published_at->copy()->addHour());
+        $this->get('/articles/'.$guides[0]->slug)->assertOk();
+        $this->get('/articles/'.$guides[3]->slug)->assertNotFound();
     }
 }

@@ -242,9 +242,9 @@
 
             <label for="vp-track">کد رهگیری مرسوله</label>
             <input id="vp-track" type="text" name="tracking_number" value="{{ old('tracking_number', $order->tracking_number) }}"
-                   dir="ltr" maxlength="24" inputmode="numeric" pattern="[0-9۰-۹]{1,24}" autocomplete="off"
-                   title="کد رهگیری فقط عدد است و حداکثر ۲۴ رقم دارد." placeholder="۲۴ رقم">
-            <small class="vp-adm-sub">حداکثر ۲۴ رقم؛ بیشتر از آن تایپ نمی‌شود.</small>
+                   dir="ltr" maxlength="24" pattern="[0-9۰-۹A-Za-z]{1,24}" autocomplete="off" autocapitalize="characters"
+                   title="کد رهگیری فقط عدد و حروف انگلیسی، حداکثر ۲۴ کاراکتر." placeholder="حداکثر ۲۴ کاراکتر">
+            <small class="vp-adm-sub">عدد و حروف انگلیسی (مثل کد تیپاکس)، حداکثر ۲۴ کاراکتر؛ بیشتر از آن تایپ نمی‌شود.</small>
             @error('tracking_number')<p class="vp-adm-note is-bad">{{ $message }}</p>@enderror
 
             <label for="vp-note">یادداشت داخلی</label>
@@ -350,7 +350,7 @@
                 <input id="sh-carrier" type="text" name="carrier" maxlength="80" value="{{ old('carrier', $order->carrier) }}">
 
                 <label for="sh-track">کد رهگیری</label>
-                <input id="sh-track" type="text" name="tracking_number" dir="ltr" maxlength="24" inputmode="numeric" pattern="[0-9۰-۹]{1,24}" autocomplete="off" title="کد رهگیری فقط عدد است و حداکثر ۲۴ رقم دارد." placeholder="۲۴ رقم"
+                <input id="sh-track" type="text" name="tracking_number" dir="ltr" maxlength="24" pattern="[0-9۰-۹A-Za-z]{1,24}" autocomplete="off" autocapitalize="characters" title="کد رهگیری فقط عدد و حروف انگلیسی، حداکثر ۲۴ کاراکتر." placeholder="حداکثر ۲۴ کاراکتر"
                        value="{{ old('tracking_number', $order->tracking_number) }}">
 
                 <label for="sh-when">زمان تحویل به پست</label>

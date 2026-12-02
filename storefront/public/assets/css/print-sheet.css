@@ -171,3 +171,4 @@ body.is-status .vp-sheet { max-width: 1180px; page: status; }
 .vp-status-box { width: 56px; position: relative; }
 .vp-status-box::after { content: ''; display: block; width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 3px; margin-inline: auto; }
 .vp-status-none { margin-block-start: 24px; font-size: 14px; }
+.vp-status-late { font-size: 11px; }

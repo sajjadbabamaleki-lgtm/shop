@@ -63,6 +63,9 @@
                         <option value="{{ $slug }}" @selected(old('status', $article->status ?? \App\Models\Article::DRAFT) === $slug)>{{ $label }}</option>
                     @endforeach
                 </select>
+                @if ($article->exists && $article->isScheduled())
+                    <small class="vp-adm-sub">خودکار منتشر می‌شود: {{ fa_moment($article->published_at) }}. اگر «پیش‌نویس» کنید، زمان‌بندی لغو می‌شود.</small>
+                @endif
             </div>
         </div>
 

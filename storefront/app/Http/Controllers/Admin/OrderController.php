@@ -70,6 +70,8 @@ class OrderController extends Controller
 
         return view('admin.orders', [
             'orders' => $orders,
+            'awaiting' => Order::query()->awaitingDispatch()->count(),
+            'awaitingLate' => Order::query()->awaitingDispatch()->where('placed_at', '<', now()->subDay())->count(),
             'statuses' => Order::statusLabels(),
             'range' => $range,
             'filters' => [
@@ -239,7 +241,7 @@ class OrderController extends Controller
     }
 
     /** The windows the status sheet offers, in days. */
-    public const SHEET_WINDOWS = [1 => '۲۴ ساعت اخیر', 2 => '۲ روز اخیر', 7 => 'یک هفته اخیر'];
+    public const SHEET_WINDOWS = [0 => 'همهٔ ارسال‌نشده‌ها', 1 => '۲۴ ساعت اخیر', 2 => '۲ روز اخیر', 7 => 'یک هفته اخیر'];
 
     /**
      * «تعیین وضعیت سفارش‌ها» — every order of a window, grouped by day.
@@ -251,17 +253,22 @@ class OrderController extends Controller
      * status is printed and a blank box beside it, because the sheet is for
      * walking the shelves with a pen.
      *
-     * This branch's orders only — the same global scope as the list — and only
-     * placed ones: a basket nobody checked out is not an order.
+     * **Only orders confirmed and not yet sent** (`Order::awaitingDispatch()`),
+     * at the client's word the next day: «فقط تأیید شدن و ارسال نشدن … هر ۲۴
+     * ساعت هی باید برای ما بیاد بالا». So an order stays on the sheet, day after
+     * day, until it is marked sent; the default window is all of them, and the
+     * three windows narrow by when it was placed. This branch's orders only —
+     * the same global scope as the list.
      */
     public function sheet(Request $request): View
     {
-        $days = (int) $request->query('days', 1);
-        $days = array_key_exists($days, self::SHEET_WINDOWS) ? $days : 1;
+        $days = (int) $request->query('days', 0);
+        $days = array_key_exists($days, self::SHEET_WINDOWS) ? $days : 0;
 
         $orders = Order::query()
+            ->awaitingDispatch()
             ->whereNotNull('placed_at')
-            ->where('placed_at', '>=', now()->subDays($days))
+            ->when($days > 0, fn ($q) => $q->where('placed_at', '>=', now()->subDays($days)))
             ->with(['items.variant.product.variants'])
             ->orderByDesc('placed_at')
             ->get();

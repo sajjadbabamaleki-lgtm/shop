@@ -15,7 +15,7 @@
 @section('content')
 <header class="vp-status-head">
     <h1>تعیین وضعیت سفارش‌ها</h1>
-    <p class="vp-soft">{{ $windows[$days] }} — {{ fa_number($count) }} سفارش — چاپ {{ fa_moment(now()) }}</p>
+    <p class="vp-soft">سفارش‌های تأییدشده‌ای که هنوز ارسال نشده‌اند — {{ $windows[$days] }} — {{ fa_number($count) }} سفارش — چاپ {{ fa_moment(now()) }}</p>
 </header>
 
 @forelse ($byDay as $day => $orders)
@@ -41,7 +41,12 @@
                     @foreach ($placed->items as $item)
                         <tr @class(['is-first' => $loop->first])>
                             @if ($loop->first)
-                                <td rowspan="{{ $placed->items->count() }}"><bdi dir="ltr">{{ $placed->placed_at->copy()->setTimezone('Asia/Tehran')->format('H:i') }}</bdi></td>
+                                <td rowspan="{{ $placed->items->count() }}">
+                                    <bdi dir="ltr">{{ $placed->placed_at->copy()->setTimezone('Asia/Tehran')->format('H:i') }}</bdi>
+                                    @if ($placed->placed_at->lt(now()->subDay()))
+                                        <br><b class="vp-status-late">{{ fa_number((int) $placed->placed_at->diffInDays(now())) }} روز منتظر</b>
+                                    @endif
+                                </td>
                                 <td rowspan="{{ $placed->items->count() }}"><bdi dir="ltr">{{ $placed->number }}</bdi></td>
                                 <td rowspan="{{ $placed->items->count() }}">
                                     <b>{{ $placed->contact_name }}</b><br>
@@ -68,6 +73,6 @@
         </table>
     </section>
 @empty
-    <p class="vp-status-none">در {{ $windows[$days] }} سفارشی ثبت نشده است.</p>
+    <p class="vp-status-none">سفارش تأییدشده‌ای که منتظر ارسال باشد نیست. ✓</p>
 @endforelse
 @endsection

@@ -38,9 +38,15 @@
                     <td><bdi dir="ltr">{{ $article->slug }}</bdi></td>
                     <td>{{ $article->published_at ? fa_date($article->published_at) : '—' }}</td>
                     <td>
-                        <span class="vp-adm-badge is-{{ $article->isPublished() ? 'delivered' : 'placed' }}">
-                            {{ \App\Models\Article::LABELS[$article->status] }}
-                        </span>
+                        @if ($article->isScheduled())
+                            {{-- Goes up by itself on that day; «پیش‌نویس» cancels it. --}}
+                            <span class="vp-adm-badge is-placed">زمان‌بندی‌شده</span>
+                            <span class="vp-adm-sub">انتشار خودکار {{ fa_moment($article->published_at) }}</span>
+                        @else
+                            <span class="vp-adm-badge is-{{ $article->isPublished() ? 'delivered' : 'placed' }}">
+                                {{ \App\Models\Article::LABELS[$article->status] }}
+                            </span>
+                        @endif
                     </td>
                     <td>
                         <div class="vp-adm-inline">

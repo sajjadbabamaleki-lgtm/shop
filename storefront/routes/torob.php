@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EmallsFeedController;
 use App\Http\Controllers\TorobFeedController;
 use App\Http\Middleware\VerifyTorobToken;
 use Illuminate\Support\Facades\Route;
@@ -60,3 +61,12 @@ Route::post('/torob_api/v3/products', TorobFeedController::class)
 Route::post('/api/torob_api/v3/products', TorobFeedController::class)
     ->middleware(VerifyTorobToken::class)
     ->name('torob.products.prefixed');
+
+/*
+ * ایمالز's feed, at the path their official WordPress plugin serves, so they can
+ * read this shop as they read a WordPress one. Here for the same reason as
+ * ترب's: a machine's POST has no CSRF token, and the `web` group would refuse
+ * it with 419. See EmallsFeedController.
+ */
+Route::post('/wp-json/emalls_ext/v1/products', EmallsFeedController::class)
+    ->name('emalls.products');

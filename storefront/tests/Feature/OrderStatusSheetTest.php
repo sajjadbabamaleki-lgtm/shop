@@ -46,17 +46,19 @@ class OrderStatusSheetTest extends TestCase
         return $user;
     }
 
-    private function order(string $name, \DateTimeInterface $placed, string $title = 'کتونی نایک وی تو کی رنگ نقره ای'): Order
+    private function order(string $name, \DateTimeInterface $placed, string $title = 'کتونی نایک وی تو کی رنگ نقره ای', string $state = 'confirmed'): Order
     {
         $customer = Customer::firstOrCreate(['phone' => '09121110000'], ['is_active' => true]);
 
-        return app(TenantContext::class)->forBranch($this->branch, function () use ($customer, $name, $placed, $title): Order {
+        return app(TenantContext::class)->forBranch($this->branch, function () use ($customer, $name, $placed, $title, $state): Order {
             $order = Order::create([
                 'branch_id' => $this->branch->id,
                 'customer_id' => $customer->id,
                 'number' => 'VP-'.mt_rand(100000, 999999),
-                'status' => Order::PLACED,
+                'status' => $state === 'shipped' ? Order::SHIPPED : Order::PLACED,
                 'payment_status' => 'unpaid',
+                'confirmed_at' => $state === 'unconfirmed' ? null : $placed,
+                'actual_shipped_at' => $state === 'shipped' ? now() : null,
                 'subtotal' => 600_000, 'discount_total' => 0, 'shipping_total' => 0, 'grand_total' => 600_000,
                 'contact_name' => $name,
                 'contact_phone' => '09121110000',
@@ -83,7 +85,7 @@ class OrderStatusSheetTest extends TestCase
         $this->order('مریم احمدی', now()->subDays(4));
 
         $this->actingAs($this->admin(), 'web')
-            ->get('/admin/orders/status-sheet')
+            ->get('/admin/orders/status-sheet?days=1')
             ->assertOk()
             ->assertSee('تعیین وضعیت سفارش‌ها')
             ->assertSee('سارا رضایی')
@@ -99,6 +101,34 @@ class OrderStatusSheetTest extends TestCase
             ->assertSee('مریم احمدی');
     }
 
+    /**
+     * «فقط تأیید شدن و ارسال نشدن»: a sent order and one nobody confirmed are
+     * not on the sheet; an old unsent one stays on it, day after day, and the
+     * orders screen says how many there are until there are none.
+     */
+    public function test_only_confirmed_unsent_orders_and_they_keep_coming_back(): void
+    {
+        $this->order('سارا رضایی', now()->subHours(2));
+        $this->order('ارسال‌شده', now()->subHours(3), state: 'shipped');
+        $this->order('تأییدنشده', now()->subHours(4), state: 'unconfirmed');
+        $this->order('ده روز منتظر', now()->subDays(10));
+
+        $this->actingAs($this->admin(), 'web')
+            ->get('/admin/orders/status-sheet')
+            ->assertOk()
+            ->assertSee('سارا رضایی')
+            ->assertSee('ده روز منتظر')
+            ->assertSee('۱۰ روز منتظر')
+            ->assertDontSee('ارسال‌شده')
+            ->assertDontSee('تأییدنشده');
+
+        $this->actingAs($this->admin(), 'web')
+            ->get('/admin/orders')
+            ->assertOk()
+            ->assertSee('۲ سفارش تأییدشده هنوز ارسال نشده است', false)
+            ->assertSee('۱ تا بیش از ۲۴ ساعت', false);
+    }
+
     public function test_an_unknown_window_falls_back_to_the_last_day(): void
     {
         $this->order('مریم احمدی', now()->subDays(4));
@@ -106,8 +136,8 @@ class OrderStatusSheetTest extends TestCase
         $this->actingAs($this->admin(), 'web')
             ->get('/admin/orders/status-sheet?days=30')
             ->assertOk()
-            ->assertSee('۲۴ ساعت اخیر')
-            ->assertDontSee('مریم احمدی');
+            ->assertSee('همهٔ ارسال‌نشده‌ها')
+            ->assertSee('مریم احمدی');
     }
 
     public function test_the_order_screen_says_when_to_the_minute(): void
@@ -121,7 +151,7 @@ class OrderStatusSheetTest extends TestCase
             ->assertSee(fa_moment($order->placed_at), false);
     }
 
-    public function test_a_tracking_code_is_digits_and_at_most_twenty_four(): void
+    public function test_a_tracking_code_is_letters_and_digits_and_at_most_twenty_four(): void
     {
         $order = $this->order('سارا رضایی', now());
         $admin = $this->admin();
@@ -131,8 +161,15 @@ class OrderStatusSheetTest extends TestCase
             ->assertSessionHasErrors('tracking_number');
         $this->assertNull($order->fresh()->tracking_number);
 
+        // Tipax codes carry Latin letters: accepted, upper-cased. Persian
+        // letters or punctuation are not a code.
         $this->actingAs($admin, 'web')
-            ->post('/admin/orders/'.$order->number.'/note', ['tracking_number' => 'ABC123'])
+            ->post('/admin/orders/'.$order->number.'/note', ['tracking_number' => 'tpx-12ab'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('TPX12AB', $order->fresh()->tracking_number);
+
+        $this->actingAs($admin, 'web')
+            ->post('/admin/orders/'.$order->number.'/note', ['tracking_number' => 'کد۱۲۳'])
             ->assertSessionHasErrors('tracking_number');
 
         // Persian digits are folded to Latin; 24 is accepted.

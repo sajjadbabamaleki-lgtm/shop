@@ -78,6 +78,18 @@ class Article extends Model
             ->where('published_at', '<=', now());
     }
 
+    /**
+     * Published with a date still to come: it goes up by itself on that date,
+     * with nobody pressing anything — the four guides of 2026-12-02 are queued
+     * one a week this way. Turning it back into a draft cancels the date.
+     */
+    public function isScheduled(): bool
+    {
+        return $this->status === self::PUBLISHED
+            && $this->published_at !== null
+            && $this->published_at->isFuture();
+    }
+
     public function isPublished(): bool
     {
         return $this->status === self::PUBLISHED

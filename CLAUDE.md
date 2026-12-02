@@ -1369,6 +1369,24 @@ the client saw an old page and had no way to tell why. So, plainly:
   curl against `artisan serve`: a stored page's token adds to the basket (302),
   a wrong one is still 419. `PAGE_CACHE=false` switches it off without a
   deploy; `PageCacheTest` holds it, and it is off in phpunit.xml.
+- **ایمالز reads the shop through their own WordPress plugin's contract**
+  (`EmallsFeedController`, 2026-12-02): POST `/wp-json/emalls_ext/v1/products`
+  with `token`/`page`/`limit`, the token checked against
+  `emalls.ir/swservice/wp_plugin.ashx` and remembered an hour, served anyway
+  when Emalls cannot be reached (their plugin's rule), prices in Toman. Emalls
+  publish no document for a non-WordPress shop; the plugin (1.4.0, on
+  wordpress.org) is the contract. Registered in `routes/torob.php` for the same
+  no-CSRF reason as ترب's. The shop still has to register and give them the
+  address. `EmallsFeedTest`.
+- **«تعیین وضعیت سفارش‌ها»** (`/admin/orders/status-sheet`) lists
+  `Order::awaitingDispatch()` — confirmed (pressed «تأیید» or paid) and not
+  sent — so an order stays on it day after day until it ships; the orders list
+  says how many at the top. Tracking codes are `TrackingNumber`: Latin letters
+  (Tipax) and digits, at most 24, upper-cased. `OrderStatusSheetTest`.
+- **Articles can be queued**: `status = published` with a `published_at` to
+  come is «زمان‌بندی‌شده» in the panel and goes up by itself on the day —
+  `scopePublished()` already waits for the date, so no cron. The four guides of
+  2026-12-02 are queued a week apart from the morning after their migration ran.
 - **The design gate used to hide the whole page from a crawler that does not
   load stylesheets; fixed 2026-12-01.** With `*.css` blocked a product page
   rendered `visibility: hidden` and 82 characters — «سایت در حال به‌روزرسانی
