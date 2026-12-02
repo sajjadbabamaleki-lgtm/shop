@@ -213,8 +213,9 @@ class PaymentTestCommandTest extends TestCase
         $this->refusedSnappPayToken(Http::response('<html><body>Access Denied</body></html>', 403));
 
         $this->artisan('payment:test')
-            ->expectsOutputToContain('HTTP 403')
-            ->expectsOutputToContain('Access Denied')
+            // One line carries both, and Laravel lets one written line satisfy
+            // only one expectation — so they are asserted as one string.
+            ->expectsOutputToContain('HTTP 403 Access Denied')
             ->expectsOutputToContain('لیست مجاز')
             ->expectsOutputToContain('62.60.220.13')
             ->assertFailed();
