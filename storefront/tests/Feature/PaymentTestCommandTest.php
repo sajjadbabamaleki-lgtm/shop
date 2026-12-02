@@ -177,4 +177,56 @@ class PaymentTestCommandTest extends TestCase
             ->expectsOutputToContain('PAYMENT_DRIVER=zarinpal')
             ->assertFailed();
     }
+
+    /**
+     * «اتصال فروشگاه به اسنپ‌پی برقرار نیست؛ با پشتیبانی تماس بگیر» was all
+     * the panel printed for a refused token, 2026-12-02 — the shopper's
+     * sentence, the same for an address SnappPay has not whitelisted and a
+     * wrong password. The lender's own answer is what tells them apart, and an
+     * edge that refuses an address answers a bare 403 with no JSON at all.
+     */
+    private function refusedSnappPayToken(\Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface $token): void
+    {
+        config()->set('services.payment.instalments', 'snapppay');
+        config()->set('services.payment.snapppay', [
+            'base_url' => 'https://api.snapppay.ir',
+            'client_id' => 'client-id',
+            'client_secret' => 'client-secret',
+            'username' => 'merchant',
+            'password' => 'merchant-password',
+            'commission_type' => 100,
+        ]);
+        $this->app->forgetInstance(Gateway::class);
+        $this->app->forgetInstance(\App\Support\Payments\Gateways::class);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'whatisip.snapppay.ir/*' => Http::response('your ip is :62.60.220.13'),
+            'api.ipify.org' => Http::response('93.93.93.93'),
+            '*/pg/v4/payment/request.json' => Http::response(['data' => ['code' => 100, 'authority' => 'A1'], 'errors' => []]),
+            'api.snapppay.ir/api/online/v1/oauth/token' => $token,
+        ]);
+    }
+
+    public function test_a_lender_refusing_this_servers_address_says_so(): void
+    {
+        $this->refusedSnappPayToken(Http::response('<html><body>Access Denied</body></html>', 403));
+
+        $this->artisan('payment:test')
+            ->expectsOutputToContain('HTTP 403')
+            ->expectsOutputToContain('Access Denied')
+            ->expectsOutputToContain('لیست مجاز')
+            ->expectsOutputToContain('62.60.220.13')
+            ->assertFailed();
+    }
+
+    public function test_a_lender_refusing_the_password_says_so(): void
+    {
+        $this->refusedSnappPayToken(Http::response(['error' => 'invalid_grant', 'error_description' => 'Bad credentials'], 400));
+
+        $this->artisan('payment:test')
+            ->expectsOutputToContain('invalid_grant')
+            ->expectsOutputToContain('رمز عبور پذیرنده')
+            ->assertFailed();
+    }
 }

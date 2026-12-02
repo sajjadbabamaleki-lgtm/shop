@@ -3341,3 +3341,23 @@ a.vp-adm-mini {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* The RTL Bootstrap ships `pre, code, kbd, samp { direction: rtl;
+   unicode-bidi: bidi-override }`, which does not lay Latin out right to left —
+   it *reverses its letters*. The gateway check printed «https://api.snapppay.ir»
+   as «ri.yapppans.ipa//:sptth» and the server's address 62.60.220.13 as
+   31.022.06.26, which is a different, wrong address to send a support desk.
+   `plaintext` gives each line the direction of its own first letter, so a
+   Persian line reads right to left and a URL on its own reads as typed; the
+   short codes in the panel are isolated left-to-right. */
+.vp-adm pre {
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+.vp-adm code,
+.vp-adm kbd,
+.vp-adm samp {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

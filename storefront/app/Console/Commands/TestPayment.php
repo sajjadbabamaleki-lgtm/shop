@@ -6,6 +6,7 @@ use App\Support\Payments\AtTheDoor;
 use App\Support\Payments\Gateway;
 use App\Support\Payments\Gateways;
 use App\Support\Payments\Lender;
+use App\Support\Payments\PaymentFailed;
 use App\Support\Payments\ZarinPal;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
@@ -282,6 +283,18 @@ class TestPayment extends Command
         } catch (Throwable $e) {
             $this->error('درخواست به '.$brand.' نرسید: '.$e->getMessage());
 
+            // The sentence above is the one a shopper would read, and it is
+            // the same for a wrong password, an address the lender has not
+            // whitelisted and a host that never answered. Only the lender's
+            // own words tell those apart, and they were being dropped here:
+            // the panel showed «با پشتیبانی تماس بگیر» and nothing to send.
+            $said = $e instanceof PaymentFailed ? $e->reason() : '';
+
+            if ($said !== '') {
+                $this->line('جواب خود '.$brand.': '.$said);
+                $this->line($this->explainLenderRefusal($said));
+            }
+
             return self::FAILURE;
         }
 
@@ -344,6 +357,29 @@ class TestPayment extends Command
      * fields, or the other way about. Lengths and a first character are enough
      * to see that by eye against the integration document.
      */
+    /**
+     * What a refused token call means, in the two shapes that look the same
+     * from the shop: `Access Denied` is this server's address missing from
+     * the lender's whitelist (a message to their support, with the IP above),
+     * `invalid_grant`/`unauthorized` is a credential to retype on Liara.
+     */
+    private function explainLenderRefusal(string $said): string
+    {
+        $folded = strtolower($said);
+
+        return match (true) {
+            str_contains($folded, 'access denied') || str_contains($folded, 'forbidden') || str_contains($folded, ' 403')
+                => '→ IP این سرور (بالا) در لیست مجاز این درگاه نیست. همین IP را برای پشتیبانی بفرستید تا روی سرور اصلی (نه تستی) مجاز کنند.',
+            str_contains($folded, 'invalid_grant') || str_contains($folded, 'bad credentials')
+                => '→ نام کاربری یا رمز عبور پذیرنده اشتباه است. متغیرهای USERNAME و PASSWORD را در لیارا با اطلاعات اتصال مقایسه کنید.',
+            str_contains($folded, 'invalid_client') || str_contains($folded, 'unauthorized')
+                => '→ CLIENT_ID یا CLIENT_SECRET اشتباه است، یا برای این آدرس سرویس (اصلی/تستی) صادر نشده.',
+            str_contains($folded, 'unreachable')
+                => '→ این سرور اصلاً به آدرس سرویس نرسید (شبکه یا آدرس اشتباه)، نه رد شدن اطلاعات.',
+            default => '→ این متن را کامل برای پشتیبانی درگاه بفرستید.',
+        };
+    }
+
     private function describeLenderCredentials(string $name): void
     {
         foreach ([

@@ -813,7 +813,7 @@ class SnappPay implements Lender
     private function accessToken(): string
     {
         try {
-            $answer = $this->client()
+            $response = $this->client()
                 ->withBasicAuth($this->clientId, $this->clientSecret)
                 ->asForm()
                 ->post($this->baseUrl.self::TOKEN, [
@@ -821,8 +821,7 @@ class SnappPay implements Lender
                     'scope' => 'online-merchant',
                     'username' => $this->username,
                     'password' => $this->password,
-                ])
-                ->json();
+                ]);
         } catch (ConnectionException $e) {
             Log::warning('SnappPay would not issue a token.', ['error' => $e->getMessage()]);
 
@@ -832,10 +831,17 @@ class SnappPay implements Lender
             );
         }
 
+        // The response is kept, not only its JSON: a gateway that refuses an
+        // address at its edge answers a bare 403 with an HTML page or nothing,
+        // and `json()` of that is null — which used to leave the reason below
+        // empty for exactly the refusal it exists to name.
+        $answer = $response->json();
+        $answer = is_array($answer) ? $answer : [];
+
         $token = (string) data_get($answer, 'access_token', '');
 
         if ($token === '') {
-            Log::warning('SnappPay refused the merchant credentials.', ['answer' => $answer]);
+            Log::warning('SnappPay refused the merchant credentials.', ['status' => $response->status(), 'answer' => $answer]);
 
             // **Their own words matter here more than anywhere else in this
             // file**, because this one door refuses for two unrelated reasons
@@ -845,6 +851,8 @@ class SnappPay implements Lender
             // other is a message to their support desk. Both are in the body
             // and neither was being kept.
             $said = trim(implode(' ', array_filter([
+                'HTTP '.$response->status(),
+                $answer === [] ? mb_substr(trim(strip_tags($response->body())), 0, 120) : '',
                 (string) data_get($answer, 'error', ''),
                 (string) data_get($answer, 'error_description', data_get($answer, 'message', '')),
             ])));

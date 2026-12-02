@@ -810,6 +810,16 @@ the client saw an old page and had no way to tell why. So, plainly:
     14 Sept and of why; it is not the current address and must not be sent
     anywhere as one. Re-read it from `payment:test` rather than from here —
     this line will go stale the same way.
+    **⛔ AND AGAIN: on 2026-12-02 the panel's gateway check printed
+    `62.60.220.13`** against the production host `api.snapppay.ir`, and the
+    token call was refused («اتصال فروشگاه به اسنپ‌پی برقرار نیست»). Third
+    address in three months. The check used to print only that shopper's
+    sentence; it now prints SnappPay's own answer (HTTP status, body,
+    `error`) and says which of «address not whitelisted» and «wrong
+    credential» it is. And it printed every Latin string **backwards** —
+    `ri.yapppans.ipa//:sptth`, `31.022.06.26` — because the RTL Bootstrap
+    puts `unicode-bidi: bidi-override` on `pre`/`code`; `admin.css` undoes it
+    under `.vp-adm`. A reversed IP is a wrong IP to send a support desk.
     The `returnURL`'s **domain** is whitelisted separately, and `vikyplus.ir`
     and `www.vikyplus.ir` are two domains to them — the same trap as ZarinPal's
     `-14`, written down this time.
