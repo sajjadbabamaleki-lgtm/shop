@@ -120,7 +120,7 @@ class FulfilmentActionsTest extends TestCase
         $this->actingAs($this->admin(), 'web')
             ->post("/admin/orders/{$order->number}/ship", [
                 'carrier' => 'تیپاکس',
-                'tracking_number' => 'TRK-1',
+                'tracking_number' => '120000000000000000000001',
                 'shipped_at' => now()->subHour()->toDateTimeString(),
             ])->assertRedirect();
 
@@ -128,7 +128,7 @@ class FulfilmentActionsTest extends TestCase
 
         $this->assertSame(Order::SHIPPED, $order->status);
         $this->assertSame('تیپاکس', $order->carrier);
-        $this->assertSame('TRK-1', $order->tracking_number);
+        $this->assertSame('120000000000000000000001', $order->tracking_number);
         $this->assertNotNull($order->actual_shipped_at);
         $this->assertSame($deadline, $order->estimated_ship_by->toDateString(), 'the deadline moved');
     }

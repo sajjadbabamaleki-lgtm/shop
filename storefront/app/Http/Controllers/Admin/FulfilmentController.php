@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\ShippingMethod;
+use App\Rules\TrackingNumber;
 use App\Support\Fulfilment\FulfilmentSettings;
 use App\Support\Fulfilment\Promise;
 use Carbon\CarbonImmutable;
@@ -33,15 +34,17 @@ class FulfilmentController extends Controller
      */
     public function ship(Request $request, Order $order, Promise $promise): RedirectResponse
     {
+        $request->merge(['tracking_number' => TrackingNumber::normalise($request->input('tracking_number'))]);
+
         $input = $request->validate([
             'carrier' => ['nullable', 'string', 'max:80'],
-            'tracking_number' => ['nullable', 'string', 'max:60'],
+            'tracking_number' => TrackingNumber::rules(),
             'shipping_method_id' => ['nullable', 'integer'],
             // Defaults to now and is editable, per §7. Not allowed in the
             // future: a handover that has not happened yet is not a handover,
             // and it would put the recalculated delivery window in fantasy.
             'shipped_at' => ['nullable', 'date', 'before_or_equal:now'],
-        ]);
+        ], ['tracking_number.regex' => TrackingNumber::message()]);
 
         // **Every optional key, present.** A `nullable` rule does not put the
         // key in the validated array when the field was not submitted, so

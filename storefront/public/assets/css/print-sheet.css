@@ -153,3 +153,21 @@ bdi[dir="ltr"] { unicode-bidi: isolate; }
 .vp-inv-scroll { overflow-x: auto; }
 .vp-inv-scroll table { min-width: 420px; }
 @media print { .vp-inv-scroll { overflow: visible; } .vp-inv-scroll table { min-width: 0; } }
+
+/* --- «تعیین وضعیت سفارش‌ها»: every order of a window, by day --- */
+@page status { size: A4 landscape; margin: 10mm; }
+body.is-status .vp-sheet { max-width: 1180px; page: status; }
+.vp-sheet-tools a.is-on { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.vp-status-head { margin-block-end: 6px; }
+.vp-status-head p { font-size: 12px; }
+.vp-status-day { break-inside: auto; margin-block-end: 14px; }
+.vp-status-day h2 { font-size: 15px; border-block-end: 2px solid var(--ink); padding-block-end: 4px; }
+.vp-status-table { font-size: 12px; }
+.vp-status-table th { background: #F2F2F2; color: var(--ink); border-block: 1px solid var(--ink); white-space: nowrap; }
+.vp-status-table td { border-block-end: 1px solid var(--rule); vertical-align: top; }
+.vp-status-table tr.is-first td { border-block-start: 1.5px solid var(--ink); }
+.vp-status-table tr { break-inside: avoid; }
+.vp-status-address { max-width: 260px; line-height: 1.6; }
+.vp-status-box { width: 56px; position: relative; }
+.vp-status-box::after { content: ''; display: block; width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 3px; margin-inline: auto; }
+.vp-status-none { margin-block-start: 24px; font-size: 14px; }

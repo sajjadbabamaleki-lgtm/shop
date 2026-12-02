@@ -89,6 +89,10 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
     // order, so the specific ones come first — the same reason `/admin` itself
     // is registered before the storefront's `{branch}` group.
     Route::get('/orders/export', [OrderController::class, 'export'])->name('orders.export');
+    // «تعیین وضعیت سفارش‌ها»: every order of the last day, two days or week,
+    // grouped by day, on one printable sheet. Before `/orders/{order}` for
+    // the same reason as the two beside it.
+    Route::get('/orders/status-sheet', [OrderController::class, 'sheet'])->name('orders.sheet');
     Route::post('/orders/bulk', [OrderController::class, 'bulk'])
         ->middleware(RequirePermission::class.':branch.orders.manage')
         ->name('orders.bulk');

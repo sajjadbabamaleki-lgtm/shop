@@ -44,9 +44,16 @@
         {{-- The two sheets this order prints — the invoice the shop keeps and
              the label that goes on the parcel. New tabs, so the working
              screen stays where it was. --}}
+        {{-- «ساعت دقیق سفارش با تاریخ» — to the minute, in Tehran, where it
+             is read first rather than as the card's small print. --}}
+        @if ($order->placed_at)
+            <p class="vp-adm-sub"><b>زمان ثبت سفارش:</b> {{ fa_moment($order->placed_at) }}</p>
+        @endif
+
         <div class="vp-adm-print">
             <a class="vp-adm-mini" href="{{ route('admin.order.invoice', $order) }}" target="_blank" rel="noopener">چاپ فاکتور</a>
             <a class="vp-adm-mini" href="{{ route('admin.order.label', $order) }}" target="_blank" rel="noopener">چاپ برچسب آدرس</a>
+            <a class="vp-adm-mini" href="{{ route('admin.orders.sheet') }}" target="_blank" rel="noopener">تعیین وضعیت سفارش‌ها</a>
         </div>
 
         <table class="vp-admin-table">
@@ -235,7 +242,10 @@
 
             <label for="vp-track">کد رهگیری مرسوله</label>
             <input id="vp-track" type="text" name="tracking_number" value="{{ old('tracking_number', $order->tracking_number) }}"
-                   dir="ltr" maxlength="60" placeholder="مثلاً ۲۴۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸">
+                   dir="ltr" maxlength="24" inputmode="numeric" pattern="[0-9۰-۹]{1,24}" autocomplete="off"
+                   title="کد رهگیری فقط عدد است و حداکثر ۲۴ رقم دارد." placeholder="۲۴ رقم">
+            <small class="vp-adm-sub">حداکثر ۲۴ رقم؛ بیشتر از آن تایپ نمی‌شود.</small>
+            @error('tracking_number')<p class="vp-adm-note is-bad">{{ $message }}</p>@enderror
 
             <label for="vp-note">یادداشت داخلی</label>
             <textarea id="vp-note" name="staff_note" rows="4" maxlength="2000"
@@ -340,7 +350,7 @@
                 <input id="sh-carrier" type="text" name="carrier" maxlength="80" value="{{ old('carrier', $order->carrier) }}">
 
                 <label for="sh-track">کد رهگیری</label>
-                <input id="sh-track" type="text" name="tracking_number" dir="ltr" maxlength="60"
+                <input id="sh-track" type="text" name="tracking_number" dir="ltr" maxlength="24" inputmode="numeric" pattern="[0-9۰-۹]{1,24}" autocomplete="off" title="کد رهگیری فقط عدد است و حداکثر ۲۴ رقم دارد." placeholder="۲۴ رقم"
                        value="{{ old('tracking_number', $order->tracking_number) }}">
 
                 <label for="sh-when">زمان تحویل به پست</label>

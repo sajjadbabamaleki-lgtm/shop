@@ -24,7 +24,12 @@
 <main class="vp-sheet">
     <div class="vp-sheet-tools">
         <button type="button" onclick="window.print()">چاپ</button>
-        <a href="{{ route('admin.order', $order) }}">بازگشت به سفارش</a>
+        @isset($order)
+            <a href="{{ route('admin.order', $order) }}">بازگشت به سفارش</a>
+        @else
+            <a href="{{ route('admin.orders') }}">بازگشت به سفارش‌ها</a>
+        @endisset
+        @yield('tools')
     </div>
 
     @yield('content')

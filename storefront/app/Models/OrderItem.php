@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Seo\PageFacts;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -98,5 +99,28 @@ class OrderItem extends Model
     public function sellerName(): string
     {
         return $this->vendor?->name ?? 'ویکی پلاس';
+    }
+
+    /**
+     * The line's name with its colour, for the panel's sheets.
+     *
+     * An order placed since 2026-12-01 stored it that way
+     * (`PlaceOrder`); an older one stored the bare title, and its colour is
+     * read back off the shoe if the shoe is still here. The receipt itself is
+     * never rewritten — this is a reading of it.
+     */
+    public function titleWithColour(): string
+    {
+        $title = (string) $this->product_title;
+
+        if (str_contains($title, ' رنگ ') || $this->variant?->product === null) {
+            return $title;
+        }
+
+        $colour = PageFacts::colourOf($this->variant->product);
+
+        return $colour === null || str_contains(fold_persian($title), fold_persian($colour))
+            ? $title
+            : $title.' رنگ '.$colour;
     }
 }

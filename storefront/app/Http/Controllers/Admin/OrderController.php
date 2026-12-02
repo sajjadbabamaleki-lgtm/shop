@@ -8,6 +8,7 @@ use App\Models\DiscountRedemption;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\ShippingMethod;
+use App\Rules\TrackingNumber;
 use App\Support\Admin\DateRange;
 use App\Support\Catalogue\OfferPrice;
 use App\Support\Checkout\CannotFulfil;
@@ -234,6 +235,42 @@ class OrderController extends Controller
                 ->latest('id')
                 ->limit(50)
                 ->get(),
+        ]);
+    }
+
+    /** The windows the status sheet offers, in days. */
+    public const SHEET_WINDOWS = [1 => '۲۴ ساعت اخیر', 2 => '۲ روز اخیر', 7 => 'یک هفته اخیر'];
+
+    /**
+     * «تعیین وضعیت سفارش‌ها» — every order of a window, grouped by day.
+     *
+     * «کل سفارش‌های اون روز … ۲۴ ساعت یکبار دسته‌بندی بشه و … برای ۲۴ ساعت
+     * آخر یا دو روز آخر یا یک هفته آخر خروجی بگیریم … اسم کالا با رنگش، نام
+     * سفارش‌دهنده، سایز کالایی که سفارش داده و آدرسش». One row per line
+     * bought, under a heading per Tehran day, newest day first. The current
+     * status is printed and a blank box beside it, because the sheet is for
+     * walking the shelves with a pen.
+     *
+     * This branch's orders only — the same global scope as the list — and only
+     * placed ones: a basket nobody checked out is not an order.
+     */
+    public function sheet(Request $request): View
+    {
+        $days = (int) $request->query('days', 1);
+        $days = array_key_exists($days, self::SHEET_WINDOWS) ? $days : 1;
+
+        $orders = Order::query()
+            ->whereNotNull('placed_at')
+            ->where('placed_at', '>=', now()->subDays($days))
+            ->with(['items.variant.product.variants'])
+            ->orderByDesc('placed_at')
+            ->get();
+
+        return view('admin.print.status', [
+            'days' => $days,
+            'windows' => self::SHEET_WINDOWS,
+            'byDay' => $orders->groupBy(fn (Order $o) => $o->placed_at->copy()->setTimezone('Asia/Tehran')->toDateString()),
+            'count' => $orders->count(),
         ]);
     }
 
@@ -545,10 +582,12 @@ class OrderController extends Controller
      */
     public function annotate(Request $request, Order $order): RedirectResponse
     {
+        $request->merge(['tracking_number' => TrackingNumber::normalise($request->input('tracking_number'))]);
+
         $fields = $request->validate([
-            'tracking_number' => ['nullable', 'string', 'max:60'],
+            'tracking_number' => TrackingNumber::rules(),
             'staff_note' => ['nullable', 'string', 'max:2000'],
-        ]);
+        ], ['tracking_number.regex' => TrackingNumber::message()]);
 
         // `??`, not just `?:` — a `nullable` rule does not put the key in the
         // validated array when the field was never submitted at all, so

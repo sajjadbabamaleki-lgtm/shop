@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "71fb39942be1215c9497f50e73eff56ecafaa9b7d43576fafef20834139d47f9",
-  "words": 8053,
+  "vocabulary": "b109dc7fa52ea4273138d4fcb533d9e3a35d30f590397f5ab7161057505f6f09",
+  "words": 8079,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -33,6 +33,7 @@
     "storefront/resources/views/admin/print/label.blade.php",
     "storefront/resources/views/admin/print/sheet.blade.php",
     "storefront/resources/views/admin/print/stamp.blade.php",
+    "storefront/resources/views/admin/print/status.blade.php",
     "storefront/resources/views/admin/product-edit.blade.php",
     "storefront/resources/views/admin/reports-platform.blade.php",
     "storefront/resources/views/admin/reports.blade.php",

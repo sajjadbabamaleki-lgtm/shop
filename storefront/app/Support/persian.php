@@ -128,3 +128,44 @@ if (! function_exists('toman')) {
         return fa_number(intdiv($rial, 10));
     }
 }
+
+if (! function_exists('fa_moment')) {
+    /**
+     * A moment to the minute in Tehran: «سه‌شنبه ۱۱ آذر ۱۴۰۵، ساعت ۱۴:۳۲».
+     * The panel's «ساعت دقیق سفارش».
+     */
+    function fa_moment(DateTimeInterface $when): string
+    {
+        static $formatter = null;
+
+        $formatter ??= new IntlDateFormatter(
+            'fa_IR@calendar=persian',
+            IntlDateFormatter::FULL,
+            IntlDateFormatter::NONE,
+            'Asia/Tehran',
+            IntlDateFormatter::TRADITIONAL,
+            "EEEE d MMMM y، 'ساعت' HH:mm",
+        );
+
+        return $formatter->format($when);
+    }
+}
+
+if (! function_exists('fa_day')) {
+    /** The day a moment falls on in Tehran: «سه‌شنبه ۱۱ آذر ۱۴۰۵». */
+    function fa_day(DateTimeInterface $when): string
+    {
+        static $formatter = null;
+
+        $formatter ??= new IntlDateFormatter(
+            'fa_IR@calendar=persian',
+            IntlDateFormatter::FULL,
+            IntlDateFormatter::NONE,
+            'Asia/Tehran',
+            IntlDateFormatter::TRADITIONAL,
+            'EEEE d MMMM y',
+        );
+
+        return $formatter->format($when);
+    }
+}
