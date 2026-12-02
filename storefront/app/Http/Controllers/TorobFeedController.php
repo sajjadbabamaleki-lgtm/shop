@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Product;
 use App\Models\Variant;
 use App\Support\Catalogue\ProductByOldAddress;
+use App\Support\Catalogue\ModelGroup;
 use App\Support\Catalogue\SameShoe;
 use App\Support\Seo\PageFacts;
 use App\Support\Tenancy\TenantContext;
@@ -58,6 +59,14 @@ use Illuminate\Support\Str;
  */
 class TorobFeedController extends Controller
 {
+    /** Which products are one shoe in several colours, asked once per request. */
+    private ModelGroup $groups;
+
+    public function __construct()
+    {
+        $this->groups = new ModelGroup;
+    }
+
     /** Their fixed page size: every page but the last holds exactly this many. */
     private const PER_PAGE = 100;
 
@@ -497,36 +506,14 @@ class TorobFeedController extends Controller
             'page_unique' => (string) $product->id,
             'page_url' => storefront_route('product', $product),
             /*
-             * **Null on purpose, and this is the field behind «چند عنوان
-             * تکراری» on ترب.**
-             *
-             * `product_group_id` is how their schema collapses several pages
-             * that are one shoe in different colours into one entry with
-             * variants. This shop needs it: `basalam:import` creates **one
-             * product per supplier listing**, keyed on `source_id`, and a
-             * supplier lists each colourway separately — so six colourways of
-             * one shoe are six products here, with six near-identical titles,
-             * and ترب indexes them as six shoes.
-             *
-             * It stays null because **nothing in this catalogue knows which
-             * products are one shoe.** Basalam sends no group of its own,
-             * `colorways()` groups the *variants inside* one product rather
-             * than products with each other, and the only remaining signal is
-             * the title — where grouping would mean deciding that two names are
-             * the same shoe with the colour words taken off. Get that wrong in
-             * the loose direction and two different shoes merge into one entry
-             * on ترب; get it wrong in the tight direction and nothing changes.
-             * Either way the shop cannot see it from here, and «در صورت تغییر
-             * شناسه‌ی محصول، محصولات شما در ترب از دسترس خارج می‌شوند» applies to
-             * this id too once it starts being sent.
-             *
-             * So it is a real improvement that needs the live titles in front
-             * of whoever writes the rule, and a guess written from memory is
-             * exactly the silent no-op `ReplacePhotos::theOneProductNamed()`
-             * exists to avoid. Duplicate entries cost this shop listings;
-             * merged entries would cost it products.
+             * One shoe in several colours is several products here, and this
+             * is how ترب shows them as one entry with colours — «چند عنوان
+             * تکراری». `ModelGroup` is the rule, and it is strict: the same
+             * brand and the same title with the colour tail taken off. It was
+             * null until 2026-12-02 for want of the live titles; its docblock
+             * says what they showed. Null for a product with no sibling.
              */
-            'product_group_id' => null,
+            'product_group_id' => $this->groups->id($product),
             'title' => Str::limit(PageFacts::nameWithColour($product), 500, ''),
             // Usually the English name, which is exactly what `title_latin`
             // holds — it was split off the stored title for the listing.

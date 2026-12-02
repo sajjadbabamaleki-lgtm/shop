@@ -732,4 +732,30 @@ class TorobFeedTest extends TestCase
     {
         return Product::query()->listable()->orderBy('id')->firstOrFail();
     }
+
+    /**
+     * One shoe in several colours goes to ترب as one group — «چند عنوان
+     * تکراری» — and a different model, or a lone product, does not join it.
+     */
+    public function test_colourways_of_one_model_share_a_group_and_nothing_else_does(): void
+    {
+        $products = Product::orderBy('id')->take(4)->get();
+        [$a, $b, $c, $d] = $products->all();
+        $brand = $a->brand_id;
+
+        $a->forceFill(['title' => 'کتونی گلدن گوس رنگ صورتی', 'brand_id' => $brand])->save();
+        $b->forceFill(['title' => 'کتونی گلدن گوس رنگ مشکی', 'brand_id' => $brand])->save();
+        $c->forceFill(['title' => 'کتونی گلدن گوس ساق بلند رنگ مشکی', 'brand_id' => $brand])->save();
+        $d->forceFill(['title' => 'صندل حبابی رنگ کرم'])->save();
+
+        $rows = collect($this->ask(['page' => 1, 'sort' => 'date_added_desc'])->assertOk()->json('products'))
+            ->keyBy('page_unique');
+
+        $group = $rows[(string) $a->id]['product_group_id'];
+
+        $this->assertNotNull($group);
+        $this->assertSame($group, $rows[(string) $b->id]['product_group_id']);
+        $this->assertNull($rows[(string) $c->id]['product_group_id'], 'a different model joined the group');
+        $this->assertNull($rows[(string) $d->id]['product_group_id'], 'a product with no sibling was given a group');
+    }
 }
