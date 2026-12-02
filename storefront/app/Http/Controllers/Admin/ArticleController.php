@@ -93,6 +93,8 @@ class ArticleController extends Controller
             // One line of comma-separated words. Cleaned in the model rather
             // than here, so an article saved before tags existed still reads.
             'tags' => ['nullable', 'string', 'max:200'],
+            // «در فروشگاه ببینید»: one «عنوان | /آدرس» per line.
+            'shop_links' => ['nullable', 'string', 'max:3000'],
             // The photographs that go inside the article. `gallery.*` because
             // the field is `multiple`; the rules are the hero image's.
             'gallery' => ['nullable', 'array', 'max:6'],
@@ -134,6 +136,7 @@ class ArticleController extends Controller
             // a lost field; it is dropped rather than stored.
             'quote_by' => ($input['quote'] ?? null) === null ? null : ($input['quote_by'] ?? null),
             'tags' => $this->tags($input['tags'] ?? null),
+            'shop_links' => Article::linksFromText($input['shop_links'] ?? null),
             'gallery' => $this->gallery($request, $article, $input['keep'] ?? null),
             'status' => $input['status'],
         ];

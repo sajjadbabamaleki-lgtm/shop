@@ -98,6 +98,17 @@
                 </div>
             @endif
 
+            @if ($article->linkList())
+                {{-- Where the guide leads in the shop. The same chips as the
+                     tags below, so nothing new is drawn. --}}
+                <div class="vp-art-tags">
+                    <span class="vp-art-tags-label">در فروشگاه ببینید</span>
+                    @foreach ($article->linkList() as $link)
+                        <a class="vp-art-tag" href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+                    @endforeach
+                </div>
+            @endif
+
             @if ($article->tagList())
                 <div class="vp-art-tags">
                     <span class="vp-art-tags-label">برچسب‌ها</span>

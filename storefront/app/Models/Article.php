@@ -41,7 +41,7 @@ class Article extends Model
 
     protected $fillable = [
         'slug', 'title', 'excerpt', 'image', 'body',
-        'quote', 'quote_by', 'gallery', 'tags',
+        'quote', 'quote_by', 'gallery', 'tags', 'shop_links',
         'status', 'published_at',
     ];
 
@@ -55,6 +55,7 @@ class Article extends Model
             // from the next.
             'gallery' => 'array',
             'tags' => 'array',
+            'shop_links' => 'array',
         ];
     }
 
@@ -187,5 +188,74 @@ class Article extends Model
         }
 
         return $slug;
+    }
+
+    /**
+     * «در فروشگاه ببینید»: the shop's pages this article is about, as
+     * [label, url] pairs. Only paths on this site — a stored entry that is not
+     * one is dropped rather than printed.
+     *
+     * @return list<array{label: string, url: string}>
+     */
+    public function linkList(): array
+    {
+        return collect($this->shop_links ?? [])
+            ->filter(fn ($l) => is_array($l) && trim((string) ($l['label'] ?? '')) !== '' && str_starts_with((string) ($l['path'] ?? ''), '/'))
+            ->map(fn ($l) => ['label' => trim($l['label']), 'url' => url($l['path'])])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The panel's textarea, one «عنوان | /آدرس» per line, read into the stored
+     * shape. A full address on this site is cut to its path, so a link copied
+     * out of the browser works; anything that is not a path here is dropped.
+     *
+     * @return list<array{label: string, path: string}>|null
+     */
+    public static function linksFromText(?string $text): ?array
+    {
+        $links = [];
+
+        foreach (preg_split('/\R/u', (string) $text) as $line) {
+            $parts = array_map('trim', explode('|', $line, 2));
+
+            if (count($parts) !== 2 || $parts[0] === '') {
+                continue;
+            }
+
+            $path = $parts[1];
+
+            // A full address is cut to its path only when it is this shop's;
+            // a link to anywhere else is not «in the shop» and is dropped.
+            if (preg_match('~^https?://([^/]+)~i', $path, $m)) {
+                $ours = array_filter([
+                    request()->getHost(),
+                    parse_url((string) config('storefront.seo.canonical_root'), PHP_URL_HOST),
+                    parse_url((string) config('app.url'), PHP_URL_HOST),
+                    'vikyplus.ir', 'www.vikyplus.ir', 'vikyplus.liara.run',
+                ]);
+
+                if (! in_array(strtolower($m[1]), array_map('strtolower', $ours), true)) {
+                    continue;
+                }
+
+                $path = substr($path, strlen($m[0])) ?: '/';
+            }
+
+            if (str_starts_with($path, '/') && ! str_starts_with($path, '//')) {
+                $links[] = ['label' => $parts[0], 'path' => $path];
+            }
+        }
+
+        return $links === [] ? null : $links;
+    }
+
+    /** The stored links written back as the panel's textarea. */
+    public function linksAsText(): string
+    {
+        return collect($this->shop_links ?? [])
+            ->map(fn ($l) => ($l['label'] ?? '').' | '.rawurldecode($l['path'] ?? ''))
+            ->implode("\n");
     }
 }

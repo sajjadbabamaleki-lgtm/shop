@@ -101,4 +101,29 @@ class ArticleSeedTest extends TestCase
 
         $this->assertCount(3, $shown);
     }
+
+    /**
+     * The four guides of 2026-12-02 arrive as drafts: on no page until the
+     * shop publishes them.
+     */
+    public function test_the_four_guides_wait_as_drafts(): void
+    {
+        $guides = Article::whereIn('slug', [
+            'جردن-وان-ساق-کوتاه-یا-ساق-بلند',
+            'ست-کردن-کتونی-روشن-با-لباس-روزمره',
+            'تمیز-کردن-و-نگهداری-کتونی-و-ونس',
+            'راهنمای-انتخاب-بوت-و-نیم-بوت-زنانه',
+        ])->get();
+
+        $this->assertCount(4, $guides);
+
+        foreach ($guides as $guide) {
+            $this->assertSame(Article::DRAFT, $guide->status);
+            $this->assertNotEmpty($guide->linkList());
+            $this->assertDoesNotMatchRegularExpression('/(^|[\s،.])(اصل|اورجینال|اوریجینال)([\s،.]|$)/u', $guide->body.' '.$guide->title, 'a guide claims a shoe is original');
+            $this->get('/articles/'.$guide->slug)->assertNotFound();
+        }
+
+        $this->get('/sitemap.xml')->assertDontSee('جردن-وان-ساق-کوتاه-یا-ساق-بلند', false);
+    }
 }

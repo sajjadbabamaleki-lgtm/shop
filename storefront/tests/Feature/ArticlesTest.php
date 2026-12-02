@@ -465,4 +465,32 @@ class ArticlesTest extends TestCase
         $this->app['auth']->guard('web')->logout();
         $this->get('/articles/'.$article->slug)->assertOk()->assertSee($article->image, false);
     }
+
+    /**
+     * «در فروشگاه ببینید»: an article leads into the shop. Written one per line
+     * in the panel, a copied full address is cut to its path, and a link off
+     * this site is dropped.
+     */
+    public function test_an_article_carries_its_links_into_the_shop(): void
+    {
+        $this->actingAs($this->panel())->post('/admin/articles', [
+            'title' => 'لینک‌دار',
+            'body' => 'متن آزمایشی برای این مقاله.',
+            'shop_links' => "همهٔ جردن‌ها | /brands/jordan\nبوت‌ها | https://vikyplus.ir/categories/boot\nبیرونی | https://example.com/x",
+            'status' => Article::PUBLISHED,
+        ])->assertRedirect();
+
+        $article = Article::where('title', 'لینک‌دار')->sole();
+
+        $this->assertSame([
+            ['label' => 'همهٔ جردن‌ها', 'path' => '/brands/jordan'],
+            ['label' => 'بوت‌ها', 'path' => '/categories/boot'],
+        ], $article->shop_links);
+
+        $this->get('/articles/'.$article->slug)
+            ->assertOk()
+            ->assertSee('در فروشگاه ببینید')
+            ->assertSee('href="'.url('/brands/jordan').'"', false)
+            ->assertDontSee('example.com');
+    }
 }

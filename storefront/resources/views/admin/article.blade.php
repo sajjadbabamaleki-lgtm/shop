@@ -91,6 +91,12 @@
         <input id="a-tags" name="tags" value="{{ old('tags', implode('، ', $article->tagList())) }}"
                maxlength="200" placeholder="کفش چرم، نگهداری">
 
+        {{-- «در فروشگاه ببینید» under the article: the shop's pages it is
+             about, one per line. A link copied from the browser works too. --}}
+        <label for="a-links">لینک به فروشگاه (هر خط: عنوان | آدرس)</label>
+        <textarea id="a-links" name="shop_links" rows="4" maxlength="3000" dir="auto"
+                  placeholder="کتونی جردن ساق کوتاه | /brands/jordan">{{ old('shop_links', $article->linksAsText()) }}</textarea>
+
         @if ($article->image)
             <span class="vp-adm-form-label">عکس اصلی</span>
             <img class="vp-adm-art-shot" src="{{ asset($article->image) }}" alt="">
