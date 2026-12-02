@@ -122,6 +122,8 @@ class ProductController extends Controller
             ->sortBy('size_value', SORT_NATURAL)
             ->values();
 
+        $comments = $product->publishedComments()->with('customer')->get();
+
         return view('shop.product', [
             'product' => $product,
             /*
@@ -138,7 +140,7 @@ class ProductController extends Controller
             'seoDescription' => PageFacts::description($product, $sold),
             'canonical' => $canonical = Canonical::url(storefront_route('product', $product)),
             'crumbs' => PageFacts::breadcrumbs($product, $canonical),
-            'facts' => PageFacts::product($product, $sold, $canonical),
+            'facts' => PageFacts::product($product, $sold, $canonical, $comments),
             // The headline price is the cheapest anybody here charges, which
             // is not always the branch's. With nothing sellable it falls back
             // to the branch's own offer — the shoe still has a price, it is
@@ -191,7 +193,7 @@ class ProductController extends Controller
              * comment is waiting must see that it is waiting, or they write it
              * again and wonder why nothing appears.
              */
-            'comments' => $comments = $product->publishedComments()->with('customer')->get(),
+            'comments' => $comments,
             /*
              * The average, over the comments that actually carry a score.
              *

@@ -5,6 +5,7 @@ namespace App\Support\Seo;
 use App\Models\Article;
 use App\Models\BranchOffer;
 use App\Models\Product;
+use App\Models\ProductComment;
 use App\Models\Variant;
 use Illuminate\Support\Str;
 
@@ -376,7 +377,7 @@ class PageFacts
      * the same question the basket asks. A page that says InStock for a shoe
      * the checkout then refuses is worse than one that says nothing.
      */
-    public static function product(Product $product, ?BranchOffer $offer, string $url): array
+    public static function product(Product $product, ?BranchOffer $offer, string $url, ?iterable $comments = null): array
     {
         $prices = $product->variants
             ->map(fn (Variant $v) => $v->offer?->status === 'active' ? $v->offer->price : null)
@@ -419,7 +420,53 @@ class PageFacts
             ]);
         }
 
+        if ($comments !== null && ($rating = self::rating($comments)) !== []) {
+            $data += $rating;
+        }
+
         return $data;
+    }
+
+    /**
+     * Stars beside the shoe in a search result, from the shop's own reviews.
+     *
+     * Only what the page itself prints: published comments that carry a
+     * score, written by somebody who bought the shoe (the comment form is
+     * closed to anybody else — `ProductCommentController::boughtIt()`). No
+     * rating is invented for a shoe nobody has scored; Google's rule and this
+     * shop's are the same there, and the product page already draws no stars
+     * in that case. At most five reviews are spelled out; the aggregate counts
+     * them all.
+     *
+     * @param  iterable<ProductComment>  $comments
+     */
+    public static function rating(iterable $comments): array
+    {
+        $scored = collect($comments)->filter(fn ($c) => $c->rating !== null && (int) $c->rating >= 1)->values();
+
+        if ($scored->isEmpty()) {
+            return [];
+        }
+
+        $reviews = $scored->take(5)->map(fn ($c) => array_filter([
+            '@type' => 'Review',
+            'author' => ['@type' => 'Person', 'name' => $c->authorIsNumber() ? 'خریدار ویکی پلاس' : $c->authorName()],
+            'reviewBody' => trim(strip_tags((string) $c->body)) ?: null,
+            'datePublished' => $c->approved_at?->toDateString(),
+            'reviewRating' => ['@type' => 'Rating', 'ratingValue' => (int) $c->rating, 'bestRating' => 5, 'worstRating' => 1],
+        ], fn ($v) => $v !== null))->all();
+
+        return [
+            'aggregateRating' => [
+                '@type' => 'AggregateRating',
+                'ratingValue' => round((float) $scored->avg('rating'), 1),
+                'ratingCount' => $scored->count(),
+                'reviewCount' => $scored->count(),
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ],
+            'review' => $reviews,
+        ];
     }
 
     /**

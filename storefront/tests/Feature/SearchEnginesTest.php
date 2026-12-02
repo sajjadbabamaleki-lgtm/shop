@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\Product;
+use App\Models\ProductComment;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\CatalogueSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -251,5 +253,36 @@ class SearchEnginesTest extends TestCase
         $this->get('/categories/'.$category->slug)->assertSee('متن دسته برای صفحه.');
         $this->get('/categories/'.$category->slug.'?sort=cheapest')->assertSee('متن دسته برای صفحه.');
         $this->get('/products')->assertDontSee('vp-shop-about', false);
+    }
+
+    /**
+     * Stars beside the shoe in a search result — from the published, scored
+     * reviews the page itself prints, and never from anything else.
+     */
+    public function test_a_product_with_reviews_carries_its_rating_and_one_without_carries_none(): void
+    {
+        $product = Product::where('slug', 'new-balance-530')->firstOrFail();
+
+        $this->assertArrayNotHasKey('aggregateRating', $this->block($this->page('/products/new-balance-530'), 'Product'));
+
+        $buyer = fn (string $phone, string $name) => Customer::create(['name' => $name, 'phone' => $phone, 'password' => 'password-1234']);
+
+        foreach ([[5, 'published', 'مریم'], [4, 'published', 'سارا'], [1, 'pending', 'نگار']] as $i => [$score, $status, $name]) {
+            ProductComment::create([
+                'product_id' => $product->id,
+                'customer_id' => $buyer('0912000000'.$i, $name)->id,
+                'body' => 'نظر '.$name,
+                'rating' => $score,
+                'status' => $status,
+                'approved_at' => $status === 'published' ? now() : null,
+            ]);
+        }
+
+        $data = $this->block($this->page('/products/new-balance-530'), 'Product');
+
+        $this->assertSame(4.5, (float) $data['aggregateRating']['ratingValue']);
+        $this->assertSame(2, $data['aggregateRating']['reviewCount'], 'a review waiting for approval was counted');
+        $this->assertCount(2, $data['review']);
+        $this->assertContains('مریم', array_column(array_column($data['review'], 'author'), 'name'));
     }
 }
