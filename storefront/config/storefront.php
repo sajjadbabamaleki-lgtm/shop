@@ -9,6 +9,10 @@ return [
      */
     'sweep_unpaid_orders' => env('SWEEP_UNPAID_ORDERS', true),
 
+    // Phone-sized copies of uploaded photographs (`SmallPhoto`), made after
+    // the response a few at a time. SMALL_PHOTOS=false stops the making.
+    'small_photos' => env('SMALL_PHOTOS', true),
+
     // A stored copy of a catalogue page for a visitor with no session yet —
     // first-time visitors and crawlers. See ServeStoredPageToNewVisitors.
     'page_cache' => env('PAGE_CACHE', true),

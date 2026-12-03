@@ -96,13 +96,13 @@
                             <div class="vp-pdp-frames">
                                 @foreach ($gallery as $i => $shot)
                                     <img id="vp-shot-{{ $product->id }}-{{ $i }}"
-                                         src="{{ asset($shot->path) }}"{!! photo_srcset($shot->path) !!}
+                                         src="{{ photo_src($shot->path) }}"{!! photo_srcset($shot->path) !!}
                                          alt="{{ $product->title }}{{ $i ? ' — عکس '.fa_number($i + 1) : '' }}"
                                          @if ($i) loading="lazy" @endif>
                                 @endforeach
                             </div>
                         @elseif ($product->primaryMedia())
-                            <img src="{{ asset($product->imagePath()) }}"{!! photo_srcset($product->imagePath()) !!} alt="{{ $product->title }}">
+                            <img src="{{ photo_src($product->imagePath()) }}"{!! photo_srcset($product->imagePath()) !!} alt="{{ $product->title }}">
                         @endif
 
                         {{-- The name and the price, on the photograph — «اسم

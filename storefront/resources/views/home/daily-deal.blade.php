@@ -125,7 +125,7 @@
                              drift apart with nothing to notice. The key is
                              still named for the band that first needed it. --}}
                         @php($shot = config('storefront.placeholders.best_sellers.photos')[$dailyDeal['product']->slug] ?? $dailyDeal['product']->imagePath())
-                        <div class="vp-daily-deal-shot">@if ($offer->hasActivePromotion())@include('partials.deal-burst', ['key' => 'd', 'percent' => $offer->discountPercent()])@endif<img src="{{ asset($shot) }}"{!! photo_srcset($shot) !!} alt="" loading="lazy"></div>
+                        <div class="vp-daily-deal-shot">@if ($offer->hasActivePromotion())@include('partials.deal-burst', ['key' => 'd', 'percent' => $offer->discountPercent()])@endif<img src="{{ photo_src($shot) }}"{!! photo_srcset($shot) !!} alt="" loading="lazy"></div>
                         <a href="{{ storefront_route('product', $dailyDeal['product']) }}" class="vp-daily-deal-cta">اضافه کردن به سبد خرید@include('partials.bag-plus', ['class' => 'vp-daily-deal-mark'])</a>
                     </div>
                 </div>

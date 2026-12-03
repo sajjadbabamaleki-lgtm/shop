@@ -14,6 +14,7 @@ use App\Models\VariantMedia;
 use App\Support\Catalogue\EmptyShelves;
 use App\Support\Catalogue\OfferPrice;
 use App\Support\FrontPage;
+use App\Support\Media\SmallPhoto;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -527,6 +528,9 @@ class CatalogueController extends Controller
         foreach ($request->file('photos') as $file) {
             $path = $file->store('products', 'public');
 
+            // The phone's copy now, so a new shoe never waits for the sweep.
+            rescue(fn () => SmallPhoto::make('storage/'.$path), report: false);
+
             VariantMedia::create([
                 'product_id' => $product->id,
                 // Product-wide until colourways are real: media hangs off a
@@ -645,6 +649,7 @@ class CatalogueController extends Controller
     {
         abort_unless($media->product_id === $product->id, 404);
 
+        SmallPhoto::forget($media->path);
         $media->delete();
 
         // Renumber what is left, so the grid never shows a gap and the first

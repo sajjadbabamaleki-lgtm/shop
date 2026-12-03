@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Media\SmallPhoto;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Routing\UrlRoutable;
 use Illuminate\Support\Facades\Route;
@@ -85,8 +86,28 @@ if (! function_exists('photo_srcset')) {
      * box any photograph is drawn into is 583, so nothing that was sharp
      * becomes soft.
      */
-    function photo_srcset(string $path): string
+    /** The URL for a photograph's `src`: a lighter copy when there is one. */
+    function photo_src(string $path): string
     {
+        return asset(SmallPhoto::applies($path) ? SmallPhoto::src($path) : $path);
+    }
+
+    /** The URL for a photograph drawn small (a basket line, a thumbnail). */
+    function photo_thumb(string $path): string
+    {
+        return asset(SmallPhoto::applies($path) ? SmallPhoto::thumb($path) : $path);
+    }
+
+    function photo_srcset(string $path, string $sizes = '100vw'): string
+    {
+        // A photograph the shop uploaded or imported: its own copies, sized
+        // to the box the caller says it is drawn in (`SmallPhoto`). The
+        // theme's photographs below keep their manifest and their one
+        // `sizes`, which check-parity.js holds to the static preview.
+        if (SmallPhoto::applies($path)) {
+            return SmallPhoto::srcset($path, $sizes);
+        }
+
         static $photos = null;
 
         if ($photos === null) {

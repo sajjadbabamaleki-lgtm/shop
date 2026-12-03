@@ -156,7 +156,7 @@
                         <figure @class(['vp-adm-shot', 'is-primary' => $loop->first])
                                 data-vp-shot="{{ $shot->id }}">
                             <span class="vp-adm-shot-no">{{ fa_number($loop->iteration) }}</span>
-                            <img src="{{ asset($shot->path) }}" alt="" draggable="false">
+                            <img src="{{ photo_thumb($shot->path) }}" alt="" draggable="false">
                             <figcaption>
                                 <form method="post" action="{{ route('admin.product.media.delete', [$product, $shot]) }}">
                                     @csrf

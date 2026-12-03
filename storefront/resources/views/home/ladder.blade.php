@@ -123,7 +123,7 @@
                 <div class="col{{ $card['phoneOnly'] ? ' d-lg-none' : '' }}">
                     <div class="vp-deal is-out">
                         <a class="vp-deal-shot" href="{{ storefront_route('product', $deal) }}">
-                            <img src="{{ asset($deal->imagePath()) }}"{!! photo_srcset($deal->imagePath()) !!} alt="" loading="lazy">
+                            <img src="{{ photo_src($deal->imagePath()) }}"{!! photo_srcset($deal->imagePath(), '(min-width: 992px) 210px, (min-width: 768px) 260px, 34vw') !!} alt="" loading="lazy">
                             @include('partials.deal-burst', ['key' => $loop->index, 'percent' => $deal->offerHere()->discountPercent()])
                             <span class="vp-deal-label">
                                 <span class="vp-deal-lines">

@@ -87,7 +87,7 @@
                             <a class="vp-adm-line-card" href="{{ storefront_route('product', $shoe) }}"
                                target="_blank" rel="noopener">
                                 @if ($photo = $item->photoPath())
-                                    <img src="{{ asset($photo) }}" alt="{{ $item->titleWithColour() }}" loading="lazy">
+                                    <img src="{{ photo_thumb($photo) }}" alt="{{ $item->titleWithColour() }}" loading="lazy">
                                 @else
                                     <span class="vp-adm-line-noshot">بدون عکس</span>
                                 @endif

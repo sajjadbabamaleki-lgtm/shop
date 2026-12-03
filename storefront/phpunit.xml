@@ -29,6 +29,7 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SWEEP_UNPAID_ORDERS" value="false"/>
+        <env name="SMALL_PHOTOS" value="false"/>
         <env name="PAGE_CACHE" value="false"/>
         <env name="SEO_CANONICAL_ROOT" value=""/>
         <!-- The order and welcome messages have their live pattern ids as

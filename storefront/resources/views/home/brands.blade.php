@@ -45,7 +45,7 @@
                 <a class="vp-brand" href="{{ storefront_route('brand', $tile['brand']) }}">
                     <span class="vp-brand-mosaic" aria-hidden="true">
                         @foreach ($tile['mosaic'] as $photo)
-                        <span class="vp-brand-cell{{ $loop->first ? ' is-lead' : '' }}"><img src="{{ asset($photo) }}"{!! photo_srcset($photo) !!} alt="" loading="lazy"></span>
+                        <span class="vp-brand-cell{{ $loop->first ? ' is-lead' : '' }}"><img src="{{ photo_src($photo) }}"{!! photo_srcset($photo, '(min-width: 768px) 260px, 52vw') !!} alt="" loading="lazy"></span>
                         @endforeach
                     </span>
                     <span class="vp-brand-plate">

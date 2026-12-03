@@ -48,7 +48,7 @@
                     <li class="vp-cart-line{{ $line['offer'] === null || $line['available'] < $line['quantity'] ? ' is-short' : '' }}">
                         <a @class(['vp-cart-shot', 'is-supplied' => $variant->product?->fillsFrame()]) href="{{ storefront_route('product', $variant->product) }}">
                             @if ($variant->product?->primaryMedia())
-                                <img src="{{ asset($variant->product->imagePath()) }}"{!! photo_srcset($variant->product->imagePath()) !!} alt="" loading="lazy">
+                                <img src="{{ photo_src($variant->product->imagePath()) }}"{!! photo_srcset($variant->product->imagePath(), '120px') !!} alt="" loading="lazy">
                             @endif
                         </a>
                         <div class="vp-cart-what">

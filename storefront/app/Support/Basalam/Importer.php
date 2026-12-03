@@ -10,6 +10,7 @@ use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\Variant;
 use App\Models\VariantMedia;
+use App\Support\Media\SmallPhoto;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -241,6 +242,8 @@ class Importer
         $mayMovePrimary = $primary === null || str_starts_with($primary->path, $prefix);
 
         foreach (array_values($photos) as $position => $path) {
+            rescue(fn () => SmallPhoto::make($path), report: false);
+
             $media = VariantMedia::updateOrCreate(
                 ['product_id' => $product->id, 'path' => $path],
                 [

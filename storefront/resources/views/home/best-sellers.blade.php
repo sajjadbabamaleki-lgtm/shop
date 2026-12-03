@@ -65,7 +65,7 @@
                         @php($offer = $tile['product']->offerHere())
                         @php($cut = $offer?->discountPercent())
                         <a class="vp-best-shot" href="{{ storefront_route('product', $tile['product']) }}">
-                            @if ($shot)<img src="{{ asset($shot) }}"{!! photo_srcset($shot) !!} alt="{{ $tile['product']->title }}" loading="lazy">@endif
+                            @if ($shot)<img src="{{ photo_src($shot) }}"{!! photo_srcset($shot) !!} alt="{{ $tile['product']->title }}" loading="lazy">@endif
                             {{-- **The shoe's own cut, or no burst at all.**
 
                                  This was a flat ٪۲۵ on every other tile — «بعضی از

@@ -59,7 +59,7 @@
                 <a class="vp-adm-line-card vp-inv-shot" href="{{ $branch->isCentral() ? route('product', $product) : route('branch.product', ['branch' => $branch->slug, 'product' => $product]) }}"
                    target="_blank" rel="noopener" title="دیدن این کفش در فروشگاه">
                     @if ($shot = $product->primaryMedia())
-                        <img src="{{ asset($shot->path) }}" alt="{{ $product->title }}" loading="lazy">
+                        <img src="{{ photo_thumb($shot->path) }}" alt="{{ $product->title }}" loading="lazy">
                     @else
                         <span class="vp-adm-line-noshot">بدون عکس</span>
                     @endif

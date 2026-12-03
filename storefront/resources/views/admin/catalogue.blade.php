@@ -107,7 +107,7 @@
                         </td>
                         <td>
                             @if ($shot = $product->primaryMedia())
-                                <img class="vp-adm-row-shot" src="{{ asset($shot->path) }}" alt="" loading="lazy">
+                                <img class="vp-adm-row-shot" src="{{ photo_thumb($shot->path) }}" alt="" loading="lazy">
                             @endif
                         </td>
                         <td>

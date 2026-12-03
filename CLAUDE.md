@@ -1546,6 +1546,20 @@ the client saw an old page and had no way to tell why. So, plainly:
   signed-in owner**: `mustBeTheirs()` used to accept only the session key
   checkout and the tracking form set, so every order link on `/account`
   answered 403. `CustomersAndParcelsTest` holds all of it.
+- **Every uploaded or imported photograph has lighter copies, made on the
+  server** (`App\Support\Media\SmallPhoto`, 2026-12-03). Measured on the live
+  shop that day: 987 photographs, 194MB, and **58 PNG photographs were 106MB
+  of it** — 1.8MB each. A `storage/` photograph gets `sized/<name>-640.webp`
+  (cards, basket, thumbnails) and, when it is at least a fifth lighter,
+  `sized/<name>-full.webp` at up to 1400 wide, which the page names instead of
+  the original. **The original is never touched**; quality 90 differs from it
+  by under one level in 255 (`PhotoCopiesTest` measures it). Copies are made
+  at upload, at import, and for the backlog by `MakeSmallPhotosAfterResponse`
+  (twelve a minute after a page, no cron) or `php artisan photos:small`. No
+  GD, no copies, and every page is what it was. `photo_srcset()` takes a
+  `sizes` for these; **the theme's own photographs keep their manifest and its
+  one `sizes`**, which `check-parity.js` holds. `SMALL_PHOTOS=false` stops the
+  making.
 - **`.vp-page` is one link in the paginator**, not a page. It carries
   `display: grid; height: 38px`, and a panel that wore the name came out 64px
   tall with its whole content spilling out under the footer. The content pages
