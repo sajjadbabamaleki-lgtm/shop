@@ -21,6 +21,7 @@ use App\Support\Search;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -279,6 +280,34 @@ class OrderController extends Controller
             'byDay' => $orders->groupBy(fn (Order $o) => $o->placed_at->copy()->setTimezone('Asia/Tehran')->toDateString()),
             'count' => $orders->count(),
         ]);
+    }
+
+    /**
+     * The label was printed: count it and stamp the time.
+     *
+     * Posted by the label page itself on the browser's `afterprint` — a print
+     * from its button or from the browser's own menu — not on opening it, so
+     * looking at a label to check an address does not set off a warning that
+     * it went out. A plain write, not through the model: it is a record about
+     * the paper, and saving the order would stamp `updated_at` and fire every
+     * observer an order has (its text messages among them).
+     */
+    public function labelPrinted(Order $order): JsonResponse
+    {
+        // One clock for both stamps — the application's, not the database's,
+        // whose `now()` may sit in another time zone.
+        $now = now();
+
+        Order::query()->whereKey($order->getKey())->update([
+            'label_print_count' => DB::raw('label_print_count + 1'),
+            'label_last_printed_at' => $now,
+        ]);
+
+        Order::query()->whereKey($order->getKey())
+            ->whereNull('label_first_printed_at')
+            ->update(['label_first_printed_at' => $now]);
+
+        return response()->json(['count' => (int) $order->fresh()->label_print_count]);
     }
 
     /**

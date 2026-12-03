@@ -53,6 +53,7 @@ class Order extends Model
         'contact_name', 'contact_phone', 'province', 'city', 'address',
         'postal_code', 'note', 'staff_note', 'placed_at', 'paid_at', 'cancelled_at',
         'reservation_released_at',
+        'label_print_count', 'label_first_printed_at', 'label_last_printed_at',
         // The fulfilment promise — §2 of the order-management addendum. An
         // estimate and an event are separate columns on purpose: sharing one
         // makes «when we said it would go» and «when it went» the same number,
@@ -69,6 +70,8 @@ class Order extends Model
     {
         return [
             'confirmed_at' => 'datetime',
+            'label_first_printed_at' => 'datetime',
+            'label_last_printed_at' => 'datetime',
             'reservation_released_at' => 'datetime',
             'estimated_ship_by' => 'date',
             'actual_shipped_at' => 'datetime',

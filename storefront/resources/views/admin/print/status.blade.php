@@ -47,7 +47,12 @@
                                         <br><b class="vp-status-late">{{ fa_number((int) $placed->placed_at->diffInDays(now())) }} روز منتظر</b>
                                     @endif
                                 </td>
-                                <td rowspan="{{ $placed->items->count() }}"><bdi dir="ltr">{{ $placed->number }}</bdi></td>
+                                <td rowspan="{{ $placed->items->count() }}">
+                                    <bdi dir="ltr">{{ $placed->number }}</bdi>
+                                    @if ($placed->label_print_count > 0)
+                                        <br><b class="vp-status-late">برچسب چاپ شده</b>
+                                    @endif
+                                </td>
                                 <td rowspan="{{ $placed->items->count() }}">
                                     <b>{{ $placed->contact_name }}</b><br>
                                     <bdi dir="ltr" class="vp-soft">{{ $placed->contact_phone }}</bdi>

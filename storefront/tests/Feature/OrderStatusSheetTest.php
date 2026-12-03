@@ -182,4 +182,38 @@ class OrderStatusSheetTest extends TestCase
             ->get('/admin/orders/'.$order->number)
             ->assertSee('maxlength="24"', false);
     }
+
+    /**
+     * «اگر یک بار خروجیشو گرفته باشیم … برامون بنویسه»: a printed label says
+     * so the next time it is opened, and so do the order screen and the status
+     * sheet. Opening the label is not printing it.
+     */
+    public function test_a_label_printed_once_warns_the_next_time(): void
+    {
+        $order = $this->order('سارا رضایی', now());
+        $admin = $this->admin();
+
+        $this->actingAs($admin, 'web')->get('/admin/orders/'.$order->number.'/label')
+            ->assertOk()
+            ->assertDontSee('قبلاً', false)
+            ->assertSee('afterprint', false);
+        $this->assertSame(0, (int) $order->fresh()->label_print_count, 'opening the label counted as printing it');
+
+        $this->actingAs($admin, 'web')->postJson('/admin/orders/'.$order->number.'/label/printed')->assertOk()->assertJson(['count' => 1]);
+        $this->actingAs($admin, 'web')->postJson('/admin/orders/'.$order->number.'/label/printed')->assertOk()->assertJson(['count' => 2]);
+
+        $fresh = $order->fresh();
+        $this->assertNotNull($fresh->label_first_printed_at);
+        $this->assertTrue($fresh->label_last_printed_at->greaterThanOrEqualTo($fresh->label_first_printed_at));
+
+        $this->actingAs($admin, 'web')->get('/admin/orders/'.$order->number.'/label')
+            ->assertOk()
+            ->assertSee('این برچسب قبلاً ۲ بار چاپ شده است', false);
+
+        $this->actingAs($admin, 'web')->get('/admin/orders/'.$order->number)
+            ->assertSee('برچسب ۲ بار چاپ شده', false);
+
+        $this->actingAs($admin, 'web')->get('/admin/orders/status-sheet')
+            ->assertSee('برچسب چاپ شده', false);
+    }
 }

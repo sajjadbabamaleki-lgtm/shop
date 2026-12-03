@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "7ffc9d116ebd7eaa88cc339a467d4ee7f3d6cac15320e436ff4537c5d6e87bde",
-  "words": 8093,
+  "vocabulary": "36840db27a071a32ec4b951f4122c052ef03ca97cfb7dd33a8c132fbd36462e4",
+  "words": 8101,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -136,7 +136,7 @@
     "bootstrap.rtl.min.css": {
       "from": "bootstrap.rtl.full.min.css",
       "was": 194383,
-      "is": 13786
+      "is": 13893
     },
     "swiper-bundle.rtl.min.css": {
       "from": "swiper-bundle.rtl.full.min.css",

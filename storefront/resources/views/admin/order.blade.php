@@ -53,6 +53,9 @@
         <div class="vp-adm-print">
             <a class="vp-adm-mini" href="{{ route('admin.order.invoice', $order) }}" target="_blank" rel="noopener">چاپ فاکتور</a>
             <a class="vp-adm-mini" href="{{ route('admin.order.label', $order) }}" target="_blank" rel="noopener">چاپ برچسب آدرس</a>
+            @if ($order->label_print_count > 0)
+                <span class="vp-adm-badge is-placed" title="آخرین بار: {{ fa_moment($order->label_last_printed_at) }}">برچسب {{ fa_number($order->label_print_count) }} بار چاپ شده</span>
+            @endif
             <a class="vp-adm-mini" href="{{ route('admin.orders.sheet') }}" target="_blank" rel="noopener">تعیین وضعیت سفارش‌ها</a>
         </div>
 

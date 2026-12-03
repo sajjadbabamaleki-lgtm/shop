@@ -105,6 +105,9 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
      * order, which is the same as the screen they are printed from.
      */
     Route::get('/orders/{order}/label', [OrderController::class, 'label'])->name('order.label');
+    // The label page tells the server when it was really printed (the
+    // browser's `afterprint`), so a second print can be warned about.
+    Route::post('/orders/{order}/label/printed', [OrderController::class, 'labelPrinted'])->name('order.label.printed');
     Route::get('/orders/{order}/invoice', [OrderController::class, 'invoice'])->name('order.invoice');
     Route::post('/orders/{order}/plan', [OrderController::class, 'plan'])
         ->middleware(RequirePermission::class.':branch.orders.manage')

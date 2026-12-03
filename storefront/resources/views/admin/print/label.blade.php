@@ -20,6 +20,39 @@
     screen gives, on the one surface the courier actually sees.
 --}}
 
+{{-- «اگر یک بار خروجیشو گرفته باشیم … برامون بنویسه که یک بار خروجی گرفته
+     شده که مرتکب خطا نشیم». On the screen only — never on the paper. --}}
+@section('warning')
+    @if ($order->label_print_count > 0)
+        <div class="vp-sheet-warn" role="alert">
+            <b>⚠️ این برچسب قبلاً {{ fa_number($order->label_print_count) }} بار چاپ شده است.</b>
+            <span>اولین بار: {{ fa_moment($order->label_first_printed_at) }}@if ($order->label_print_count > 1) — آخرین بار: {{ fa_moment($order->label_last_printed_at) }}@endif</span>
+            <span>اگر بسته‌ی این سفارش قبلاً فرستاده شده، دوباره چاپ نکنید.</span>
+        </div>
+    @endif
+@endsection
+
+{{-- The print is recorded when it happens — the browser's own «afterprint»,
+     from the button above or from the browser's menu — not when the page is
+     opened, so checking an address does not count as sending it. --}}
+@section('scripts')
+<script>
+    (function () {
+        var sent = false;
+        window.addEventListener('afterprint', function () {
+            if (sent) { return; }
+            sent = true;
+            var token = document.querySelector('meta[name="csrf-token"]');
+            fetch(@json(route('admin.order.label.printed', $order)), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRF-TOKEN': token ? token.content : '', 'Accept': 'application/json' }
+            }).catch(function () {});
+        });
+    })();
+</script>
+@endsection
+
 @section('content')
 <section class="vp-label" aria-label="برچسب مرسوله">
     <div class="vp-label-half vp-label-from">

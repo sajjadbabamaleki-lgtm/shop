@@ -172,3 +172,13 @@ body.is-status .vp-sheet { max-width: 1180px; page: status; }
 .vp-status-box::after { content: ''; display: block; width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 3px; margin-inline: auto; }
 .vp-status-none { margin-block-start: 24px; font-size: 14px; }
 .vp-status-late { font-size: 11px; }
+
+/* --- «این برچسب قبلاً چاپ شده»: on the screen, never on the paper --- */
+.vp-sheet-warn {
+    display: flex; flex-direction: column; gap: 2px;
+    margin-block-end: 16px; padding: 12px 14px;
+    border: 2px solid #B3261E; border-radius: 10px;
+    background: #FDECEA; color: #7A1C16; font-size: 13px;
+}
+.vp-sheet-warn b { font-size: 15px; }
+@media print { .vp-sheet-warn { display: none; } }
