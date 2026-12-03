@@ -124,7 +124,7 @@
             @foreach ($order->items as $item)
                 @continue($item->remaining() < 1)
                 <li>
-                    <span>{{ $item->product_title }}@if ($item->size_value) — سایز {{ $item->size_value }}@endif</span>
+                    <span>{{ $item->titleWithColour() }}@if ($item->size_value) — سایز {{ $item->size_value }}@endif</span>
                     <b>{{ fa_number($item->remaining()) }} عدد</b>
                 </li>
             @endforeach

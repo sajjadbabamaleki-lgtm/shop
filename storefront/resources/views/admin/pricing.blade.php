@@ -124,7 +124,7 @@
             <tbody>
             @foreach ($offers as $offer)
                 <tr>
-                    <td>{{ $offer->variant?->product?->title }}</td>
+                    <td>{{ $offer->variant?->product?->displayName() }}</td>
                     <td>{{ $offer->variant?->sku }}</td>
                     <td>{{ fa_number((int) $offer->variant?->size_value) }}</td>
                     <form method="post" action="{{ route('admin.pricing.update', ['q' => $q]) }}">

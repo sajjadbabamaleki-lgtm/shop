@@ -498,7 +498,9 @@ class BasalamImportTest extends TestCase
         // The card keeps the colour after the model, whole — «رنگارو هم
         // بیاریم تو اسم ها» — so colourways can be told apart; «کتونی» comes
         // off the front to make the room, as in «پرفروش‌ترین‌ها».
-        $listing->assertSee('>نایک جردن وان ساق کوتاه رنگ ', false);
+        $listing->assertSee('>نایک جردن وان ساق کوتاه مشکی', false);
+        // …and without the word «رنگ» in front of it (2026-12-03).
+        $listing->assertDontSee('>نایک جردن وان ساق کوتاه رنگ', false);
 
         // The English name is not the shop's name for this shoe any more. It
         // came off the title at import — «تو اسم کفش بصورت ظاهری نباشه» — and
@@ -518,7 +520,7 @@ class BasalamImportTest extends TestCase
         foreach (['Air Jordan', 'jordan', 'ساق کوتاه'] as $typed) {
             $this->get('/search?q='.urlencode($typed))
                 ->assertOk()
-                ->assertSee('نایک جردن وان ساق کوتاه رنگ', false);
+                ->assertSee('نایک جردن وان ساق کوتاه مشکی', false);
         }
 
         // And its tile opts out of the nudge written for this shop's own

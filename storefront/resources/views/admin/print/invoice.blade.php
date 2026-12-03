@@ -88,7 +88,7 @@
                             <img class="vp-inv-shot" src="{{ asset($photo) }}" alt="">
                         @endif
                         <div>
-                            <p class="vp-inv-item-name">{{ $item->product_title }}</p>
+                            <p class="vp-inv-item-name">{{ $item->titleWithColour() }}</p>
                             <p class="vp-inv-item-sub"><bdi dir="ltr">{{ $item->sku }}</bdi></p>
                             @if ($item->compare_at_price && $item->compare_at_price > $item->unit_price)
                                 <p class="vp-inv-item-sub">قیمت پیش از حراج: {{ toman($item->compare_at_price) }} تومان</p>

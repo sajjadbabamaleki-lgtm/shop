@@ -87,7 +87,7 @@
                             <a class="vp-adm-line-card" href="{{ storefront_route('product', $shoe) }}"
                                target="_blank" rel="noopener">
                                 @if ($photo = $item->photoPath())
-                                    <img src="{{ asset($photo) }}" alt="{{ $item->product_title }}" loading="lazy">
+                                    <img src="{{ asset($photo) }}" alt="{{ $item->titleWithColour() }}" loading="lazy">
                                 @else
                                     <span class="vp-adm-line-noshot">بدون عکس</span>
                                 @endif
@@ -100,9 +100,9 @@
                     <td>
                         @if ($item->variant?->product_id)
                             <a href="{{ route('admin.product.edit', $item->variant->product_id) }}"
-                               target="_blank" rel="noopener">{{ $item->product_title }}</a>
+                               target="_blank" rel="noopener">{{ $item->titleWithColour() }}</a>
                         @else
-                            {{ $item->product_title }}
+                            {{ $item->titleWithColour() }}
                         @endif
                     </td>
                     {{-- §26: «Technical identifiers such as SKUs may use LTR
@@ -509,7 +509,7 @@
                     <tbody>
                     @foreach ($order->items as $item)
                         <tr>
-                            <td>{{ $item->product_title }}</td>
+                            <td>{{ $item->titleWithColour() }}</td>
                             <td>{{ $item->size_value }}</td>
                             <td>{{ fa_number($item->remaining()) }}</td>
                             <td>

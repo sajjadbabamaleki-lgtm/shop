@@ -76,7 +76,7 @@ class DashboardController extends Controller
             // What the shop is about to run out of. Zero-threshold rows are
             // excluded: a branch that has not said what "low" means for a line
             // is not being warned about it.
-            'low' => BranchInventory::with('variant.product')
+            'low' => BranchInventory::with('variant.product.variants')
                 ->whereColumn('sellable_stock', '<=', 'low_stock_threshold')
                 ->where('low_stock_threshold', '>', 0)
                 ->orderBy('sellable_stock')

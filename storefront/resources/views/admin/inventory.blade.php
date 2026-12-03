@@ -67,7 +67,7 @@
                 </a>
 
                 <div class="vp-inv-name">
-                    <a class="vp-adm-card-title" href="{{ route('admin.product.edit', $product) }}">{{ $product->title }}</a>
+                    <a class="vp-adm-card-title" href="{{ route('admin.product.edit', $product) }}">{{ $product->displayName() }}</a>
                     <span class="vp-adm-sub">
                         {{ fa_number($sizes->count()) }} سایز،
                         {{ fa_number($sizes->sum(fn ($v) => $v->stock->sellable_stock)) }} عدد قابل فروش

@@ -33,7 +33,7 @@ class PricingController extends Controller
         $brand = trim((string) $request->query('brand'));
 
         $offers = $this->matching($q, $brand)
-            ->with('variant.product')
+            ->with('variant.product.variants')
             ->join('variants', 'variants.id', '=', 'branch_offers.variant_id')
             ->orderBy('variants.sku')
             ->select('branch_offers.*')

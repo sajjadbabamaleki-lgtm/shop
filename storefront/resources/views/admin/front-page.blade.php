@@ -116,7 +116,7 @@
             @foreach ($band['placements'] as $placement)
                 <tr>
                     <td>{{ fa_number($loop->iteration) }}</td>
-                    <td>{{ $placement->product?->title ?? 'حذف شده' }}</td>
+                    <td>{{ $placement->product?->displayName() ?? 'حذف شده' }}</td>
                     @if ($band['captioned'])
                         <td>{{ $placement->caption ?: 'ندارد' }}</td>
                     @endif
@@ -155,7 +155,7 @@
             @csrf
             <select name="product" class="vp-admin-pick" aria-label="محصول">
                 @foreach ($products as $product)
-                    <option value="{{ $product->id }}">{{ $product->title }}</option>
+                    <option value="{{ $product->id }}">{{ $product->displayName() }}</option>
                 @endforeach
             </select>
             @if ($band['captioned'])

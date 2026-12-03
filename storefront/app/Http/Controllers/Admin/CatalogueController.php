@@ -47,7 +47,7 @@ class CatalogueController extends Controller
 
         return view('admin.catalogue', [
             'products' => Product::query()
-                ->with(['brand', 'categories', 'media'])
+                ->with(['brand', 'categories', 'media', 'variants'])
                 ->withCount('variants')
                 ->when($q !== '', fn ($query) => $query->where('title', 'ilike', "%{$q}%"))
                 // A section to narrow by, because a bulk move is almost always

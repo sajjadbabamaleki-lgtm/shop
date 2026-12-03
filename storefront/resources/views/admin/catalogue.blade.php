@@ -111,7 +111,7 @@
                             @endif
                         </td>
                         <td>
-                            <a href="{{ route('admin.product.edit', $product) }}">{{ $product->title }}</a>
+                            <a href="{{ route('admin.product.edit', $product) }}">{{ $product->displayName() }}</a>
                             <span class="vp-adm-sub">{{ $product->slug }}</span>
                         </td>
                         <td>{{ $product->categories->pluck('name')->implode('، ') ?: 'ندارد' }}</td>

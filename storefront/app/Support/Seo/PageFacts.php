@@ -78,14 +78,26 @@ class PageFacts
      */
     public static function nameWithColour(Product $product): string
     {
-        $title = trim((string) $product->title);
+        $title = self::withoutColourWord((string) $product->title);
         $colour = self::colourOf($product);
 
         if ($colour === null || str_contains(fold_persian($title), fold_persian($colour))) {
             return $title;
         }
 
-        return $title.' رنگ '.$colour;
+        return $title.' '.$colour;
+    }
+
+    /**
+     * A name with the word «رنگ» taken out before its colour: «کتونی گلدن گوس
+     * رنگ صورتی» reads «کتونی گلدن گوس صورتی». «رنگ‌ها لازم نیست نوشته بشه
+     * … همون بزنه سفید مشکی» (2026-12-03). Only how a name is *shown* — the
+     * stored title and the slug keep it, and `colourInSlug()` and
+     * `ProductByOldAddress` still read it there.
+     */
+    public static function withoutColourWord(string $title): string
+    {
+        return trim((string) preg_replace('/(^|\s)رنگ\s+(?!موجود)/u', '$1', trim($title)));
     }
 
     /**

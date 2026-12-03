@@ -43,6 +43,9 @@
 
             <label for="p-title">نام</label>
             <input id="p-title" name="title" value="{{ old('title', $product->title) }}" required maxlength="160">
+            @if ($product->exists && $product->displayName() !== $product->title)
+                <p class="vp-adm-hint">در فروشگاه با رنگش دیده می‌شود: <b>{{ $product->displayName() }}</b></p>
+            @endif
 
             <div class="vp-adm-form-row">
                 <div class="vp-adm-form">

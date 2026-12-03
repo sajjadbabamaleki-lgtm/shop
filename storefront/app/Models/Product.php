@@ -298,7 +298,13 @@ class Product extends Model
         // words with the kind in front cut it to «کتونی نایک وی تو…».
         $model = preg_replace('/^کتونی\s+/u', '', $model);
 
-        return Str::words($model, $words + 1, '…').' رنگ '.$colour;
+        return Str::words($model, $words + 1, '…').' '.$colour;
+    }
+
+    /** The name the panel shows: the shop's own name for it, with its colour. */
+    public function displayName(): string
+    {
+        return PageFacts::nameWithColour($this);
     }
 
     public function cardName(int $words = 4): string

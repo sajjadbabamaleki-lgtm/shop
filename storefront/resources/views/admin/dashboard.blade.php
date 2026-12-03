@@ -159,7 +159,7 @@
                 <tbody>
                 @foreach ($low as $row)
                     <tr>
-                        <td>{{ $row->variant?->product?->title }}</td>
+                        <td>{{ $row->variant?->product?->displayName() }}</td>
                         <td>{{ fa_number((int) $row->variant?->size_value) }}</td>
                         <td><span class="vp-adm-badge is-low">{{ fa_number($row->sellable_stock) }}</span></td>
                     </tr>

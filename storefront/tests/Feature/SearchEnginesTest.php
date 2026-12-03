@@ -188,11 +188,11 @@ class SearchEnginesTest extends TestCase
         $product->variants()->update(['display_color' => $colour]);
         $product->forceFill(['title' => 'کتونی نیوبالانس'])->save();
 
-        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
+        $this->assertSame('کتونی نیوبالانس '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
 
         $product->forceFill(['title' => 'کتونی نیوبالانس رنگ '.$colour])->save();
 
-        $this->assertSame('کتونی نیوبالانس رنگ '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
+        $this->assertSame('کتونی نیوبالانس '.$colour.' | ویکی پلاس', $this->title($this->page('/products/new-balance-530')));
     }
 
     /**
@@ -230,7 +230,7 @@ class SearchEnginesTest extends TestCase
         $product->forceFill(['slug' => 'کتونی-نیوبالانس-New-balance-530-رنگ-قهوه-ای'])->save();
 
         $this->assertSame(
-            'کتونی نیوبالانس رنگ قهوه ای | ویکی پلاس',
+            'کتونی نیوبالانس قهوه ای | ویکی پلاس',
             $this->title($this->page('/products/'.rawurlencode('کتونی-نیوبالانس-New-balance-530-رنگ-قهوه-ای'))),
         );
     }

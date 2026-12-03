@@ -89,7 +89,7 @@ class OrderStatusSheetTest extends TestCase
             ->assertOk()
             ->assertSee('تعیین وضعیت سفارش‌ها')
             ->assertSee('سارا رضایی')
-            ->assertSee('کتونی نایک وی تو کی رنگ نقره ای')
+            ->assertSee('کتونی نایک وی تو کی نقره ای')
             ->assertSee('۳۸')
             ->assertSee('خیابان امیرکبیر، کوچه ۱۲')
             ->assertDontSee('مریم احمدی');
