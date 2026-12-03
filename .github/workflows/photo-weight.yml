@@ -1,0 +1,45 @@
+# Temporary: weigh every photograph the live shop serves. Delete after use.
+name: Photo weight
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/photo-weight.yml']
+jobs:
+  weigh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Weigh
+        run: |
+          pip install -q pillow
+          curl -s --max-time 60 https://vikyplus.ir/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's#<loc>##; s#</loc>##' > urls.txt
+          wc -l urls.txt
+          python3 - <<'PY'
+          import re, urllib.request, io, collections
+          from PIL import Image
+          seen={}; pages=[l.strip() for l in open('urls.txt')]
+          for u in pages:
+              try: page=urllib.request.urlopen(u, timeout=30).read().decode('utf8','replace')
+              except Exception as e: print('page fail',u,e); continue
+              for src in set(re.findall(r'(?:src|srcset|data-bg-src)="([^"]+)"', page)):
+                  for s in src.split(','):
+                      s=s.strip().split(' ')[0]
+                      if not re.search(r'\.(jpe?g|png|webp|gif|avif)(\?|$)', s, re.I): continue
+                      if s.startswith('/'): s='https://vikyplus.ir'+s
+                      if s in seen: continue
+                      try:
+                          data=urllib.request.urlopen(s, timeout=30).read()
+                          im=Image.open(io.BytesIO(data))
+                          seen[s]=(len(data), im.format, im.size, im.info.get('progressive',0))
+                      except Exception as e: seen[s]=(0,'ERR',(0,0),0)
+          tot=sum(v[0] for v in seen.values())
+          print('images',len(seen),'total MB',round(tot/1e6,1))
+          by=collections.defaultdict(lambda:[0,0])
+          for s,v in seen.items():
+              k=('storage/' if '/storage/' in s else 'assets/')+v[1]
+              by[k][0]+=1; by[k][1]+=v[0]
+          for k,(n,b) in sorted(by.items()): print(k,n,'files',round(b/1e6,1),'MB avg KB',round(b/n/1e3))
+          print('--- largest 25')
+          for s,v in sorted(seen.items(), key=lambda x:-x[1][0])[:25]: print(round(v[0]/1e3),'KB',v[1],v[2],s[-90:])
+          dims=collections.Counter(max(v[2]) for v in seen.values()); print('max side counts',dims.most_common(12))
+          PY
