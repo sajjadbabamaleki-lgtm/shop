@@ -293,6 +293,7 @@ class PageFacts
                     'addressCountry' => 'IR',
                 ],
                 'sameAs' => array_values(array_filter([$contact['whatsapp_href'] ?? null])),
+                'hasMerchantReturnPolicy' => self::returnPolicy(),
             ],
             [
                 '@context' => 'https://schema.org',
@@ -498,6 +499,8 @@ class PageFacts
                     ? 'https://schema.org/InStock'
                     : 'https://schema.org/OutOfStock',
                 'url' => $url,
+                'shippingDetails' => self::shipping(),
+                'hasMerchantReturnPolicy' => self::returnPolicy(),
             ]);
         }
 
@@ -506,6 +509,55 @@ class PageFacts
         }
 
         return $data;
+    }
+
+    /**
+     * How a shoe reaches somebody, as the shop's own pages say it.
+     *
+     * The numbers are `storefront.content`'s — the same ones `/terms` and
+     * `/faq` print — so Google is told nothing the site does not tell a
+     * shopper: dispatched within `dispatch_days`, then the carrier's
+     * `delivery_days_min`–`max`. **No `shippingRate`, on purpose**: the shop
+     * sends most parcels پس‌کرایه, where the carrier names its own tariff at
+     * the door, so any figure here would be one nobody quoted — and a rate of
+     * nought would tell a search result delivery is free. Google treats the
+     * missing rate as a warning, not an error.
+     */
+    public static function shipping(): array
+    {
+        $content = config('storefront.content');
+
+        return [
+            '@type' => 'OfferShippingDetails',
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'IR'],
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => (int) $content['dispatch_days'], 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => (int) $content['delivery_days_min'], 'maxValue' => (int) $content['delivery_days_max'], 'unitCode' => 'DAY'],
+            ],
+        ];
+    }
+
+    /**
+     * The exchange rule of `/terms` §۶, as schema.org's MerchantReturnPolicy.
+     *
+     * An exchange for another size only (`ExchangeRefund`), within
+     * `exchange_days` of delivery, posted back at the customer's cost
+     * (`ReturnFeesCustomerResponsibility`). Change the page and this follows,
+     * because both read the same config.
+     */
+    public static function returnPolicy(): array
+    {
+        return [
+            '@type' => 'MerchantReturnPolicy',
+            'applicableCountry' => 'IR',
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            'merchantReturnDays' => (int) config('storefront.content.exchange_days'),
+            'returnMethod' => 'https://schema.org/ReturnByMail',
+            'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility',
+            'refundType' => 'https://schema.org/ExchangeRefund',
+            'merchantReturnLink' => Canonical::url(storefront_route('terms')),
+        ];
     }
 
     /**

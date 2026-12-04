@@ -144,6 +144,34 @@ class ProductPageIsLegibleToAMachineTest extends TestCase
     }
 
     /**
+     * Delivery and the exchange rule, said to Google exactly as `/terms`
+     * says them to a shopper — both read `storefront.content`. No shipping
+     * rate: a پس‌کرایه parcel's tariff is the carrier's, and nought would
+     * read as free delivery.
+     */
+    public function test_the_offer_says_how_it_ships_and_how_it_is_exchanged(): void
+    {
+        config(['storefront.content.exchange_days' => 3, 'storefront.content.dispatch_days' => 3,
+            'storefront.content.delivery_days_min' => 3, 'storefront.content.delivery_days_max' => 5]);
+
+        $offers = $this->structuredData('/products/'.$this->shoe()->slug)['offers'];
+
+        $ship = $offers['shippingDetails'];
+        $this->assertSame('IR', $ship['shippingDestination']['addressCountry']);
+        $this->assertSame(3, $ship['deliveryTime']['handlingTime']['maxValue']);
+        $this->assertSame([3, 5], [$ship['deliveryTime']['transitTime']['minValue'], $ship['deliveryTime']['transitTime']['maxValue']]);
+        $this->assertArrayNotHasKey('shippingRate', $ship);
+
+        $policy = $offers['hasMerchantReturnPolicy'];
+        $this->assertSame(3, $policy['merchantReturnDays']);
+        $this->assertSame('https://schema.org/ExchangeRefund', $policy['refundType']);
+        $this->assertSame('https://schema.org/ReturnFeesCustomerResponsibility', $policy['returnFees']);
+        $this->assertStringEndsWith('/terms', $policy['merchantReturnLink']);
+
+        $this->get('/terms')->assertOk()->assertSee('۳');
+    }
+
+    /**
      * **The price is Rial and says `IRR`, and the feed's is Toman.**
      *
      * The two are the same money answering two schemas, and the way to be
