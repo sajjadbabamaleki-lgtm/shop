@@ -78,10 +78,11 @@ class PageFacts
      */
     public static function nameWithColour(Product $product): string
     {
+        $own = self::colourStart((string) $product->title);
         $title = self::withoutColourWord((string) $product->title);
         $colour = self::colourOf($product);
 
-        if ($colour === null || str_contains(fold_persian($title), fold_persian($colour))) {
+        if ($colour === null || $own !== null || str_contains(fold_persian($title), fold_persian($colour))) {
             return $title;
         }
 
@@ -95,6 +96,74 @@ class PageFacts
      * stored title and the slug keep it, and `colourInSlug()` and
      * `ProductByOldAddress` still read it there.
      */
+    /**
+     * Where a name's own colour begins, as a word index, or null when it names
+     * none. «پوما ها و جردن های گردن A … خودم از قبل رنگاشونو زدم اما تو باز
+     * برای اونها رنگ زدی» (2026-12-04): a title the shop wrote a colour into
+     * is not given a second one. The first test was only «does the title
+     * contain *this* colour», and a title saying «مشکی سفید» beside a size
+     * saying «سفید مشکی», or a colour read off the slug in other words, failed
+     * it and got both. Any colour word counts — the panel's own
+     * `display_color` vocabulary as well as the list below.
+     */
+    public static function colourStart(string $title): ?int
+    {
+        $vocabulary = self::colourVocabulary();
+
+        foreach (preg_split('/\s+/u', trim($title)) as $i => $word) {
+            $folded = fold_persian($word);
+
+            if ($folded === 'رنگ' || isset($vocabulary[$folded])) {
+                return $i;
+            }
+        }
+
+        return null;
+    }
+
+    /** Colour words that name a colour on their own, folded, as keys. */
+    private const COLOUR_WORDS = [
+        'سفید', 'مشکی', 'سیاه', 'قرمز', 'آبی', 'سرمه', 'سرمه‌ای', 'سرمه‌اي', 'طوسی',
+        'خاکستری', 'کرم', 'کرمی', 'قهوه', 'قهوه‌ای', 'شکلاتی', 'صورتی', 'بنفش',
+        'سبز', 'زرد', 'نارنجی', 'طلایی', 'نقره', 'نقره‌ای', 'بژ', 'زرشکی',
+        'کالباسی', 'یاسی', 'گلبهی', 'شیری', 'استخوانی', 'نسکافه', 'نسکافه‌ای',
+        'زیتونی', 'لیمویی', 'فیروزه‌ای', 'سرخابی', 'عسلی', 'خاکی', 'یشمی',
+        'برنزی', 'ذغالی', 'مدادی', 'آجری', 'کاراملی', 'فیروزه', 'موکا', 'پسته',
+        'پسته‌ای', 'لجنی', 'شتری', 'نباتی', 'تیره', 'روشن',
+    ];
+
+    /** @return array<string, true> */
+    private static function colourVocabulary(): array
+    {
+        static $words = null;
+
+        if ($words !== null) {
+            return $words;
+        }
+
+        $words = [];
+
+        foreach (self::COLOUR_WORDS as $word) {
+            $words[fold_persian($word)] = true;
+        }
+
+        // Whatever the panel has called a colour, word by word — but never
+        // the two-letter tail of «قهوه ای» on its own, which is also «ای».
+        $used = rescue(fn () => Variant::query()->whereNotNull('display_color')->distinct()->pluck('display_color')->all(), [], false);
+
+        foreach ($used as $colour) {
+            foreach (preg_split('/[\s\-و]+/u', (string) $colour) as $word) {
+                $folded = fold_persian($word);
+
+                if (mb_strlen($folded) > 2 && $folded !== fold_persian(self::UNKNOWN_COLOUR) && ! preg_match('/[A-Za-z0-9]/', $folded)) {
+                    $words[$folded] = true;
+                }
+            }
+        }
+
+        return $words;
+    }
+
     public static function withoutColourWord(string $title): string
     {
         return trim((string) preg_replace('/(^|\s)رنگ\s+(?!موجود)/u', '$1', trim($title)));

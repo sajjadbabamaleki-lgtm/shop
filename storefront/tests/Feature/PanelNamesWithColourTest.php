@@ -58,4 +58,33 @@ class PanelNamesWithColourTest extends TestCase
         $this->assertSame('کتونی نیوبالانس سفید مشکی', $product->fresh()->displayName());
         $this->assertSame('کتونی نیوبالانس رنگ سفید مشکی', $product->fresh()->title, 'the stored title is not rewritten');
     }
+
+    /**
+     * «پوما ها و جردن های گردن A … خودم از قبل رنگاشونو زدم اما تو باز برای
+     * اونها رنگ زدی»: a name the shop already wrote a colour into is left
+     * alone, even when its words differ from the size's own colour.
+     */
+    public function test_a_name_the_shop_coloured_itself_gets_no_second_colour(): void
+    {
+        $product = Product::where('slug', 'new-balance-530')->firstOrFail();
+        $product->variants()->update(['display_color' => 'سفید و مشکی']);
+        $product->forceFill(['title' => 'کتونی پوما اسپید کت مشکی سفید'])->save();
+        $product = $product->fresh();
+
+        $this->assertSame('کتونی پوما اسپید کت مشکی سفید', $product->displayName());
+        $this->assertSame('پوما اسپید کت مشکی سفید', $product->cardNameWithColour());
+
+        $product->forceFill(['title' => 'کتونی جردن گردن A سرمه‌ای'])->save();
+        $this->assertSame('کتونی جردن گردن A سرمه‌ای', $product->fresh()->displayName());
+
+        $this->get('/products')->assertOk()->assertDontSee('سرمه‌ای سفید و مشکی');
+    }
+
+    public function test_a_name_with_no_colour_still_gets_one(): void
+    {
+        $product = Product::where('slug', 'new-balance-530')->firstOrFail();
+
+        $this->assertSame('کتونی نیوبالانس سفید مشکی', $product->fresh()->displayName());
+        $this->assertSame('نیوبالانس سفید مشکی', $product->fresh()->cardNameWithColour());
+    }
 }

@@ -111,6 +111,7 @@ class OrderItem extends Model
      */
     public function titleWithColour(): string
     {
+        $own = PageFacts::colourStart((string) $this->product_title);
         $title = PageFacts::withoutColourWord((string) $this->product_title);
 
         if ($this->variant?->product === null) {
@@ -119,7 +120,7 @@ class OrderItem extends Model
 
         $colour = PageFacts::colourOf($this->variant->product);
 
-        return $colour === null || str_contains(fold_persian($title), fold_persian($colour))
+        return $colour === null || $own !== null || str_contains(fold_persian($title), fold_persian($colour))
             ? $title
             : $title.' '.$colour;
     }

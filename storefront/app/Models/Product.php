@@ -285,13 +285,29 @@ class Product extends Model
      */
     public function cardNameWithColour(int $words = 4): string
     {
-        $colour = PageFacts::colourOf($this);
+        $parts = preg_split('/\s+/u', trim((string) $this->title));
+        $start = PageFacts::colourStart((string) $this->title);
 
-        if ($colour === null) {
-            return $this->cardName($words);
+        if ($start !== null) {
+            // The shop wrote the colour into the name itself: keep its words
+            // («کرم گرید A», «موکا سوییت») and trim only the model in front of
+            // them. A Latin *name* after the colour («… صورتی Golden Goose»)
+            // is the importer's and comes off, as it does everywhere on a
+            // card; a single letter like the «A» of «گرید A» is part of the
+            // shop's own words and stays.
+            $model = implode(' ', array_slice($parts, 0, $start));
+            $colour = implode(' ', array_filter(
+                array_slice($parts, $start),
+                fn (string $word) => $word !== 'رنگ' && ! preg_match('/^[A-Za-z0-9][A-Za-z0-9-]+$/', $word),
+            ));
+        } else {
+            $colour = PageFacts::colourOf($this);
+            $model = $this->persianTitle();
         }
 
-        $model = trim(preg_split('/\s+رنگ(\s+|$)/u', $this->persianTitle(), 2)[0]);
+        if ($colour === null || $colour === '' || $model === '') {
+            return $this->cardName($words);
+        }
 
         // «کتونی» comes off the front, as it does in «پرفروش‌ترین‌ها», and the
         // model gets a fifth word for it: «نایک وی تو کی» is one name, and four
