@@ -489,19 +489,31 @@ class PageFacts
         ], fn ($value) => $value !== null && $value !== '' && $value !== []);
 
         if ($prices->isNotEmpty()) {
+            /*
+             * One price for every size — which is how this shop prices nearly
+             * every shoe — is an `Offer`, because Google's merchant listing
+             * reads only that: an `AggregateOffer` passes «Product snippets»
+             * and is invisible to «Merchant listings» (measured in its Rich
+             * Results Test on a live Samba page, 2026-12-04). Sizes priced
+             * differently keep the range, which is then the true statement.
+             */
+            $single = (int) $prices->min() === (int) $prices->max();
+
             $data['offers'] = array_filter([
-                '@type' => 'AggregateOffer',
+                '@type' => $single ? 'Offer' : 'AggregateOffer',
                 'priceCurrency' => 'IRR',
-                'lowPrice' => (int) $prices->min(),
-                'highPrice' => (int) $prices->max(),
-                'offerCount' => $prices->count(),
+                'price' => $single ? (int) $prices->min() : null,
+                'lowPrice' => $single ? null : (int) $prices->min(),
+                'highPrice' => $single ? null : (int) $prices->max(),
+                'offerCount' => $single ? null : $prices->count(),
+                'itemCondition' => 'https://schema.org/NewCondition',
                 'availability' => $sellable
                     ? 'https://schema.org/InStock'
                     : 'https://schema.org/OutOfStock',
                 'url' => $url,
                 'shippingDetails' => self::shipping(),
                 'hasMerchantReturnPolicy' => self::returnPolicy(),
-            ]);
+            ], fn ($value) => $value !== null);
         }
 
         if ($comments !== null && ($rating = self::rating($comments)) !== []) {

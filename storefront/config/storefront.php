@@ -13,6 +13,9 @@ return [
     // the response a few at a time. SMALL_PHOTOS=false stops the making.
     'small_photos' => env('SMALL_PHOTOS', true),
 
+    // Ask a delivered order's buyer for a review by SMS (AskForReviews).
+    'ask_for_reviews' => env('ASK_FOR_REVIEWS', true),
+
     // A stored copy of a catalogue page for a visitor with no session yet —
     // first-time visitors and crawlers. See ServeStoredPageToNewVisitors.
     'page_cache' => env('PAGE_CACHE', true),

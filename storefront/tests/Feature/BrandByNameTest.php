@@ -143,4 +143,41 @@ class BrandByNameTest extends TestCase
 
         $this->assertContains('صندل عروسی رنگ کرم', BrandByName::run(dryRun: true)['unknown']);
     }
+
+    /**
+     * The three makers read off the live names on 2026-12-04, and the Air
+     * Force that was Nike's all along. «گلدن استار» must not become Converse
+     * through «استار»; and the fashion labels stay unbranded until the shop
+     * says otherwise.
+     */
+    public function test_adidas_converse_puma_and_the_air_force(): void
+    {
+        $this->assertSame('adidas', BrandByName::brandFor('صندل ادیداس سامبا چسبی رنگ سفید'));
+        $this->assertSame('adidas', BrandByName::brandFor('ونس آدیداس سامبا Adidas Samba رنگ قرمز'));
+        $this->assertSame('converse', BrandByName::brandFor('ونس کانورس ال استار ساق بلند رنگ کرم'));
+        $this->assertSame('converse', BrandByName::brandFor('ونس آل استار ساق کوتاه'));
+        $this->assertSame('puma', BrandByName::brandFor('کتونی پوما نسکافه ای'));
+        $this->assertSame('nike', BrandByName::brandFor('کتونی زنانه ایرفورس سفید'));
+
+        $this->assertNull(BrandByName::brandFor('گلدن استار سفید'));
+        $this->assertNull(BrandByName::brandFor('ونس زارا سفید'));
+    }
+
+    /**
+     * A shoe made in the panel takes its brand the moment it is made, so the
+     * gap that left 130 live shoes without one cannot open again.
+     */
+    public function test_a_product_made_in_the_panel_takes_its_brand_at_once(): void
+    {
+        Brand::firstOrCreate(['slug' => 'puma'], ['name' => 'پوما', 'is_active' => true]);
+
+        $product = Product::create([
+            'slug' => 'a-puma', 'title' => 'کتونی پوما قرمز', 'short_title' => 'پوما',
+            'status' => 'active', 'published_at' => now(),
+        ]);
+
+        BrandByName::fillBlank($product);
+
+        $this->assertSame('puma', $product->fresh()->brand->slug);
+    }
 }

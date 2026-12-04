@@ -136,10 +136,13 @@ class ProductPageIsLegibleToAMachineTest extends TestCase
 
         $offers = $data['offers'] ?? [];
 
-        $this->assertSame('AggregateOffer', $offers['@type'] ?? null);
+        // Every size of the seeded shoe is one price, so it is a single
+        // Offer — the only shape Google's merchant listing reads.
+        $this->assertSame('Offer', $offers['@type'] ?? null);
+        $this->assertSame('https://schema.org/NewCondition', $offers['itemCondition'] ?? null);
         $this->assertSame('IRR', $offers['priceCurrency'] ?? null);
-        $this->assertIsInt($offers['lowPrice'] ?? null);
-        $this->assertGreaterThan(0, $offers['lowPrice']);
+        $this->assertIsInt($offers['price'] ?? null);
+        $this->assertGreaterThan(0, $offers['price']);
         $this->assertSame('https://schema.org/InStock', $offers['availability'] ?? null);
     }
 
@@ -189,7 +192,25 @@ class ProductPageIsLegibleToAMachineTest extends TestCase
 
         $data = $this->structuredData('/products/'.$product->slug);
 
-        $this->assertSame($price, $data['offers']['lowPrice']);
+        $this->assertSame($price, $data['offers']['price']);
+    }
+
+    /** Sizes priced differently keep the range: one price would be false. */
+    public function test_sizes_priced_differently_keep_the_range(): void
+    {
+        // Two sizes; the New Balance has one.
+        $product = Product::where('slug', 'nike-v2k-run')->firstOrFail();
+
+        app(TenantContext::class)->forBranch(Branch::central(), function () use ($product) {
+            $offer = $product->variants()->orderBy('id')->firstOrFail()->offer;
+            $offer->forceFill(['price' => $offer->price + 1_000_000, 'compare_at_price' => null])->save();
+        });
+
+        $offers = $this->structuredData('/products/'.$product->slug)['offers'];
+
+        $this->assertSame('AggregateOffer', $offers['@type']);
+        $this->assertLessThan($offers['highPrice'], $offers['lowPrice']);
+        $this->assertArrayNotHasKey('price', $offers);
     }
 
     /** A shoe with nothing on the shelf says so rather than saying nothing. */

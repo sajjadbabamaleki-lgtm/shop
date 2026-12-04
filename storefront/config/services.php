@@ -142,6 +142,9 @@ return [
             'cancelled' => env('SMS_PATTERN_CANCELLED', '430850'),
             'paid' => env('SMS_PATTERN_PAID', '430844'),
             'welcome' => env('SMS_PATTERN_WELCOME', '430837'),
+            // No default: the review request has no approved pattern yet, so
+            // it is off until SMS_PATTERN_REVIEW is set on Liara.
+            'review' => env('SMS_PATTERN_REVIEW'),
             // The panel sign-in alert is two patterns with one blank each —
             // «مالک شرکت {0} وارد پنل…» and «مدیر داخلی شرکت {0} وارد پنل…» —
             // and {0} is the person's name. See TellTheOwnerSomebodySignedIn.

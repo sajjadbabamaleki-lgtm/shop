@@ -57,7 +57,14 @@ class BrandByName
         'jordan' => ['جردن', 'jordan'],
         'golden-goose' => ['گلدن گوس', 'گلدنگوس', 'golden goose', 'goldengoose'],
         'new-balance' => ['نیوبالانس', 'نیو بالانس', 'new balance', 'newbalance'],
-        'nike' => ['نایک', 'nike'],
+        'nike' => ['نایک', 'nike', 'ایرفورس', 'ایر فورس', 'air force', 'airforce'],
+        // 2026-12-04, read off the live names that carried no brand. «ال
+        // استار» is Converse's own model name and is said without the maker
+        // on most of these; «استار» alone is not used, because «گلدن استار»
+        // is a different shoe.
+        'adidas' => ['آدیداس', 'adidas'],
+        'converse' => ['کانورس', 'ال استار', 'converse', 'all star'],
+        'puma' => ['پوما', 'puma'],
         'on' => ['ان رانینگ', 'کلادتیلت', 'کلاد تیلت', 'on running', 'cloudtilt'],
     ];
 
@@ -81,6 +88,27 @@ class BrandByName
         }
 
         return null;
+    }
+
+    /**
+     * The same rule for one new product, at the moment it is made — so a shoe
+     * added in the panel or by an import is not left out of its brand until
+     * the next migration remembers to run `run()`. That gap is how 130 of 198
+     * live shoes came to have none. A blank only; never on an edit, where an
+     * empty برند may be somebody's decision.
+     */
+    public static function fillBlank(Product $product): void
+    {
+        if ($product->brand_id !== null) {
+            return;
+        }
+
+        $slug = self::brandFor((string) $product->title, $product->title_latin);
+        $brand = $slug === null ? null : Brand::query()->where('slug', $slug)->first();
+
+        if ($brand !== null) {
+            $product->forceFill(['brand_id' => $brand->id])->save();
+        }
     }
 
     /**

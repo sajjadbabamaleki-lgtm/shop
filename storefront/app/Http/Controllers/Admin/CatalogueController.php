@@ -11,6 +11,7 @@ use App\Models\FrontPagePlacement;
 use App\Models\Product;
 use App\Models\Variant;
 use App\Models\VariantMedia;
+use App\Support\Catalogue\BrandByName;
 use App\Support\Catalogue\EmptyShelves;
 use App\Support\Catalogue\OfferPrice;
 use App\Support\FrontPage;
@@ -276,6 +277,7 @@ class CatalogueController extends Controller
         ]);
 
         $product->categories()->sync($request->input('categories', []));
+        BrandByName::fillBlank($product);
 
         return redirect()
             ->route('admin.product.edit', $product)

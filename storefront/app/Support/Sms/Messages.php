@@ -47,6 +47,10 @@ final class Messages
         Sender::CANCELLED => 'کاربر {0} سفارش {1} لغو گردید .در صورت پرداخت , مبلغ تا ۷۲ ساعت برگشت داده می شود.ویکی پلاس',
         Sender::PAID => "کاربر گرامی {0} پرداخت سفارش {1} با موفقیت انجام شد .شماره پیگیری {2} .\nفروشگاه ویکی پلاس",
         Sender::WELCOME => "کاربر گرامی{0} به ویکی پلاس خوش آمدید.\nپشتیبانی ما همیشه همراه شماست.",
+        // Not approved at Melipayamak yet: SMS_PATTERN_REVIEW is unset until
+        // it is, and unset is off. {1} is the short code of `ReviewLink`, so
+        // the address in the approved text is fixed and only the code varies.
+        Sender::REVIEW => "{0} عزیز، امیدواریم از خریدتان راضی باشید.\nنظر شما درباره کفشی که خریدید به خریداران دیگر کمک می‌کند:\nvikyplus.ir/r/{1}\nویکی پلاس",
     ];
 
     /**

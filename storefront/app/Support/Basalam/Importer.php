@@ -10,6 +10,7 @@ use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\Variant;
 use App\Models\VariantMedia;
+use App\Support\Catalogue\BrandByName;
 use App\Support\Media\SmallPhoto;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -103,6 +104,10 @@ class Importer
                 'source' => 'basalam',
                 'source_id' => $sourceId,
             ])->save();
+
+            if ($existing === null) {
+                BrandByName::fillBlank($product);
+            }
 
             $notes = array_merge($notes, $this->syncCategories($product, $payload));
             $this->syncMedia($product, $payload);

@@ -15,6 +15,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductCommentController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewLinkController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SitemapController;
@@ -380,6 +381,10 @@ Route::prefix('vendor')->name('vendor.')->group(base_path('routes/vendor.php'));
  * branch's sitemap rather than belonging to one of them.
  */
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+
+// The short link in the «what did you think?» text (AskForReviews). Before the
+// {branch} group for the same reason as robots.txt.
+Route::get('/r/{code}', ReviewLinkController::class)->name('review.link');
 
 Route::middleware([ResolveTenant::class, ServeStoredPageToNewVisitors::class])->group($storefront);
 

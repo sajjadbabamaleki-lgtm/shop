@@ -76,6 +76,9 @@ interface Sender
     /** A new account was made. */
     public const WELCOME = 'welcome';
 
+    /** Three days after delivery: «what did you think of the shoe?». */
+    public const REVIEW = 'review';
+
     /** The company's owner signed in to the panel. One value: the name. */
     public const ALERT_OWNER = 'alert_owner';
 

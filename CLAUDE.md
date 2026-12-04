@@ -1560,6 +1560,20 @@ the client saw an old page and had no way to tell why. So, plainly:
   `sizes` for these; **the theme's own photographs keep their manifest and its
   one `sizes`**, which `check-parity.js` holds. `SMALL_PHOTOS=false` stops the
   making.
+- **A delivered order's buyer is asked for a review by SMS, three days on**
+  (`App\Support\Reviews\AskForReviews`, 2026-12-04), once, never for an order
+  delivered more than 30 days ago, swept after a response every ten minutes
+  (`AskForReviewsAfterResponse`, no cron). **Off until `SMS_PATTERN_REVIEW` is
+  set** — the pattern is not approved at Melipayamak yet, and its approved text
+  must match `Messages::TEXTS[Sender::REVIEW]`. The link is `vikyplus.ir/r/{code}`
+  (`ReviewLink`: base36 id + an HMAC, under the 40-character value limit), which
+  opens the shoe at `#vp-pdp-talk`. Why: Google's Rich Results Test on a live
+  page asked for `review` and `aggregateRating`, which only published buyers'
+  comments can fill. Same day: a single-priced product's offer is an `Offer`
+  (merchant listings read nothing else) with `shippingDetails` and
+  `hasMerchantReturnPolicy` from `storefront.content`, and Adidas, Converse
+  and Puma are brands read off the names — `BrandByName::fillBlank()` now runs
+  when a product is made, which is the gap that left 130 of 198 without one.
 - **`.vp-page` is one link in the paginator**, not a page. It carries
   `display: grid; height: 38px`, and a panel that wore the name came out 64px
   tall with its whole content spilling out under the footer. The content pages
