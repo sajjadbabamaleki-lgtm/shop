@@ -154,6 +154,32 @@ class SeoPanelTest extends TestCase
     /**
      * The written copy fills a blank and never a sentence the shop typed.
      */
+    public function test_the_shipped_guides_fill_only_blanks_and_each_asks_three_questions(): void
+    {
+        Brand::where('slug', 'jordan')->update(['seo_body' => 'راهنمای خود فروشگاه']);
+
+        $migration = require database_path('migrations/2026_12_05_100000_write_a_buying_guide_for_every_brand_and_section.php');
+        $migration->up();
+
+        $this->assertSame('راهنمای خود فروشگاه', Brand::where('slug', 'jordan')->value('seo_body'));
+
+        $guides = Brand::whereNotNull('seo_body')->where('slug', '!=', 'jordan')->pluck('seo_body')
+            ->merge(Category::whereNotNull('seo_body')->pluck('seo_body'));
+
+        $this->assertNotEmpty(Brand::where('slug', 'nike')->value('seo_body'));
+        $this->assertNotEmpty(Category::where('slug', 'sneaker')->value('seo_body'));
+
+        foreach ($guides as $guide) {
+            $blocks = \App\Support\Seo\Guide::blocks($guide);
+            $this->assertCount(3, array_filter($blocks, fn ($b) => $b['question'] !== null), $guide);
+            $this->assertCount(2, array_filter($blocks, fn ($b) => $b['question'] === null), $guide);
+            $this->assertStringNotContainsString('اصل', $guide, 'the shoes are not, and the copy never says so');
+        }
+
+        $this->app->forgetInstance(TenantContext::class);
+        $this->get('/brands/nike')->assertOk()->assertSee('سایز کتونی نایک را چطور انتخاب کنم؟');
+    }
+
     public function test_the_shipped_copy_fills_only_blanks(): void
     {
         Brand::where('slug', 'nike')->update(['description' => null]);
