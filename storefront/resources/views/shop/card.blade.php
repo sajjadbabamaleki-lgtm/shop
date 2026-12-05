@@ -29,6 +29,11 @@
     $offer = $product->offerHere();
     $cut = $offer?->discountPercent();
     $shot = $product->imagePath();
+    // The photograph's alt is the name with its colour, as the product page's
+    // title is — five «کتونی نایک وومرو» in five colours are five different
+    // pictures. Only when the sizes are already loaded, or the colour would
+    // cost one query per card.
+    $named = $product->relationLoaded('variants') ? \App\Support\Seo\PageFacts::nameWithColour($product) : $product->title;
     $sold = (int) ($product->units_sold ?? 0);
 
     /*
@@ -55,7 +60,7 @@
              uploaded, and the first one imported came out with its bottom
              sliced off inside the tile's `overflow: hidden`. --}}
         <a class="vp-card-shot{{ $product->fillsFrame() ? ' is-supplied' : '' }}" href="{{ storefront_route('product', $product) }}">
-            <img src="{{ photo_src($shot) }}"{!! photo_srcset($shot, '(min-width: 768px) 200px, 46vw') !!} alt="{{ $product->title }}" loading="lazy">
+            <img src="{{ photo_src($shot) }}"{!! photo_srcset($shot, '(min-width: 768px) 200px, 46vw') !!} alt="{{ $named }}" loading="lazy">
             {{-- «کلا کلمه جدید پاک بشه با دکمش». There was a «جدید» chip in
                  this corner and it is gone, badge and word together; what is
                  left is the one thing the corner has to be able to say. --}}

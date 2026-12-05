@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductComment;
 use App\Models\Variant;
+use App\Support\Catalogue\ModelGroup;
 use App\Support\Catalogue\ProductByOldAddress;
 use App\Support\Catalogue\SameShoe;
 use App\Support\Marketplace\Sellers;
@@ -176,7 +177,8 @@ class ProductController extends Controller
                 ->values(),
             'sellers' => $bySize,
             'gallery' => $product->media,
-            'related' => $this->related($product),
+            'colours' => $colours = $this->otherColours($product),
+            'related' => $this->related($product)->reject(fn (Product $other) => $colours->contains('id', $other->id))->values(),
             /*
              * What the buyers said. Three things, because the band has three
              * states and the view must not work any of them out for itself.
@@ -460,6 +462,42 @@ class ProductController extends Controller
         return $query
             ->orderByDesc('published_at')
             ->limit(4)
+            ->get();
+    }
+
+    /**
+     * The same shoe in its other colours — the products `ModelGroup` already
+     * calls one model for ترب, so the page and the feed agree about what a
+     * family is. This catalogue lists each colourway as its own product, so
+     * without this a shopper on the white Vomero had no way to the brown one
+     * but the search box, and a search engine had no link between them.
+     * Purchasable ones only, the shelf's own order, at most eight.
+     */
+    private function otherColours(Product $product): Collection
+    {
+        $key = ModelGroup::key($product);
+
+        // The family is decided on the titles alone, so only the eight that
+        // belong to it pay for their photographs and prices.
+        $ids = Product::query()
+            ->purchasable()
+            ->pricedHere()
+            ->whereKeyNot($product->id)
+            ->when($product->brand_id, fn (Builder $q) => $q->where('brand_id', $product->brand_id), fn (Builder $q) => $q->whereNull('brand_id'))
+            ->orderByDesc('published_at')
+            ->get(['id', 'title', 'brand_id'])
+            ->filter(fn (Product $other) => ModelGroup::key($other) === $key)
+            ->take(8)
+            ->pluck('id');
+
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        return Product::query()
+            ->whereKey($ids)
+            ->with(['brand', 'media', 'variants.offer', 'variants.stock', 'defaultVariant.offer'])
+            ->orderByDesc('published_at')
             ->get();
     }
 }

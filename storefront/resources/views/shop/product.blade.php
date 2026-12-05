@@ -97,12 +97,12 @@
                                 @foreach ($gallery as $i => $shot)
                                     <img id="vp-shot-{{ $product->id }}-{{ $i }}"
                                          src="{{ photo_src($shot->path) }}"{!! photo_srcset($shot->path) !!}
-                                         alt="{{ $product->title }}{{ $i ? ' — عکس '.fa_number($i + 1) : '' }}"
+                                         alt="{{ $seoTitle }}{{ $i ? ' — عکس '.fa_number($i + 1) : '' }}"
                                          @if ($i) loading="lazy" @endif>
                                 @endforeach
                             </div>
                         @elseif ($product->primaryMedia())
-                            <img src="{{ photo_src($product->imagePath()) }}"{!! photo_srcset($product->imagePath()) !!} alt="{{ $product->title }}">
+                            <img src="{{ photo_src($product->imagePath()) }}"{!! photo_srcset($product->imagePath()) !!} alt="{{ $seoTitle }}">
                         @endif
 
                         {{-- The name and the price, on the photograph — «اسم
@@ -578,6 +578,17 @@
             <div class="vp-shop-panel vp-pdp-about">
                 <h2 class="vp-pdp-choice-title">توضیحات کفش</h2>
                 <p>{{ $about }}</p>
+            </div>
+        @endif
+
+        @if ($colours->isNotEmpty())
+            <div class="vp-shop-panel vp-pdp-related">
+                <h2 class="vp-shop-title">رنگ‌های دیگر همین کفش</h2>
+                <div class="row gy-4 row-cols-2 row-cols-md-3 row-cols-xxl-4 vp-shop-grid">
+                    @foreach ($colours as $other)
+                        <div class="col">@include('shop.card', ['product' => $other])</div>
+                    @endforeach
+                </div>
             </div>
         @endif
 
