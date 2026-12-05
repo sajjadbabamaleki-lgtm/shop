@@ -10,6 +10,7 @@ use App\Models\Variant;
 use App\Support\Catalogue\ShoeModel;
 use App\Support\Search;
 use App\Support\Seo\Canonical;
+use App\Support\Seo\Guide;
 use App\Support\Seo\PageFacts;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -450,7 +451,7 @@ class ShopController extends Controller
      * single brand, which is the one filter the shop links to as a page.
      *
      * @param  array<string, mixed>  $filters
-     * @return array{title: string, description: string, robots: string, canonical: string, data: list<array>, about: ?array{heading: string, text: string}}
+     * @return array{title: string, description: string, robots: string, canonical: string, data: list<array>, about: ?array{heading: string, text: string, guide: list<array{question: ?string, text: string}>}}
      */
     private function seo(Request $request, array $filters, string $heading, LengthAwarePaginator $products): array
     {
@@ -515,13 +516,29 @@ class ShopController extends Controller
         // nothing in ranking. Only on the brand's or the section's own first
         // page, never on a filtered or later page, and only when the shop
         // wrote something: the generated sentence is for a result, not a page.
+        //
+        // Under it, the longer buying guide (`seo_body`, see Guide) — the part
+        // that gives a listing enough words about its subject to rank for it —
+        // and its questions again as FAQPage data. Same first-page-only rule,
+        // or the same text on every page of a listing is duplicate content.
         $about = null;
+        $owner = null;
 
-        if ($page === 1 && $brand && trim((string) $brand->description) !== '') {
-            $about = ['heading' => 'دربارهٔ کفش '.$brand->name, 'text' => trim(strip_tags((string) $brand->description))];
+        if ($page === 1 && $brand) {
+            $owner = $brand;
+            $text = trim(strip_tags((string) $brand->description));
+            $about = ['heading' => 'دربارهٔ کفش '.$brand->name, 'text' => $text];
         } elseif ($page === 1 && $category && $heading === $category->name) {
+            $owner = $category;
             $text = trim(strip_tags((string) ($category->seo_description ?: $category->description)));
-            $about = $text === '' ? null : ['heading' => 'دربارهٔ '.$category->name, 'text' => $text];
+            $about = ['heading' => 'دربارهٔ '.$category->name, 'text' => $text];
+        }
+
+        $guide = Guide::blocks($owner?->seo_body);
+
+        if ($about !== null) {
+            $about['guide'] = $guide;
+            $about = $about['text'] === '' && $guide === [] ? null : $about;
         }
 
         return [
@@ -533,6 +550,7 @@ class ShopController extends Controller
             'data' => [
                 PageFacts::collection($heading, $canonical, $products->getCollection()),
                 PageFacts::trail($trail),
+                ...array_filter([$about ? Guide::faq($guide) : null]),
             ],
         ];
     }

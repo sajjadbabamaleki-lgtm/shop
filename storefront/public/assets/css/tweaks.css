@@ -15686,6 +15686,14 @@ body.shoe-shop {
   opacity: 0.85;
 }
 
+.vp-shop-about-text + .vp-shop-about-text {
+  margin-top: 12px;
+}
+
+.vp-shop-about-text + .vp-shop-about-title {
+  margin-top: 22px;
+}
+
 :root {
   --vp-design: ok;
 }

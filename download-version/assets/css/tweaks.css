@@ -27170,6 +27170,18 @@ body.shoe-shop {
   opacity: 0.85;
 }
 
+/* The buying guide under the sentence (`seo_body`): paragraphs a breath apart,
+   and each question set off from the answer above it by more than a paragraph
+   gap, so a page of them reads as a list of questions rather than one block.
+   The questions are h3 under the h2 and take its look; only the gap differs. */
+.vp-shop-about-text + .vp-shop-about-text {
+  margin-top: 12px;
+}
+
+.vp-shop-about-text + .vp-shop-about-title {
+  margin-top: 22px;
+}
+
 :root {
   --vp-design: ok;
 }

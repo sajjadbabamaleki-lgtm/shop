@@ -38,9 +38,13 @@ class SeoController extends Controller
     {
         $data = $request->validate([
             'description' => ['nullable', 'string', 'max:500'],
+            'seo_body' => ['nullable', 'string', 'max:8000'],
         ]);
 
-        $brand->forceFill(['description' => $this->clean($data['description'] ?? null)])->save();
+        $brand->forceFill([
+            'description' => $this->clean($data['description'] ?? null),
+            'seo_body' => $this->body($data['seo_body'] ?? null),
+        ])->save();
 
         return redirect()->route('admin.seo')->with('status', 'توضیح برند «'.$brand->name.'» ذخیره شد.');
     }
@@ -50,11 +54,13 @@ class SeoController extends Controller
         $data = $request->validate([
             'seo_title' => ['nullable', 'string', 'max:70'],
             'seo_description' => ['nullable', 'string', 'max:300'],
+            'seo_body' => ['nullable', 'string', 'max:8000'],
         ]);
 
         $category->forceFill([
             'seo_title' => $this->clean($data['seo_title'] ?? null),
             'seo_description' => $this->clean($data['seo_description'] ?? null),
+            'seo_body' => $this->body($data['seo_body'] ?? null),
         ])->save();
 
         return redirect()->route('admin.seo')->with('status', 'سئو دسته «'.$category->name.'» ذخیره شد.');
@@ -64,6 +70,20 @@ class SeoController extends Controller
     private function clean(?string $value): ?string
     {
         $value = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * The guide keeps its line breaks — a blank line is what separates one
+     * paragraph or question from the next — and loses only trailing space and
+     * runs of more than one blank line.
+     */
+    private function body(?string $value): ?string
+    {
+        $value = str_replace(["\r\n", "\r"], "\n", trim((string) $value));
+        $value = (string) preg_replace('/[ \t]+\n/u', "\n", $value);
+        $value = (string) preg_replace('/\n{3,}/u', "\n\n", $value);
 
         return $value === '' ? null : $value;
     }

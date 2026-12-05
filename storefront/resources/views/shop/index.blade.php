@@ -534,7 +534,15 @@
                     @if ($seo['about'])
                         <section class="vp-shop-about">
                             <h2 class="vp-shop-about-title">{{ $seo['about']['heading'] }}</h2>
-                            <p class="vp-shop-about-text">{{ $seo['about']['text'] }}</p>
+                            @if ($seo['about']['text'] !== '')
+                                <p class="vp-shop-about-text">{{ $seo['about']['text'] }}</p>
+                            @endif
+                            @foreach ($seo['about']['guide'] as $part)
+                                @if ($part['question'])
+                                    <h3 class="vp-shop-about-title">{{ $part['question'] }}</h3>
+                                @endif
+                                <p class="vp-shop-about-text">{{ $part['text'] }}</p>
+                            @endforeach
                         </section>
                     @endif
 

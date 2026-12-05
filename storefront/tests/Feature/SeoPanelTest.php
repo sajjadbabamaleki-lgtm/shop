@@ -88,6 +88,59 @@ class SeoPanelTest extends TestCase
         $this->assertNull($category->fresh()->seo_description);
     }
 
+    public function test_a_brand_guide_is_written_in_the_panel_and_read_on_its_page_and_by_google(): void
+    {
+        $guide = "کتونی نایک برای پیاده‌روی روزانه ساخته شده.\r\n\r\n\r\nسایز نایک را چطور انتخاب کنم؟\r\nیک سایز بزرگ‌تر از کفش همیشگی.  \r\n\r\nبند <b>آخر</b>";
+
+        $this->actingAs($this->staff, 'web')
+            ->post('/admin/seo/brands/nike', ['description' => 'یک جمله.', 'seo_body' => $guide])
+            ->assertRedirect('/admin/seo');
+
+        $this->assertSame(
+            "کتونی نایک برای پیاده‌روی روزانه ساخته شده.\n\nسایز نایک را چطور انتخاب کنم؟\nیک سایز بزرگ‌تر از کفش همیشگی.\n\nبند <b>آخر</b>",
+            Brand::where('slug', 'nike')->value('seo_body'),
+            'the blank lines are the format, so they are kept; only the extra ones go',
+        );
+
+        $this->app->forgetInstance(TenantContext::class);
+        auth()->logout();
+
+        $page = $this->get('/brands/nike')->assertOk();
+        $page->assertSee('<p class="vp-shop-about-text">کتونی نایک برای پیاده‌روی روزانه ساخته شده.</p>', false);
+        $page->assertSee('<h3 class="vp-shop-about-title">سایز نایک را چطور انتخاب کنم؟</h3>', false);
+        $page->assertSee('<p class="vp-shop-about-text">یک سایز بزرگ‌تر از کفش همیشگی.</p>', false);
+        $page->assertDontSee('<b>آخر</b>', false);
+        $page->assertSee('&lt;b&gt;آخر&lt;/b&gt;', false);
+
+        preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $page->getContent(), $blocks);
+        $faq = collect($blocks[1])->map(fn ($json) => json_decode($json, true))->firstWhere('@type', 'FAQPage');
+
+        $this->assertNotNull($faq, 'the questions are FAQPage data as well as text');
+        $this->assertSame('سایز نایک را چطور انتخاب کنم؟', $faq['mainEntity'][0]['name']);
+        $this->assertSame('یک سایز بزرگ‌تر از کفش همیشگی.', $faq['mainEntity'][0]['acceptedAnswer']['text']);
+        $this->assertCount(1, $faq['mainEntity'], 'a paragraph is not a question');
+
+        $this->get('/search?q=nike')->assertDontSee('vp-shop-about', false);
+    }
+
+    public function test_a_section_guide_reaches_its_page_without_a_sentence_above_it(): void
+    {
+        $category = Category::where('is_active', true)->firstOrFail();
+        $category->forceFill(['seo_description' => null, 'description' => null])->save();
+
+        $this->actingAs($this->staff, 'web')
+            ->post('/admin/seo/categories/'.$category->slug, ['seo_title' => '', 'seo_description' => '', 'seo_body' => 'فقط راهنما.'])
+            ->assertRedirect('/admin/seo');
+
+        $this->app->forgetInstance(TenantContext::class);
+        auth()->logout();
+
+        $this->get('/categories/'.$category->slug)
+            ->assertOk()
+            ->assertSee('<p class="vp-shop-about-text">فقط راهنما.</p>', false)
+            ->assertDontSee('<p class="vp-shop-about-text"></p>', false);
+    }
+
     public function test_a_shopper_and_a_stranger_cannot_reach_it(): void
     {
         $this->assertContains($this->get('/admin/seo')->status(), [302, 403]);

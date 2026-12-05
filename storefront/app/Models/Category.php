@@ -15,7 +15,7 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'slug', 'name', 'description', 'image_path', 'position',
-        'is_active', 'show_in_nav', 'coming_soon', 'seo_title', 'seo_description',
+        'is_active', 'show_in_nav', 'coming_soon', 'seo_title', 'seo_description', 'seo_body',
     ];
 
     protected function casts(): array

@@ -26,7 +26,10 @@
                 @csrf
                 <label for="b-{{ $brand->id }}">توضیح در گوگل</label>
                 <textarea id="b-{{ $brand->id }}" name="description" rows="3" maxlength="500"
-                          placeholder="مثلاً: خرید کفش {{ $brand->name }} اصل با ارسال به سراسر ایران؛ مدل‌های ...">{{ old('description', $brand->description) }}</textarea>
+                          placeholder="مثلاً: خرید کفش {{ $brand->name }} با ارسال به سراسر ایران؛ مدل‌های ...">{{ old('description', $brand->description) }}</textarea>
+                <label for="b-g-{{ $brand->id }}">راهنمای خرید زیر کفش‌ها</label>
+                <textarea id="b-g-{{ $brand->id }}" name="seo_body" rows="10" maxlength="8000">{{ old('seo_body', $brand->seo_body) }}</textarea>
+                <p class="vp-adm-sub">بندها را با یک خط خالی از هم جدا کنید. بندی که خط اولش با «؟» تمام شود، پرسش است و خط‌های بعدی جوابش؛ گوگل آن‌ها را به شکل پرسش‌وپاسخ می‌خواند. فقط در صفحهٔ اول فهرست نمایش داده می‌شود.</p>
                 <button type="submit" class="vp-adm-apply">ذخیره</button>
             </form>
         </section>
@@ -47,6 +50,9 @@
                 <label for="c-d-{{ $category->id }}">توضیح در گوگل</label>
                 <textarea id="c-d-{{ $category->id }}" name="seo_description" rows="3" maxlength="300"
                           placeholder="دو سه جمله دربارهٔ این دسته و مدل‌هایی که دارید">{{ old('seo_description', $category->seo_description) }}</textarea>
+                <label for="c-g-{{ $category->id }}">راهنمای خرید زیر کفش‌ها</label>
+                <textarea id="c-g-{{ $category->id }}" name="seo_body" rows="10" maxlength="8000">{{ old('seo_body', $category->seo_body) }}</textarea>
+                <p class="vp-adm-sub">بندها را با یک خط خالی از هم جدا کنید. بندی که خط اولش با «؟» تمام شود، پرسش است و خط‌های بعدی جوابش؛ گوگل آن‌ها را به شکل پرسش‌وپاسخ می‌خواند. فقط در صفحهٔ اول فهرست نمایش داده می‌شود.</p>
                 <button type="submit" class="vp-adm-apply">ذخیره</button>
             </form>
         </section>
