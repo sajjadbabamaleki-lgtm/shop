@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Seo\Guide;
 use App\Support\Tenancy\TenantContext;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\CatalogueSeeder;
@@ -170,7 +171,7 @@ class SeoPanelTest extends TestCase
         $this->assertNotEmpty(Category::where('slug', 'sneaker')->value('seo_body'));
 
         foreach ($guides as $guide) {
-            $blocks = \App\Support\Seo\Guide::blocks($guide);
+            $blocks = Guide::blocks($guide);
             $this->assertCount(3, array_filter($blocks, fn ($b) => $b['question'] !== null), $guide);
             $this->assertCount(2, array_filter($blocks, fn ($b) => $b['question'] === null), $guide);
             $this->assertStringNotContainsString('اصل', $guide, 'the shoes are not, and the copy never says so');

@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Variant;
+use App\Support\Catalogue\Collections;
 use App\Support\Catalogue\ShoeModel;
 use App\Support\Search;
 use App\Support\Seo\Canonical;
@@ -115,9 +116,33 @@ class ShopController extends Controller
         return $this->__invoke($request);
     }
 
+    /**
+     * A page for a search people type — «کتونی سفید زنانه» — at its own
+     * address (`App\Support\Catalogue\Collections`): the section's listing,
+     * narrowed to the products whose name carries one of the page's words.
+     */
+    public function collection(Request $request, string $collection): View
+    {
+        $found = Collections::find($collection);
+
+        abort_if($found === null, 404);
+
+        $category = Category::query()->where('slug', $found['category'])->where('is_active', true)->first();
+
+        return $this->render($request, $category, ['slug' => $collection] + $found);
+    }
+
     public function __invoke(Request $request, ?Category $category = null): View
     {
+        return $this->render($request, $category);
+    }
+
+    /** @param  array{slug: string, name: string, description: string, category: string, words: list<string>, guide: string}|null  $collection */
+    private function render(Request $request, ?Category $category, ?array $collection = null): View
+    {
         $filters = $this->filters($request, $category);
+        $filters['collection'] = $collection;
+        $filters['words'] = $collection['words'] ?? [];
 
         $products = $this->products($filters);
 
@@ -363,6 +388,10 @@ class ShopController extends Controller
                 ->whereHas('offer', fn (Builder $o) => $o->cutBy($filters['cut'])));
         }
 
+        if ($filters['words'] ?? []) {
+            Collections::narrow($query, $filters['words']);
+        }
+
         if ($filters['q']) {
             // Both sides folded to one spelling. Persian is typed three ways by
             // three keyboards and none of them is wrong: ي and ی are different
@@ -466,7 +495,12 @@ class ShopController extends Controller
                 'canonical' => '',
                 'data' => [],
                 'about' => null,
+                'collections' => [],
             ];
+        }
+
+        if ($collection = $filters['collection'] ?? null) {
+            return $this->collectionSeo($collection, $category, $page, $products);
         }
 
         $title = ($category?->seo_title && $heading === $category->name) ? $category->seo_title : $heading;
@@ -541,8 +575,19 @@ class ShopController extends Controller
             $about = $about['text'] === '' && $guide === [] ? null : $about;
         }
 
+        // The searches this section answers, as links — the only way a
+        // shopper or a crawler reaches a collection from inside the shop. A
+        // section's own first page offers its own; the whole listing offers
+        // them all. Never on a brand's page or a filtered one.
+        $plain = $page === 1 && ! $brand && ! $filters['sale'] && ! $filters['cut'];
+        $collections = ! $plain ? [] : array_filter(
+            Collections::listed(),
+            fn (array $c) => $category ? $c['category'] === $category->slug && $heading === $category->name : $heading === self::EVERYTHING,
+        );
+
         return [
             'about' => $about,
+            'collections' => $collections,
             'title' => $title,
             'description' => Str::limit(preg_replace('/\s+/u', ' ', $description), 160, ''),
             'robots' => '',
@@ -552,6 +597,45 @@ class ShopController extends Controller
                 PageFacts::trail($trail),
                 ...array_filter([$about ? Guide::faq($guide) : null]),
             ],
+        ];
+    }
+
+    /**
+     * A collection's own words for a search engine. Its address is the
+     * canonical whatever else was ticked on it — sorting and the boxes narrow
+     * one listing rather than making another — and an empty one, a search the
+     * shop has stopped having an answer to, is `noindex` until it fills.
+     *
+     * @param  array{slug: string, name: string, description: string, category: string, words: list<string>, guide: string}  $collection
+     * @return array<string, mixed>
+     */
+    private function collectionSeo(array $collection, ?Category $category, int $page, LengthAwarePaginator $products): array
+    {
+        $address = Canonical::url(storefront_route('collection', $collection['slug']));
+        $canonical = $address.($page > 1 ? '?page='.$page : '');
+
+        $trail = [config('storefront.seo.site_name') => Canonical::url(storefront_route('home'))];
+
+        if ($category) {
+            $trail[$category->name] = Canonical::url(storefront_route('category', $category));
+        }
+
+        $trail[$collection['name']] = $address;
+
+        $guide = $page === 1 ? Guide::blocks($collection['guide']) : [];
+
+        return [
+            'about' => $guide === [] ? null : ['heading' => 'دربارهٔ '.$collection['name'], 'text' => '', 'guide' => $guide],
+            'title' => 'خرید '.$collection['name'].($page > 1 ? ' — صفحه '.fa_number($page) : ''),
+            'description' => Str::limit($collection['description'], 160, ''),
+            'robots' => $products->total() === 0 ? 'noindex,follow' : '',
+            'canonical' => $canonical,
+            'data' => array_values(array_filter([
+                PageFacts::collection($collection['name'], $canonical, $products->getCollection()),
+                PageFacts::trail($trail),
+                Guide::faq($guide),
+            ])),
+            'collections' => [],
         ];
     }
 
@@ -575,6 +659,12 @@ class ShopController extends Controller
      */
     private function heading(array $filters): string
     {
+        if ($filters['collection'] ?? null) {
+            $brand = count($filters['brand']) === 1 ? Brand::where('slug', $filters['brand'][0])->value('name') : null;
+
+            return $brand ? $filters['collection']['name'].'، '.$brand : $filters['collection']['name'];
+        }
+
         if ($filters['q']) {
             return "نتیجه جست‌وجو برای «{$filters['q']}»";
         }

@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Enquiry;
 use App\Models\Product;
+use App\Support\Catalogue\Collections;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -129,6 +130,7 @@ class SitemapController extends Controller
             ...$this->fixedPages(),
             ...$this->categories(),
             ...$this->brands(),
+            ...$this->collections(),
             ...$this->products(),
             ...$this->articles(),
         ]));
@@ -196,6 +198,19 @@ class SitemapController extends Controller
      *
      * @return list<array{loc: string, lastmod?: string}>
      */
+    /**
+     * Every search page with something listed in it (`Collections::listed()`).
+     * No lastmod: a collection is a rule over many rows, not one row with a
+     * date of its own.
+     */
+    private function collections(): array
+    {
+        return array_map(
+            fn (string $slug) => $this->row(storefront_route('collection', $slug), null),
+            array_keys(Collections::listed()),
+        );
+    }
+
     /** Every brand with something listed, at its own address. */
     private function brands(): array
     {

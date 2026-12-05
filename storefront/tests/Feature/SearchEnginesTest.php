@@ -252,7 +252,9 @@ class SearchEnginesTest extends TestCase
 
         $this->get('/categories/'.$category->slug)->assertSee('متن دسته برای صفحه.');
         $this->get('/categories/'.$category->slug.'?sort=cheapest')->assertSee('متن دسته برای صفحه.');
-        $this->get('/products')->assertDontSee('vp-shop-about', false);
+        // The whole listing has no words of its own; what it does carry is
+        // the links to the search pages (Collections), which is a <nav>.
+        $this->get('/products')->assertDontSee('<section class="vp-shop-about">', false);
     }
 
     /**

@@ -47,7 +47,7 @@ class ServeStoredPageToNewVisitors
 {
     /** Route names (without the `branch.` prefix) whose guest page may be stored. */
     public const PAGES = [
-        'home', 'shop', 'category', 'brand', 'product',
+        'home', 'shop', 'category', 'brand', 'collection', 'product',
         'articles', 'article',
         'about', 'contact', 'size-guide', 'faq', 'terms', 'privacy', 'support', 'stepped-sale',
         'wholesale', 'franchise',

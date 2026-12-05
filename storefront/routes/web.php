@@ -69,6 +69,11 @@ $storefront = function (): void {
     // not an answer a search engine gives. The same listing as `?brand=`.
     Route::get('/brands/{brand}', [ShopController::class, 'brand'])->name('brand');
 
+    // A search people type, at an address of its own — Collections.
+    Route::get('/collections/{collection}', [ShopController::class, 'collection'])
+        ->where('collection', '[a-z0-9-]+')
+        ->name('collection');
+
     Route::get('/products/{product}', ProductController::class)->name('product')
         // No row carries that slug — it is very likely an address from the
         // previous website, whose slugs are different strings. See

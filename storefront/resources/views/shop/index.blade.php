@@ -546,6 +546,17 @@
                         </section>
                     @endif
 
+                    @if ($seo['collections'])
+                        <nav class="vp-shop-about" aria-label="جست‌وجوهای پرطرفدار">
+                            <h2 class="vp-shop-about-title">جست‌وجوهای پرطرفدار</h2>
+                            <p class="vp-shop-about-text">
+                                @foreach ($seo['collections'] as $slug => $collection)
+                                    <a href="{{ storefront_route('collection', $slug) }}">{{ $collection['name'] }}</a>@if (! $loop->last)<span aria-hidden="true"> · </span>@endif
+                                @endforeach
+                            </p>
+                        </nav>
+                    @endif
+
                     @endif
 
                 </div>

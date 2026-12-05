@@ -1574,6 +1574,24 @@ the client saw an old page and had no way to tell why. So, plainly:
   `hasMerchantReturnPolicy` from `storefront.content`, and Adidas, Converse
   and Puma are brands read off the names — `BrandByName::fillBlank()` now runs
   when a product is made, which is the gap that left 130 of 198 without one.
+- **A brand's and a section's page carry a buying guide, and the searches
+  people type have pages of their own** (2026-12-05). `seo_body` on `brands`
+  and `categories`, written at `/admin/seo`: blocks separated by a blank line,
+  a block whose first line ends in «؟» is a question (`App\Support\Seo\Guide`),
+  printed escaped on the listing's first page and sent again as FAQPage.
+  `App\Support\Catalogue\Collections` is eight search pages at
+  `/collections/{slug}` («کتونی سفید زنانه», «ونس زنانه», «نیم بوت زنانه» …):
+  one section narrowed to names **or slugs** carrying a word — the slug
+  because «کتونی نایک وومرو» keeps its colour only there — with their own
+  title, canonical, guide and FAQ, linked under their section and the whole
+  listing («جست‌وجوهای پرطرفدار»), in the sitemap and the page cache, and
+  `noindex` while empty. `listed()` is cached ten minutes per branch. The
+  copy in both was written against the live catalogue read from a runner that
+  day, and keeps the rules: no «اصل», no prices, counts or sizes.
+  A product page also lists «رنگ‌های دیگر همین کفش» by `ModelGroup`'s rule
+  (the one ترب's `product_group_id` uses), and those are taken out of the
+  similar-budget shelf under it; photographs' alts are the name with its
+  colour. `CollectionPagesTest`, `OtherColoursShelfTest`, `SeoPanelTest`.
 - **`.vp-page` is one link in the paginator**, not a page. It carries
   `display: grid; height: 38px`, and a panel that wore the name came out 64px
   tall with its whole content spilling out under the footer. The content pages
