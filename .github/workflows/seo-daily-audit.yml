@@ -26,7 +26,7 @@ jobs:
           bad = [(u, c) for u, (c, _) in zip(urls, res) if c != 200]
           print('NON200', len(bad))
           for u, c in bad: print(' ', c, urllib.parse.unquote(u))
-          kinds = collections.Counter(urllib.parse.urlparse(u).path.split('/')[1] or 'home' for u in urls)
+          kinds = collections.Counter((urllib.parse.urlparse(u).path.strip('/').split('/')[0] or 'home') for u in urls)
           print('KINDS', dict(kinds))
           titles = collections.defaultdict(list); rows = []
           for u, (c, h) in zip(urls, res):
