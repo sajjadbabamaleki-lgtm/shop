@@ -148,6 +148,38 @@ class CollectionPagesTest extends TestCase
         $this->assertStringContainsString('/collections/samba-sandals', $this->page('/categories/sandal'));
     }
 
+    /**
+     * The models people search by name, written against the live titles of
+     * 2026-12-09. «جردن ساق بلند … گرید A» is not «جردن وان ساق بلند» and
+     * stays off that page; the Samba sandals are another section.
+     */
+    public function test_a_model_page_lists_that_model_and_nothing_beside_it(): void
+    {
+        $this->aShoe('کتونی نایک جردن وان ساق بلند رنگ مشکی قرمز', 'jordan-high-black-red');
+        $this->aShoe('کتونی نایک جردن وان ساق کوتاه رنگ سفید', 'jordan-low-white');
+        $this->aShoe('جردن ساق بلند سفید گرید A', 'grdn-sak-blnd-sfyd-gryd-a');
+        $this->aShoe('ونس آدیداس سامبا رنگ سرمه ای', 'samba-navy');
+        $this->aShoe('صندل ادیداس سامبا چسبی رنگ قهوه ای', 'samba-sandal-brown', 'sandal');
+        $this->aShoe('کتونی نایک وومرو رنگ موکا', 'vomero-mocha');
+
+        $high = $this->page('/collections/jordan-1-high');
+        $this->assertStringContainsString('/products/jordan-high-black-red', $high);
+        $this->assertStringNotContainsString('/products/jordan-low-white', $high);
+        $this->assertStringNotContainsString('/products/grdn-sak-blnd-sfyd-gryd-a', $high);
+
+        $low = $this->page('/collections/jordan-1-low');
+        $this->assertStringContainsString('/products/jordan-low-white', $low);
+        $this->assertStringNotContainsString('/products/jordan-high-black-red', $low);
+
+        $samba = $this->page('/collections/adidas-samba');
+        $this->assertStringContainsString('/products/samba-navy', $samba);
+        $this->assertStringNotContainsString('/products/samba-sandal-brown', $samba);
+        $this->assertStringContainsString('<title>خرید آدیداس سامبا زنانه | ویکی پلاس</title>', $samba);
+
+        $this->assertStringContainsString('/products/vomero-mocha', $this->page('/collections/nike-vomero'));
+        $this->assertStringContainsString('/collections/jordan-1-high', $this->page('/categories/sneaker'));
+    }
+
     public function test_every_collection_names_a_real_section_and_writes_three_questions(): void
     {
         $sections = Category::pluck('slug')->all();

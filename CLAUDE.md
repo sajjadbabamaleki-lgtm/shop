@@ -1579,7 +1579,7 @@ the client saw an old page and had no way to tell why. So, plainly:
   and `categories`, written at `/admin/seo`: blocks separated by a blank line,
   a block whose first line ends in «؟» is a question (`App\Support\Seo\Guide`),
   printed escaped on the listing's first page and sent again as FAQPage.
-  `App\Support\Catalogue\Collections` is ten search pages at
+  `App\Support\Catalogue\Collections` is fourteen search pages at
   `/collections/{slug}` («کتونی سفید زنانه», «ونس زنانه», «نیم بوت زنانه» …):
   one section narrowed to names **or slugs** carrying a word — the slug
   because «کتونی نایک وومرو» keeps its colour only there — with their own
