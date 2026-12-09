@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>Suede sneakers — story reel</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "Vazirmatn"; src: url("assets/vazirmatn.woff2") format("woff2"); font-weight: 100 900; }
+  :root {
+    --ink: #0E0E0F; --gold: #DAB226; --gold-lit: #EFC94F; --gold-ink: #BB9920;
+    --gold-grad: linear-gradient(90deg, #DAB226, #EFC94F);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); font-family: "Vazirmatn", sans-serif; color: #fff; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .clip { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  .fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bg-ink { background: var(--ink); }
+  img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  img.blur { position: absolute; inset: -80px; width: calc(100% + 160px); height: calc(100% + 160px); object-fit: cover; filter: blur(46px) brightness(0.85); }
+  img.contain { position: absolute; left: 0; top: 380px; width: 1080px; height: 1080px; object-fit: cover; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.82) 100%); }
+
+  /* kinetic caption: built word by word */
+  .cap { position: absolute; left: 70px; right: 70px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline;
+         column-gap: 0.26em; row-gap: 0.02em; direction: rtl; text-align: center; font-weight: 900; line-height: 1.18;
+         text-shadow: 0 6px 30px rgba(0,0,0,0.55); }
+  .cap .w { display: inline-block; }
+  .cap .w.g { color: var(--gold-lit); }
+  .cap .w.hl { background: var(--gold-grad); color: #111; padding: 0 0.22em 0.06em; border-radius: 0.22em; text-shadow: none; }
+
+  /* hook */
+  .strobe img { opacity: 0; visibility: hidden; }
+  .strobe img:first-child { opacity: 1; visibility: visible; }
+  #hook-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0.38), rgba(0,0,0,0.78)); }
+  #hook-c1 { top: 800px; font-size: 200px; }
+  #hook-c2 { top: 820px; left: 30px; right: 30px; font-size: 120px; }
+  #hook-c3 { top: 1240px; font-size: 104px; }
+  #hook-c4 { top: 1240px; font-size: 96px; }
+  #hook-ring { position: absolute; left: 140px; top: 460px; width: 800px; height: 800px; border-radius: 50%; border: 10px solid var(--gold-lit); opacity: 0; }
+
+  /* colours */
+  .slide { position: absolute; inset: 0; overflow: hidden; }
+  .chip { position: absolute; top: 1270px; left: 0; right: 0; margin: 0 auto; width: fit-content; display: flex; align-items: center; gap: 26px; direction: rtl;
+          padding: 22px 46px 26px 38px; border-radius: 999px; background: rgba(14,14,15,0.72); border: 2px solid rgba(239,201,79,0.55);
+          font-size: 92px; font-weight: 900; white-space: nowrap; }
+  .sw { display: block; width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; }
+  .count { position: absolute; top: 1440px; left: 0; right: 0; text-align: center; font-size: 44px; font-weight: 700; color: rgba(255,255,255,0.8); direction: rtl; }
+  #col-cap { top: 330px; font-size: 92px; }
+
+  /* grid */
+  #grid { position: absolute; left: 60px; top: 330px; width: 960px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cell { position: relative; height: 330px; border-radius: 34px; overflow: hidden; background: #fff; }
+  .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cell span { position: absolute; bottom: 14px; right: 16px; padding: 6px 22px 10px; border-radius: 999px; background: rgba(14,14,15,0.8); font-size: 38px; font-weight: 800; }
+  #grid-cap { top: 1430px; font-size: 92px; }
+
+  /* sizes */
+  #size-card { position: absolute; left: 90px; top: 250px; width: 900px; height: 900px; border-radius: 56px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  #size-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #size-title { top: 1185px; font-size: 104px; }
+  #sizes { position: absolute; top: 1345px; left: 0; right: 0; display: flex; justify-content: center; gap: 30px; direction: rtl; }
+  .size { display: flex; align-items: center; justify-content: center; width: 190px; height: 190px; border-radius: 40px;
+          background: var(--gold-grad); color: #111; font-size: 104px; font-weight: 900; box-shadow: 0 18px 40px rgba(218,178,38,0.35); }
+  #size-sub { top: 1575px; left: 20px; right: 20px; font-size: 60px; }
+
+  /* pay */
+  .glow { position: absolute; left: -200px; top: 120px; width: 1480px; height: 1480px; border-radius: 50%; background: radial-gradient(circle, rgba(218,178,38,0.26), rgba(218,178,38,0) 62%); }
+  #pay-glow { position: absolute; left: -200px; top: 200px; width: 1480px; height: 1480px; border-radius: 50%; background: radial-gradient(circle, rgba(218,178,38,0.32), rgba(218,178,38,0) 62%); }
+  #pay-card { position: absolute; left: 240px; top: 245px; width: 600px; height: 600px; border-radius: 48px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,0.6); }
+  #pay-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #pay-title { top: 890px; font-size: 128px; }
+  #pay-with { top: 1090px; font-size: 54px; font-weight: 700; }
+  #gateways { position: absolute; top: 1175px; left: 0; right: 0; display: flex; justify-content: center; gap: 34px; direction: rtl; }
+  .gw { width: 420px; height: 140px; border-radius: 36px; background: #fff; color: #111; display: flex; align-items: center; justify-content: center;
+        font-size: 70px; font-weight: 900; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+  #bars { position: absolute; top: 1380px; left: 110px; right: 110px; display: flex; gap: 22px; direction: rtl; }
+  .bar { flex: 1; height: 130px; border-radius: 28px; background: rgba(255,255,255,0.1); position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0; display: block; background: var(--gold-grad); transform-origin: right center; }
+  .bar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; color: #111; }
+
+  /* cta */
+  #cta-logo { position: absolute; left: 390px; top: 330px; width: 300px; height: 300px; border-radius: 70px; background: #fff; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
+  #cta-logo img { width: 100%; height: 100%; display: block; }
+  #cta-name { top: 670px; font-size: 120px; }
+  #cta-c1 { top: 880px; font-size: 96px; }
+  #cta-btn { position: absolute; left: 150px; top: 1150px; width: 780px; height: 170px; border-radius: 999px; background: var(--gold-grad);
+             color: #111; display: flex; align-items: center; justify-content: center; font-size: 76px; font-weight: 900; direction: ltr; letter-spacing: 1px;
+             box-shadow: 0 24px 60px rgba(218,178,38,0.45); }
+  #cta-c2 { top: 1370px; font-size: 56px; font-weight: 700; }
+
+  /* overlays */
+  #brand { position: absolute; top: 210px; right: 54px; display: flex; align-items: center; gap: 18px; direction: rtl; padding: 10px 26px 10px 12px;
+           border-radius: 999px; background: rgba(14,14,15,0.6); font-size: 40px; font-weight: 800; }
+  #brand img { width: 64px; height: 64px; border-radius: 18px; background: #fff; display: block; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="22.5">
+
+  <audio id="music" src="assets/music.wav" data-start="0" data-duration="22.5" data-track-index="10" data-volume="1"></audio>
+
+  <!-- 1 · HOOK -->
+  <section id="s1" class="clip" data-start="0" data-duration="3.75" data-track-index="1">
+    <div class="fill strobe" id="strobe">
+      <img class="cover" src="assets/pink-1.webp" alt="">
+      <img class="cover" src="assets/black-1.webp" alt="">
+      <img class="cover" src="assets/brown-1.webp" alt="">
+      <img class="cover" src="assets/beige-1.webp" alt="">
+      <img class="cover" src="assets/navy-pair.webp" alt="">
+      <img class="cover" src="assets/pink-pair.webp" alt="">
+      <img class="cover" src="assets/brown-pair.webp" alt="">
+      <img class="cover" src="assets/black-1.webp" alt="">
+    </div>
+    <img id="hook-hero" class="cover" src="assets/pink-1.webp" alt="">
+    <div id="hook-dim"></div>
+    <div id="hook-ring"></div>
+    <div id="hook-c1" class="cap" data-text="[رد نشو!]"></div>
+    <div id="hook-c2" class="cap" data-text="این کتونی جیرو ببین"></div>
+    <div id="hook-c3" class="cap" data-text="*۶ رنگ* داره…"></div>
+    <div id="hook-c4" class="cap" data-text="و می‌تونی [۴ قسطه] بخریش!"></div>
+  </section>
+
+  <!-- 2 · SIX COLOURS -->
+  <section id="s2" class="clip" data-start="3.75" data-duration="5.625" data-track-index="1">
+    <div class="fill bg-ink"></div>
+    <div class="slide" id="sl1"><img class="cover" src="assets/pink-1.webp" alt=""><div class="shade"></div>
+      <div class="chip"><i class="sw" style="background:#E9B7C2"></i>صورتی</div><div class="count">۱ از ۶</div></div>
+    <div class="slide" id="sl2"><img class="cover" src="assets/black-1.webp" alt=""><div class="shade"></div>
+      <div class="chip"><i class="sw" style="background:#111"></i>مشکی</div><div class="count">۲ از ۶</div></div>
+    <div class="slide" id="sl3"><img class="cover" src="assets/brown-1.webp" alt=""><div class="shade"></div>
+      <div class="chip"><i class="sw" style="background:#6B3E2B"></i>قهوه‌ای</div><div class="count">۳ از ۶</div></div>
+    <div class="slide" id="sl4"><img class="blur" src="assets/burgundy-pair.webp" alt=""><img class="contain" src="assets/burgundy-pair.webp" alt=""><div class="shade"></div>
+      <div class="chip"><i class="sw" style="background:#7A1B2C"></i>زرشکی</div><div class="count">۴ از ۶</div></div>
+    <div class="slide" id="sl5"><img class="cover" src="assets/beige-1.webp" alt=""><div class="shade"></div>
+      <div class="chip"><i class="sw" style="background:#D9CDB8"></i>کرم</div><div class="count">۵ از ۶</div></div>
+    <div class="slide" id="sl6"><img class="cover" src="assets/navy-pair.webp" alt=""><div class="shade"></div>
+      <div class="chip"><i class="sw" style="background:#2B3A67"></i>سرمه‌ای</div><div class="count">۶ از ۶</div></div>
+    <div id="col-cap" class="cap" data-text="*۶ رنگ* یکی از یکی خوشگل‌تر"></div>
+  </section>
+
+  <!-- 3 · ALL COLOURS IN STOCK -->
+  <section id="s3" class="clip" data-start="9.375" data-duration="1.875" data-track-index="1">
+    <div class="fill bg-ink"></div>
+    <div id="grid">
+      <div class="cell"><img src="assets/pink-pair-sq.webp" alt=""><span>صورتی</span></div>
+      <div class="cell"><img src="assets/black-pair.webp" alt=""><span>مشکی</span></div>
+      <div class="cell"><img src="assets/brown-top.webp" alt=""><span>قهوه‌ای</span></div>
+      <div class="cell"><img src="assets/burgundy-pair.webp" alt=""><span>زرشکی</span></div>
+      <div class="cell"><img src="assets/beige-pair.webp" alt=""><span>کرم</span></div>
+      <div class="cell"><img src="assets/navy-pair-sq.webp" alt=""><span>سرمه‌ای</span></div>
+    </div>
+    <div id="grid-cap" class="cap" data-text="همه رنگ‌ها [موجوده]"></div>
+  </section>
+
+  <!-- 4 · SIZES -->
+  <section id="s4" class="clip" data-start="11.25" data-duration="3.75" data-track-index="1">
+    <img class="blur" src="assets/pink-pair.webp" alt="">
+    <div class="fill" style="background:rgba(14,14,15,0.8)"></div><div class="glow"></div>
+    <div id="size-card"><img src="assets/pink-pair-sq.webp" alt=""></div>
+    <div id="size-title" class="cap" data-text="سایزبندی"></div>
+    <div id="sizes"><div class="size">۳۷</div><div class="size">۳۸</div><div class="size">۳۹</div><div class="size">۴۰</div></div>
+    <div id="size-sub" class="cap" data-text="از ۳۷ تا ۴۰ *در همه رنگ‌ها*"></div>
+  </section>
+
+  <!-- 5 · INSTALMENTS -->
+  <section id="s5" class="clip" data-start="15" data-duration="3.75" data-track-index="1">
+    <div class="fill bg-ink"></div>
+    <div id="pay-glow"></div>
+    <div id="pay-card"><img src="assets/beige-pair.webp" alt=""></div>
+    <div id="pay-title" class="cap" data-text="[۴ قسطه] بخرش!"></div>
+    <div id="pay-with" class="cap" data-text="پرداخت اقساطی با"></div>
+    <div id="gateways"><div class="gw">اسنپ‌پی</div><div class="gw">ترب‌پی</div></div>
+    <div id="bars">
+      <div class="bar"><i></i><b>قسط ۱</b></div><div class="bar"><i></i><b>قسط ۲</b></div>
+      <div class="bar"><i></i><b>قسط ۳</b></div><div class="bar"><i></i><b>قسط ۴</b></div>
+    </div>
+  </section>
+
+  <!-- 6 · CTA -->
+  <section id="s6" class="clip" data-start="18.75" data-duration="3.75" data-track-index="1">
+    <img class="blur" src="assets/brown-pair.webp" alt="">
+    <div class="fill" style="background:rgba(14,14,15,0.8)"></div><div class="glow"></div>
+    <div id="cta-logo"><img src="assets/logo.png" alt=""></div>
+    <div id="cta-name" class="cap" data-text="ویکی پلاس"></div>
+    <div id="cta-c1" class="cap" data-text="همین الان *سفارش بده*"></div>
+    <div id="cta-btn">vikyplus.ir</div>
+    <div id="cta-c2" class="cap" data-text="سایز ۳۷ تا ۴۰، ۶ رنگ، ۴ قسط با اسنپ‌پی و ترب‌پی"></div>
+  </section>
+
+  <!-- overlays -->
+  <div id="brandwrap" class="clip" data-start="3.75" data-duration="11.25" data-track-index="5" style="pointer-events:none">
+    <div id="brand"><img src="assets/logo.png" alt="">ویکی پلاس</div>
+  </div>
+  <div id="flashwrap" class="clip" data-start="0" data-duration="22.5" data-track-index="6" style="pointer-events:none">
+    <div id="flash"></div>
+  </div>
+</div>
+
+<script>
+  // Build word spans for every caption, synchronously, before the timeline.
+  // *word* = gold, [word] = gold highlight pill. Words stay whole, so Persian shaping is intact.
+  document.querySelectorAll(".cap").forEach(function (el) {
+    var text = el.getAttribute("data-text");
+    var re = /\[([^\]]+)\]|\*([^*]+)\*|(\S+)/g, m;
+    while ((m = re.exec(text))) {
+      if (m[1]) { var s = document.createElement("span"); s.className = "w hl"; s.textContent = m[1]; el.appendChild(s); }
+      else if (m[2]) { m[2].split(" ").forEach(function (w) { var s = document.createElement("span"); s.className = "w g"; s.textContent = w; el.appendChild(s); }); }
+      else { var s2 = document.createElement("span"); s2.className = "w"; s2.textContent = m[3]; el.appendChild(s2); }
+    }
+  });
+
+  window.__timelines = window.__timelines || {};
+  var B = 60 / 128, BAR = 4 * B;
+  var tl = gsap.timeline({ paused: true });
+  var W = function (sel) { return document.querySelectorAll(sel + " .w"); };
+
+  // caption in: words pop one after another; out: drop away
+  function capIn(sel, t, step) {
+    tl.fromTo(W(sel), { autoAlpha: 0, y: 70, scale: 0.6 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.4)", stagger: step || 0.07 }, t);
+  }
+  function capOut(sel, t) { tl.to(W(sel), { autoAlpha: 0, y: -40, duration: 0.16, ease: "power2.in", stagger: 0.02 }, t); }
+  function flash(t, a) { tl.fromTo("#flash", { opacity: a || 0.85 }, { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false }, t); }
+
+  // ---------- 1 · HOOK (0 – 3.75)
+  // frame 0 already reads: the first words are on screen, nothing fades in from nothing.
+  var strobe = document.querySelectorAll("#strobe img");
+  tl.set("#hook-hero", { autoAlpha: 0 }, 0);
+  strobe.forEach(function (img, k) {
+    tl.set(img, { autoAlpha: 1 }, k * B / 2);
+    if (k < strobe.length - 1) tl.set(img, { autoAlpha: 0 }, (k + 1) * B / 2);
+    tl.fromTo(img, { scale: 1.18 }, { scale: 1.04, duration: B / 2, ease: "power2.out" }, k * B / 2);
+  });
+  tl.set(W("#hook-c1"), { autoAlpha: 1 }, 0);
+  tl.fromTo("#hook-c1", { scale: 1.12, rotation: -3 }, { scale: 1, rotation: 0, duration: 0.22, ease: "power4.out" }, 0);
+  tl.to("#hook-c1", { x: 14, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 0.22);
+    capOut("#hook-c1", 0.86);
+  capIn("#hook-c2", 0.94, 0.09);
+  // bar 2: strobe stops on the pink shoe and pushes in
+  tl.set("#strobe", { autoAlpha: 0 }, BAR);
+  tl.set("#hook-hero", { autoAlpha: 1 }, BAR);
+  tl.fromTo("#hook-hero", { scale: 1.0 }, { scale: 1.22, duration: BAR, ease: "power1.in" }, BAR);
+  flash(BAR, 0.5);
+  tl.to("#hook-c2", { y: -300, scale: 0.82, duration: 0.3, ease: "power3.out" }, BAR);
+  capIn("#hook-c3", BAR + 0.05, 0.1);
+  tl.fromTo("#hook-ring", { scale: 0.4, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.7, ease: "power2.out", immediateRender: false }, BAR);
+  capOut("#hook-c3", BAR + 2 * B - 0.12);
+  capIn("#hook-c4", BAR + 2 * B, 0.09);
+  tl.to(W("#hook-c4"), { scale: 1.08, duration: 0.12, yoyo: true, repeat: 3, ease: "sine.inOut" }, BAR + 2 * B + 0.5);
+  tl.fromTo("#hook-ring", { scale: 0.4, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.7, ease: "power2.out", immediateRender: false }, BAR + 2 * B);
+
+  // ---------- 2 · COLOURS (3.75 – 9.375), one colour every two beats
+  var T2 = 2 * BAR;
+  flash(T2, 0.95);
+  for (var i = 1; i <= 6; i++) {
+    var t = T2 + (i - 1) * 2 * B, s = "#sl" + i;
+    if (i > 1) {
+      tl.fromTo(s, { x: -1080, rotation: -3 }, { x: 0, rotation: 0, duration: 0.3, ease: "power3.out" }, t);
+      tl.to("#sl" + (i - 1), { x: 380, scale: 0.92, duration: 0.3, ease: "power3.out" }, t);
+    }
+    tl.fromTo(s + " img", { scale: 1.14 }, { scale: 1.0, duration: 2 * B + 0.3, ease: "power1.out" }, t);
+    tl.fromTo(s + " .chip", { autoAlpha: 0, y: 60, scale: 0.7 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, t + 0.12);
+    tl.fromTo(s + " .count", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, t + 0.2);
+  }
+  // later slides start off to the side so they never flash before their beat
+  for (var j = 2; j <= 6; j++) tl.set("#sl" + j, { x: -1080 }, T2);
+  capIn("#col-cap", T2 + 0.1, 0.08);
+
+  // ---------- 3 · GRID (9.375 – 11.25)
+  var T3 = 9.375;
+  flash(T3, 0.6);
+  tl.fromTo("#grid .cell", { autoAlpha: 0, scale: 0.5, rotation: function (k) { return k % 2 ? 6 : -6; } },
+    { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2)", stagger: B / 2 }, T3);
+  capIn("#grid-cap", T3 + 0.25, 0.12);
+
+  // ---------- 4 · SIZES (11.25 – 15)
+  var T4 = 11.25;
+  flash(T4, 0.5);
+  tl.fromTo("#size-card", { y: -120, scale: 0.85, rotation: -4, autoAlpha: 0 }, { y: 0, scale: 1, rotation: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T4);
+  tl.fromTo("#size-card img", { scale: 1.15 }, { scale: 1.0, duration: 3.75, ease: "none" }, T4);
+  capIn("#size-title", T4 + 0.15);
+  tl.fromTo("#sizes .size", { autoAlpha: 0, y: 90, scale: 0.3, rotation: -12 },
+    { autoAlpha: 1, y: 0, scale: 1, rotation: 0, duration: 0.34, ease: "back.out(2.6)", stagger: B }, T4 + B * 2);
+  tl.to("#sizes .size", { scale: 1.1, duration: 0.11, yoyo: true, repeat: 1, ease: "sine.inOut", stagger: 0.06 }, T4 + B * 6);
+  capIn("#size-sub", T4 + B * 6, 0.07);
+
+  // ---------- 5 · INSTALMENTS (15 – 18.75)
+  var T5 = 15;
+  flash(T5, 0.7);
+  tl.fromTo("#pay-glow", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "power2.out" }, T5);
+  tl.fromTo("#pay-card", { y: 160, rotation: 8, autoAlpha: 0 }, { y: 0, rotation: -3, autoAlpha: 1, duration: 0.45, ease: "back.out(1.6)" }, T5);
+  tl.to("#pay-card", { rotation: 3, y: -16, duration: 3.2, ease: "sine.inOut" }, T5 + 0.45);
+  capIn("#pay-title", T5 + 0.1, 0.12);
+  capIn("#pay-with", T5 + B * 2, 0.05);
+  tl.fromTo("#gateways .gw", { autoAlpha: 0, x: function (k) { return k ? -500 : 500; } },
+    { autoAlpha: 1, x: 0, duration: 0.36, ease: "power3.out", stagger: B / 2 }, T5 + B * 2 + 0.1);
+  tl.fromTo("#bars", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, T5 + B * 3);
+  tl.fromTo("#bars .bar i", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.out", stagger: B }, T5 + B * 4);
+  tl.fromTo("#bars .bar b", { color: "#ffffff" }, { color: "#111111", duration: 0.1, stagger: B }, T5 + B * 4.1);
+
+  // ---------- 6 · CTA (18.75 – 22.5)
+  var T6 = 18.75;
+  flash(T6, 0.9);
+  tl.fromTo("#cta-logo", { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2)" }, T6);
+  capIn("#cta-name", T6 + 0.15, 0.1);
+  capIn("#cta-c1", T6 + B, 0.08);
+  tl.fromTo("#cta-btn", { autoAlpha: 0, y: 80, scale: 0.8 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, T6 + B * 2);
+  tl.to("#cta-btn", { scale: 1.06, duration: B / 2, yoyo: true, repeat: 9, ease: "sine.inOut" }, T6 + B * 4);
+  capIn("#cta-c2", T6 + B * 2.5, 0.03);
+
+  // brand tag
+  tl.fromTo("#brand", { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: 0.35, ease: "power3.out" }, 3.85);
+
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
