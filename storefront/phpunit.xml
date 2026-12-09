@@ -31,6 +31,7 @@
         <env name="SWEEP_UNPAID_ORDERS" value="false"/>
         <env name="SMALL_PHOTOS" value="false"/>
         <env name="ASK_FOR_REVIEWS" value="false"/>
+        <env name="BASALAM_REVIEWS" value="false"/>
         <env name="PAGE_CACHE" value="false"/>
         <env name="SEO_CANONICAL_ROOT" value=""/>
         <!-- The order and welcome messages have their live pattern ids as

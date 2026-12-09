@@ -754,6 +754,59 @@
                 </div>
             @endif
         </div>
+        {{-- «نظر خریداران ما در باسلام» — نظرهای واقعی غرفهٔ فروشگاه در باسلام،
+             با همان ظاهر نظرهای سایت. فقط برای دیدن آدم‌هاست و در دادهٔ
+             ساختاریافتهٔ صفحه نمی‌آید؛ گوگل ستارهٔ نظرهای سایت دیگر را نمی‌پذیرد. --}}
+        @if ($basalamReviews->isNotEmpty())
+            <div class="vp-shop-panel vp-pdp-talk" id="vp-pdp-basalam">
+                <div class="vp-pdp-talk-head">
+                    <h2 class="vp-shop-title">نظر خریداران ما در باسلام</h2>
+
+                    <div class="vp-pdp-talk-avg">
+                        <span class="vp-stars" aria-hidden="true">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <i class="fa-solid fa-star{{ $i <= round($basalamReviews->avg('star')) ? '' : ' is-off' }}"></i>
+                            @endfor
+                        </span>
+                        <b>{{ fa_number(number_format($basalamReviews->avg('star'), 1)) }}</b>
+                        <span>از ۵</span>
+                        <span class="vp-pdp-talk-dot" aria-hidden="true">·</span>
+                        <span>{{ fa_number($basalamReviews->count()) }} امتیاز</span>
+                    </div>
+                </div>
+
+                <p class="vp-pdp-talk-none">این نظرها را خریداران همین کفش در غرفهٔ ویکی پلاس در باسلام نوشته‌اند.</p>
+
+                <ul class="vp-pdp-talk-list">
+                    @foreach ($basalamReviews as $review)
+                        <li class="vp-pdp-talk-one">
+                            <span class="vp-pdp-talk-mark" aria-hidden="true">{{ $review->authorInitial() }}</span>
+
+                            <div class="vp-pdp-talk-who">
+                                <span class="vp-pdp-talk-name">{{ $review->authorName() }}</span>
+
+                                <span class="vp-pdp-talk-meta">
+                                    <span class="vp-stars" aria-hidden="true">
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <i class="fa-solid fa-star{{ $i <= $review->star ? '' : ' is-off' }}"></i>
+                                        @endfor
+                                    </span>
+                                    <span>{{ fa_number($review->star) }} از ۵</span>
+                                    @if ($review->reviewed_at)
+                                        <span class="vp-pdp-talk-dot" aria-hidden="true">·</span>
+                                        <span>{{ fa_date($review->reviewed_at) }}</span>
+                                    @endif
+                                </span>
+                            </div>
+
+                            @if ($review->body)
+                                <p class="vp-pdp-talk-said">{{ $review->body }}</p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </div>
 </section>
 @endsection

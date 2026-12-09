@@ -1577,6 +1577,17 @@ the client saw an old page and had no way to tell why. So, plainly:
   `hasMerchantReturnPolicy` from `storefront.content`, and Adidas, Converse
   and Puma are brands read off the names — `BrandByName::fillBlank()` now runs
   when a product is made, which is the gap that left 130 of 198 without one.
+- **The Basalam stall's reviews are on the product pages, for people only**
+  (2026-12-09). `BasalamReviews` copies the stall's public reviews from
+  `review.basalam.com/api_v3.0/vendor/1583151/reviews` (no token; ten a page —
+  `limit=50` came back empty when measured) into `basalam_reviews`, once a day
+  after a response (`FetchBasalamReviewsAfterResponse`, no cron) or by
+  `php artisan basalam:reviews`. A review sits under the shoe whose
+  `source_id` is its `productId`, under «نظر خریداران ما در باسلام», first word
+  of the name only. **They never reach the JSON-LD**: Google takes review
+  markup only for reviews written on the site, so `aggregateRating` stays the
+  shop's own comments. 25 reviews, 4.9, on 17 shoes when built.
+  `BASALAM_REVIEWS=false` stops the copying. `BasalamReviewsTest`.
 - **A brand's and a section's page carry a buying guide, and the searches
   people type have pages of their own** (2026-12-05). `seo_body` on `brands`
   and `categories`, written at `/admin/seo`: blocks separated by a blank line,

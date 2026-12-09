@@ -334,6 +334,11 @@ return [
         'base_uri' => env('BASALAM_BASE_URI', 'https://openapi.basalam.com'),
         'token' => env('BASALAM_TOKEN'),
         'vendor_id' => env('BASALAM_VENDOR_ID'),
+
+        // The stall's public reviews (BasalamReviews). No token; the id is
+        // the stall's, read off basalam.com/viky-plus on 2026-12-09.
+        'reviews_uri' => env('BASALAM_REVIEWS_URI', 'https://review.basalam.com/api_v3.0'),
+        'reviews_vendor_id' => env('BASALAM_REVIEWS_VENDOR_ID', '1583151'),
         'price_unit' => env('BASALAM_PRICE_UNIT', 'rial'),
 
         /*

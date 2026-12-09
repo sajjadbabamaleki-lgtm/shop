@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BasalamReview;
 use App\Models\Product;
 use App\Models\ProductComment;
 use App\Models\Variant;
@@ -207,6 +208,13 @@ class ProductController extends Controller
              * number up.
              */
             'rating' => $comments->whereNotNull('rating')->avg('rating'),
+            /*
+             * What buyers wrote about this shoe on the Basalam stall. Drawn for
+             * people under its own heading, and deliberately not handed to
+             * PageFacts: Google takes review markup only for reviews written
+             * on the site itself, so these never reach the JSON-LD.
+             */
+            'basalamReviews' => BasalamReview::for($product)->get(),
             'canComment' => ProductCommentController::boughtIt($customer, $product),
             'mine' => $customer === null ? null : ProductComment::query()
                 ->where('product_id', $product->id)
