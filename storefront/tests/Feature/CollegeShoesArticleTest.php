@@ -20,7 +20,11 @@ class CollegeShoesArticleTest extends TestCase
     public function test_it_waits_a_week_after_the_last_queued_article(): void
     {
         $article = Article::where('slug', self::SLUG)->firstOrFail();
-        $before = Article::where('slug', '!=', self::SLUG)->where('status', 'published')->max('published_at');
+        // Only the articles queued before it count: later daily articles are
+        // queued around it and must not move the yardstick.
+        $before = Article::where('id', '<', $article->id)
+            ->where('status', 'published')
+            ->max('published_at');
 
         $this->assertSame('published', $article->status);
         $this->assertTrue($article->published_at->isFuture());
