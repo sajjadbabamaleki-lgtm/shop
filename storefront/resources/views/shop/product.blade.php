@@ -249,6 +249,12 @@
                         </div>
                     </div>
 
+                    {{-- خط خرید قسطی، زیر قیمت و در همهٔ عرض‌ها: هر دو درگاه در صفحهٔ سفارش فعال‌اند. --}}
+                    <a class="vp-pdp-instal" href="{{ storefront_route('installments') }}">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                        امکان خرید قسطی با اسنپ‌پی و ترب‌پی
+                    </a>
+
                     {{-- The stars, and deliberately no count beside them.
 
                          The reference reads «25k+ Total Reviews». There is no

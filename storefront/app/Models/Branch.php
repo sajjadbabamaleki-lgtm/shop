@@ -38,7 +38,7 @@ class Branch extends Model
     public const RESERVED_SLUGS = [
         'about', 'admin', 'api', 'articles', 'assets', 'account', 'auth', 'blog', 'branch',
         'branches', 'brands', 'cart', 'categories', 'category', 'checkout', 'contact',
-        'customer', 'dashboard', 'faq', 'health', 'home', 'livewire', 'login',
+        'customer', 'dashboard', 'faq', 'health', 'home', 'installments', 'livewire', 'login',
         'franchise', 'logout', 'orders', 'pages', 'panel', 'password',
         'payment', 'privacy', 'product', 'products', 'profile', 'register',
         'search', 'shop', 'size-guide', 'sitemap', 'stepped-sale', 'storage',

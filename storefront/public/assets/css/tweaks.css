@@ -15694,6 +15694,24 @@ body.shoe-shop {
   margin-top: 22px;
 }
 
+.vp-pdp-instal {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-gold-ink);
+  text-decoration: none;
+}
+
+.vp-pdp-instal i { color: var(--vp-gold-fill-ink); }
+
+@media (min-width: 992px) {
+  .vp-pdp-info > .vp-pdp-instal { order: 5; margin: 10px 0 8px; font-size: 13px; }
+}
+
 :root {
   --vp-design: ok;
 }

@@ -49,7 +49,7 @@ class ServeStoredPageToNewVisitors
     public const PAGES = [
         'home', 'shop', 'category', 'brand', 'collection', 'product',
         'articles', 'article',
-        'about', 'contact', 'size-guide', 'faq', 'terms', 'privacy', 'support', 'stepped-sale',
+        'about', 'contact', 'size-guide', 'faq', 'terms', 'privacy', 'support', 'stepped-sale', 'installments',
         'wholesale', 'franchise',
     ];
 

@@ -1590,6 +1590,14 @@ the client saw an old page and had no way to tell why. So, plainly:
   markup only for reviews written on the site, so `aggregateRating` stays the
   shop's own comments. 25 reviews, 4.9, on 17 shoes when built.
   `BASALAM_REVIEWS=false` stops the copying. `BasalamReviewsTest`.
+- **`/installments` is «خرید قسطی کفش و کتونی با اسنپ‌پی و ترب‌پی»**
+  (2026-12-09; both lenders live, per the shop). `PageController`, its
+  questions in `partials/installment-faq` and sent as FAQPage, in the sitemap
+  and the page cache, a reserved branch slug. **No instalment figure anywhere**
+  — the gateways print their own. Every product page carries
+  `.vp-pdp-instal` under the price at every width, linking to it; not beside
+  the delivery line, which is hidden below 992. `/collections/sport-sneakers`
+  («کفش ورزشی زنانه») came with it. `InstallmentsPageTest`.
 - **A brand's and a section's page carry a buying guide, and the searches
   people type have pages of their own** (2026-12-05). `seo_body` on `brands`
   and `categories`, written at `/admin/seo`: blocks separated by a blank line,

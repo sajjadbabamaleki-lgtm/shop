@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "55547ff8e22ebaad4275fe0889c731003674a853c2aaf6aa76f7066c661350a3",
-  "words": 8117,
+  "vocabulary": "5303188fd9fa941e2afa860c85597a18df4105b079331e03de22a6ebdc824f2a",
+  "words": 8127,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -75,6 +75,7 @@
     "storefront/resources/views/pages/enquiry-form.blade.php",
     "storefront/resources/views/pages/faq.blade.php",
     "storefront/resources/views/pages/franchise.blade.php",
+    "storefront/resources/views/pages/installments.blade.php",
     "storefront/resources/views/pages/privacy.blade.php",
     "storefront/resources/views/pages/size-guide.blade.php",
     "storefront/resources/views/pages/stepped-sale.blade.php",
@@ -91,6 +92,7 @@
     "storefront/resources/views/partials/footer.blade.php",
     "storefront/resources/views/partials/head.blade.php",
     "storefront/resources/views/partials/header.blade.php",
+    "storefront/resources/views/partials/installment-faq.blade.php",
     "storefront/resources/views/partials/mini-cart.blade.php",
     "storefront/resources/views/partials/mobile-menu.blade.php",
     "storefront/resources/views/partials/scripts.blade.php",

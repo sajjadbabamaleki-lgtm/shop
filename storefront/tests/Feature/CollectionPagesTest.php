@@ -191,4 +191,19 @@ class CollectionPagesTest extends TestCase
             $this->assertStringNotContainsString('اصل', $collection['guide'].$collection['description'], $slug);
         }
     }
+
+    public function test_the_sport_shoes_page_gathers_the_running_models_and_leaves_the_rest(): void
+    {
+        $this->aShoe('کتونی نایک وی تو کی Nike V2K رنگ نقره ای', 'کتونی-نایک-وی-تو-کی-Nike-V2K-رنگ-نقره-ای');
+        $this->aShoe('کتونی آن رانینگ', 'کتونی-آن-رانینگ-ON-Running-رنگ-مشکی');
+        $this->aShoe('ونس آدیداس سامبا', 'ونس-آدیداس-سامبا-Adidas-Samba-رنگ-قهوه-ای');
+
+        $html = $this->page('/collections/sport-sneakers');
+
+        $this->assertStringContainsString(rawurlencode('کتونی-نایک-وی-تو-کی-Nike-V2K-رنگ-نقره-ای'), $html);
+        $this->assertStringContainsString(rawurlencode('کتونی-آن-رانینگ-ON-Running-رنگ-مشکی'), $html);
+        $this->assertStringNotContainsString(rawurlencode('ونس-آدیداس-سامبا-Adidas-Samba-رنگ-قهوه-ای'), $html);
+        $this->assertStringContainsString('<title>خرید کفش ورزشی زنانه | ویکی پلاس</title>', $html);
+        $this->assertStringContainsString('می‌توانم کفش ورزشی را قسطی بخرم؟', $html);
+    }
 }

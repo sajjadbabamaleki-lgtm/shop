@@ -27182,6 +27182,30 @@ body.shoe-shop {
   margin-top: 22px;
 }
 
+/* «امکان خرید قسطی با اسنپ‌پی و ترب‌پی» — one line under the price, at
+   every width. It is not beside the delivery line because that line is
+   hidden below 992, and most visitors are on a phone. Dark gold because it is
+   text, not a fill (see «گلد سبز»); the glyph takes the icon gold. Above 992
+   the head is `display: contents`, so this sits in the info column's order 5
+   right after the price, which is also order 5 and comes first in the DOM. */
+.vp-pdp-instal {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-gold-ink);
+  text-decoration: none;
+}
+
+.vp-pdp-instal i { color: var(--vp-gold-fill-ink); }
+
+@media (min-width: 992px) {
+  .vp-pdp-info > .vp-pdp-instal { order: 5; margin: 10px 0 8px; font-size: 13px; }
+}
+
 :root {
   --vp-design: ok;
 }

@@ -39,6 +39,7 @@ class PageController extends Controller
         'size-guide' => 'size-guide',
         'stepped-sale' => 'stepped-sale',
         'faq' => 'faq',
+        'installments' => 'installments',
         'terms' => 'terms',
         'privacy' => 'privacy',
     ];
