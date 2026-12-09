@@ -775,7 +775,10 @@
                     </div>
                 </div>
 
-                <p class="vp-pdp-talk-none">این نظرها را خریداران همین کفش در غرفهٔ ویکی پلاس در باسلام نوشته‌اند.</p>
+                <p class="vp-pdp-talk-none">
+                    این نظرها را خریداران همین کفش در غرفهٔ ویکی پلاس در باسلام نوشته‌اند.
+                    <a href="{{ $basalamReviews->first()->basalamUrl() }}" target="_blank" rel="nofollow noopener">دیدن همین نظرها در باسلام</a>
+                </p>
 
                 <ul class="vp-pdp-talk-list">
                     @foreach ($basalamReviews as $review)
@@ -783,7 +786,7 @@
                             <span class="vp-pdp-talk-mark" aria-hidden="true">{{ $review->authorInitial() }}</span>
 
                             <div class="vp-pdp-talk-who">
-                                <span class="vp-pdp-talk-name">{{ $review->authorName() }}</span>
+                                <a class="vp-pdp-talk-name" href="{{ $review->basalamUrl() }}" target="_blank" rel="nofollow noopener">{{ $review->authorName() }}</a>
 
                                 <span class="vp-pdp-talk-meta">
                                     <span class="vp-stars" aria-hidden="true">

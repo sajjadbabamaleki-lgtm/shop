@@ -36,6 +36,16 @@ class BasalamReview extends Model
         return $words[0] ?? '' ?: 'خریدار';
     }
 
+    /**
+     * The shoe's own page on the stall, where this same review can be read —
+     * measured 2026-12-09: basalam.com/viky-plus/product/51930761 answers 200
+     * and carries «از همه نظر عالی پاسخگو پیگیر» word for word.
+     */
+    public function basalamUrl(): string
+    {
+        return 'https://basalam.com/'.config('services.basalam.reviews_stall').'/product/'.rawurlencode($this->basalam_product_id);
+    }
+
     public function authorInitial(): string
     {
         return mb_substr($this->authorName(), 0, 1);

@@ -97,6 +97,8 @@ class BasalamReviewsTest extends TestCase
         $this->assertStringContainsString('سارا', $html);
         $this->assertStringNotContainsString('رضائی', $html, 'only the first word of a name is printed');
         $this->assertStringNotContainsString('کفش دیگری', $html);
+        $this->assertStringContainsString('href="https://basalam.com/viky-plus/product/51930761"', $html, 'the reader can check the review where it was written');
+        $this->assertStringContainsString('دیدن همین نظرها در باسلام', $html);
 
         preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $html, $blocks);
         $this->assertNotEmpty($blocks[1]);

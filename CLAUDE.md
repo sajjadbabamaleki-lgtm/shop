@@ -1584,7 +1584,9 @@ the client saw an old page and had no way to tell why. So, plainly:
   after a response (`FetchBasalamReviewsAfterResponse`, no cron) or by
   `php artisan basalam:reviews`. A review sits under the shoe whose
   `source_id` is its `productId`, under «نظر خریداران ما در باسلام», first word
-  of the name only. **They never reach the JSON-LD**: Google takes review
+  of the name only; the name and «دیدن همین نظرها در باسلام» open the shoe's
+  page on the stall (`basalam.com/viky-plus/product/{id}`, measured to carry
+  the same review), new tab, `nofollow`. **They never reach the JSON-LD**: Google takes review
   markup only for reviews written on the site, so `aggregateRating` stays the
   shop's own comments. 25 reviews, 4.9, on 17 shoes when built.
   `BASALAM_REVIEWS=false` stops the copying. `BasalamReviewsTest`.

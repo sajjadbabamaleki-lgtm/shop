@@ -339,6 +339,7 @@ return [
         // the stall's, read off basalam.com/viky-plus on 2026-12-09.
         'reviews_uri' => env('BASALAM_REVIEWS_URI', 'https://review.basalam.com/api_v3.0'),
         'reviews_vendor_id' => env('BASALAM_REVIEWS_VENDOR_ID', '1583151'),
+        'reviews_stall' => env('BASALAM_REVIEWS_STALL', 'viky-plus'),
         'price_unit' => env('BASALAM_PRICE_UNIT', 'rial'),
 
         /*
