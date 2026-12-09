@@ -122,6 +122,32 @@ class CollectionPagesTest extends TestCase
         $this->get('/collections/nothing-like-this')->assertNotFound();
     }
 
+    /**
+     * «بوت چروک» was searched sixteen times in the 28 days to 2026-12-07 and
+     * the shop ranked 75th for it. The four boots carry «چروک» in their live
+     * titles; the row whose *slug* is `bot-pashnh-chrok` is titled «بوت چادری»
+     * and must not be swept in by a Latin slug the words cannot match.
+     */
+    public function test_the_wrinkled_heel_boots_and_the_samba_sandals_have_pages_of_their_own(): void
+    {
+        $this->aShoe('بوت پاشنه چروک رنگ مشکی براق', 'bot-pashnh-chrok-4', 'boot');
+        $this->aShoe('بوت چادری رنگ مشکی', 'bot-pashnh-chrok', 'boot');
+        $this->aShoe('صندل ادیداس سامبا چسبی رنگ سرمه ای', 'صندل-ادیداس-سامبا-چسبی-Adidas-Samba-Sandal-رنگ-سرمه-ای', 'sandal');
+        $this->aShoe('ونس آدیداس سامبا رنگ مشکی', 'samba-vans-black');
+
+        $boots = $this->page('/collections/wrinkled-heel-boots');
+        $this->assertStringContainsString('/products/bot-pashnh-chrok-4', $boots);
+        $this->assertStringNotContainsString('/products/bot-pashnh-chrok"', $boots);
+        $this->assertStringContainsString('<title>خرید بوت پاشنه چروک زنانه | ویکی پلاس</title>', $boots);
+
+        $sandals = $this->page('/collections/samba-sandals');
+        $this->assertStringContainsString(rawurlencode('صندل-ادیداس-سامبا-چسبی-Adidas-Samba-Sandal-رنگ-سرمه-ای'), $sandals);
+        $this->assertStringNotContainsString('/products/samba-vans-black', $sandals, 'the trainer is another section');
+
+        $this->assertStringContainsString('/collections/wrinkled-heel-boots', $this->page('/categories/boot'));
+        $this->assertStringContainsString('/collections/samba-sandals', $this->page('/categories/sandal'));
+    }
+
     public function test_every_collection_names_a_real_section_and_writes_three_questions(): void
     {
         $sections = Category::pluck('slug')->all();
