@@ -13,11 +13,12 @@ jobs:
           UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'
           V=1583151; off=0; : > all.jsonl
           while [ $off -lt 2000 ]; do
-            r=$(curl -s -m 30 -A "$UA" "https://review.basalam.com/api_v3.0/vendor/$V/reviews?limit=50&offset=$off") || break
+            r=$(curl -s -m 30 -A "$UA" "https://review.basalam.com/api_v3.0/vendor/$V/reviews?limit=10&offset=$off") || break
+            [ $off -eq 0 ] && echo "$r" | head -c 300 && echo
             n=$(echo "$r" | jq '.reviews | length'); [ "${n:-0}" -eq 0 ] && break
             echo "$r" | jq -c '.reviews[]' >> all.jsonl
             [ $off -eq 0 ] && echo "$r" | jq -c 'del(.reviews)'
-            off=$((off+50))
+            off=$((off+10))
           done
           echo "reviews: $(wc -l < all.jsonl)"
           echo '--- stars'; jq -r '.star' all.jsonl | sort | uniq -c
