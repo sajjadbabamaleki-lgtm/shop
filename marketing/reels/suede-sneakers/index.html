@@ -31,14 +31,18 @@
   .cap .w.hl { background: var(--gold-grad); color: #111; padding: 0 0.22em 0.06em; border-radius: 0.22em; text-shadow: none; }
 
   /* hook */
-  .strobe img { opacity: 0; visibility: hidden; }
-  .strobe img:first-child { opacity: 1; visibility: visible; }
-  #hook-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0.38), rgba(0,0,0,0.78)); }
-  #hook-c1 { top: 800px; font-size: 200px; }
-  #hook-c2 { top: 820px; left: 30px; right: 30px; font-size: 120px; }
-  #hook-c3 { top: 1240px; font-size: 104px; }
-  #hook-c4 { top: 1240px; font-size: 96px; }
-  #hook-ring { position: absolute; left: 140px; top: 460px; width: 800px; height: 800px; border-radius: 50%; border: 10px solid var(--gold-lit); opacity: 0; }
+  .hk-layer { position: absolute; inset: 0; overflow: hidden; }
+  .hk-strip { position: absolute; left: 0; width: 1080px; height: 240px; overflow: hidden; }
+  .hk-strip img { position: absolute; left: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  #hk-L0 { transform-origin: 36% 44%; }
+  #hk-sweep { position: absolute; top: -200px; left: 0; width: 260px; height: 2400px; transform-origin: center; rotate: 18deg;
+              background: linear-gradient(90deg, rgba(239,201,79,0), rgba(255,240,190,0.55), rgba(239,201,79,0)); mix-blend-mode: screen; }
+  #hk-stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; perspective: 2000px; opacity: 0; visibility: hidden; }
+  #hk-ring { position: absolute; left: 280px; top: 510px; width: 520px; height: 900px; transform-style: preserve-3d; }
+  .hk-card { position: absolute; inset: 0; border-radius: 40px; overflow: hidden; border: 6px solid var(--gold-lit); backface-visibility: hidden;
+             box-shadow: 0 30px 80px rgba(0,0,0,0.6); background: #fff; }
+  .hk-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #hk-tag { top: 1610px; font-size: 104px; }
 
   /* colours */
   .slide { position: absolute; inset: 0; overflow: hidden; }
@@ -102,25 +106,22 @@
 
   <audio id="music" src="assets/music.wav" data-start="0" data-duration="22.5" data-track-index="10" data-volume="1"></audio>
 
-  <!-- 1 · HOOK -->
+  <!-- 1 · HOOK (visual) -->
   <section id="s1" class="clip" data-start="0" data-duration="3.75" data-track-index="1">
-    <div class="fill strobe" id="strobe">
-      <img class="cover" src="assets/pink-1.webp" alt="">
-      <img class="cover" src="assets/black-1.webp" alt="">
-      <img class="cover" src="assets/brown-1.webp" alt="">
-      <img class="cover" src="assets/beige-1.webp" alt="">
-      <img class="cover" src="assets/navy-pair.webp" alt="">
-      <img class="cover" src="assets/pink-pair.webp" alt="">
-      <img class="cover" src="assets/brown-pair.webp" alt="">
-      <img class="cover" src="assets/black-1.webp" alt="">
+    <div id="hk-glow" class="glow"></div>
+    <div id="hk-swap" class="fill" data-imgs="pink-1,black-1,brown-1,beige-1,navy-pair,pink-pair"></div>
+    <div id="hk-sweep"></div>
+    <div id="hk-stage">
+      <div id="hk-ring">
+        <div class="hk-card c0" style="transform: rotateY(0deg) translateZ(560px)"><img src="assets/pink-1.webp" alt=""></div>
+        <div class="hk-card" style="transform: rotateY(60deg) translateZ(560px)"><img src="assets/black-1.webp" alt=""></div>
+        <div class="hk-card" style="transform: rotateY(120deg) translateZ(560px)"><img src="assets/brown-1.webp" alt=""></div>
+        <div class="hk-card" style="transform: rotateY(180deg) translateZ(560px)"><img src="assets/burgundy-pair.webp" alt=""></div>
+        <div class="hk-card" style="transform: rotateY(240deg) translateZ(560px)"><img src="assets/beige-1.webp" alt=""></div>
+        <div class="hk-card" style="transform: rotateY(300deg) translateZ(560px)"><img src="assets/navy-pair.webp" alt=""></div>
+      </div>
     </div>
-    <img id="hook-hero" class="cover" src="assets/pink-1.webp" alt="">
-    <div id="hook-dim"></div>
-    <div id="hook-ring"></div>
-    <div id="hook-c1" class="cap" data-text="[رد نشو!]"></div>
-    <div id="hook-c2" class="cap" data-text="این کتونی جیرو ببین"></div>
-    <div id="hook-c3" class="cap" data-text="*۶ رنگ* داره…"></div>
-    <div id="hook-c4" class="cap" data-text="و می‌تونی [۴ قسطه] بخریش!"></div>
+    <div id="hk-tag" class="cap" data-text="*۶ رنگ* و [۴ قسط]"></div>
   </section>
 
   <!-- 2 · SIX COLOURS -->
@@ -200,6 +201,19 @@
 </div>
 
 <script>
+  (function () {
+    var box = document.getElementById("hk-swap");
+    box.getAttribute("data-imgs").split(",").forEach(function (name, k) {
+      var layer = document.createElement("div"); layer.className = "hk-layer"; if (k === 0) layer.id = "hk-L0";
+      if (k === 0) { var whole = document.createElement("img"); whole.className = "cover"; whole.src = "assets/" + name + ".webp"; layer.appendChild(whole); }
+      else for (var n = 0; n < 8; n++) {
+        var st = document.createElement("div"); st.className = "hk-strip"; st.style.top = (n * 240) + "px";
+        var im = document.createElement("img"); im.src = "assets/" + name + ".webp"; im.style.top = (-n * 240) + "px";
+        st.appendChild(im); layer.appendChild(st);
+      }
+      box.appendChild(layer);
+    });
+  })();
   // Build word spans for every caption, synchronously, before the timeline.
   // *word* = gold, [word] = gold highlight pill. Words stay whole, so Persian shaping is intact.
   document.querySelectorAll(".cap").forEach(function (el) {
@@ -224,32 +238,30 @@
   function capOut(sel, t) { tl.to(W(sel), { autoAlpha: 0, y: -40, duration: 0.16, ease: "power2.in", stagger: 0.02 }, t); }
   function flash(t, a) { tl.fromTo("#flash", { opacity: a || 0.85 }, { opacity: 0, duration: 0.28, ease: "power2.out", immediateRender: false }, t); }
 
-  // ---------- 1 · HOOK (0 – 3.75)
-  // frame 0 already reads: the first words are on screen, nothing fades in from nothing.
-  var strobe = document.querySelectorAll("#strobe img");
-  tl.set("#hook-hero", { autoAlpha: 0 }, 0);
-  strobe.forEach(function (img, k) {
-    tl.set(img, { autoAlpha: 1 }, k * B / 2);
-    if (k < strobe.length - 1) tl.set(img, { autoAlpha: 0 }, (k + 1) * B / 2);
-    tl.fromTo(img, { scale: 1.18 }, { scale: 1.04, duration: B / 2, ease: "power2.out" }, k * B / 2);
-  });
-  tl.set(W("#hook-c1"), { autoAlpha: 1 }, 0);
-  tl.fromTo("#hook-c1", { scale: 1.12, rotation: -3 }, { scale: 1, rotation: 0, duration: 0.22, ease: "power4.out" }, 0);
-  tl.to("#hook-c1", { x: 14, duration: 0.04, yoyo: true, repeat: 5, ease: "none" }, 0.22);
-    capOut("#hook-c1", 0.86);
-  capIn("#hook-c2", 0.94, 0.09);
-  // bar 2: strobe stops on the pink shoe and pushes in
-  tl.set("#strobe", { autoAlpha: 0 }, BAR);
-  tl.set("#hook-hero", { autoAlpha: 1 }, BAR);
-  tl.fromTo("#hook-hero", { scale: 1.0 }, { scale: 1.22, duration: BAR, ease: "power1.in" }, BAR);
-  flash(BAR, 0.5);
-  tl.to("#hook-c2", { y: -300, scale: 0.82, duration: 0.3, ease: "power3.out" }, BAR);
-  capIn("#hook-c3", BAR + 0.05, 0.1);
-  tl.fromTo("#hook-ring", { scale: 0.4, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.7, ease: "power2.out", immediateRender: false }, BAR);
-  capOut("#hook-c3", BAR + 2 * B - 0.12);
-  capIn("#hook-c4", BAR + 2 * B, 0.09);
-  tl.to(W("#hook-c4"), { scale: 1.08, duration: 0.12, yoyo: true, repeat: 3, ease: "sine.inOut" }, BAR + 2 * B + 0.5);
-  tl.fromTo("#hook-ring", { scale: 0.4, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.7, ease: "power2.out", immediateRender: false }, BAR + 2 * B);
+  // ---------- 1 · HOOK (0 – 3.75): purely visual
+  // beat 1: frame 0 is a macro of the embossed star; it pulls back to the whole shoe
+  tl.fromTo("#hk-L0", { scale: 3.3 }, { scale: 1, duration: B, ease: "power3.inOut" }, 0);
+  tl.fromTo("#hk-sweep", { x: -900 }, { x: 1300, duration: 0.55, ease: "power2.inOut" }, 0);
+  tl.fromTo("#hk-swap", { x: 0 }, { x: 16, duration: 0.035, yoyo: true, repeat: 5, ease: "none" }, B);
+  // then the same shoe changes colour on every eighth note, cut into slices
+  var layers = document.querySelectorAll("#hk-swap .hk-layer");
+  for (var k = 1; k < layers.length; k++) {
+    var t = B + (k - 1) * B / 2;
+    tl.fromTo(layers[k].querySelectorAll(".hk-strip"), { x: function (n) { return n % 2 ? 1080 : -1080; } },
+      { x: 0, duration: 0.2, ease: "power3.out", stagger: 0.016 }, t);
+    tl.fromTo(layers[k], { scale: 1.12 }, { scale: 1, duration: B / 2, ease: "power2.out" }, t);
+    flash(t, 0.22);
+  }
+  // the deck of colours folds away into a spinning ring of all six
+  tl.to("#hk-swap", { scale: 0.42, autoAlpha: 0, duration: 0.28, ease: "power3.in" }, BAR - 0.26);
+  tl.fromTo("#hk-stage", { autoAlpha: 0, scale: 0.35 }, { autoAlpha: 1, scale: 0.95, duration: 0.42, ease: "back.out(1.6)" }, BAR - 0.08);
+  tl.fromTo("#hk-ring", { rotationY: 330 }, { rotationY: -720, duration: 1.45, ease: "expo.out" }, BAR - 0.08);
+  tl.fromTo("#hk-glow", { scale: 0.5, opacity: 0 }, { scale: 1.1, opacity: 1, duration: 0.5, ease: "power2.out" }, BAR);
+  tl.fromTo("#hk-tag .w", { autoAlpha: 0, y: 60, scale: 0.6 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2.4)", stagger: 0.07 }, BAR + 0.45);
+  tl.to("#hk-tag .w", { autoAlpha: 0, y: 40, duration: 0.15, stagger: 0.02 }, 3.25);
+  // camera pushes into the pink card, which becomes the next scene's first frame
+  tl.to("#hk-stage .hk-card:not(.c0)", { autoAlpha: 0, duration: 0.25 }, 3.3);
+  tl.to("#hk-stage", { scale: 2.25, duration: 0.45, ease: "power3.in" }, 3.3);
 
   // ---------- 2 · COLOURS (3.75 – 9.375), one colour every two beats
   var T2 = 2 * BAR;
