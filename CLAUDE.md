@@ -1592,6 +1592,19 @@ the client saw an old page and had no way to tell why. So, plainly:
   (the one ترب's `product_group_id` uses), and those are taken out of the
   similar-budget shelf under it; photographs' alts are the name with its
   colour. `CollectionPagesTest`, `OtherColoursShelfTest`, `SeoPanelTest`.
+- **Articles reach the shop without a deploy, through the article inbox**
+  (2026-12-09). «نمیشه مقاله … از طریق پنل ادمین خودمون بفرستیمش رو سایت که از
+  کردیتمون روی لیارا کم نشه؟» — an article is a row, and a deploy to insert a
+  row is credit spent on a rebuild. A JSON file under `articles/inbox/`,
+  pushed on any branch, makes `post-articles.yml` POST it from a runner to
+  `/api/articles/inbox` (`ArticleInboxController`, in `routes/torob.php` for
+  the no-CSRF reason) with `ARTICLE_INBOX_TOKEN` as a bearer token — the same
+  value in the Liara app's variables and the repository's secrets. It only
+  **adds** (an existing slug is 409, untouched, since the shop may have edited
+  it) and only **schedules** (a past date is refused; no date is a draft), so
+  everything arriving is «زمان‌بندی‌شده» in `/admin/articles` first. No token
+  set means the route answers 404. `ArticleInboxTest`. The daily SEO run writes
+  its article there once the inbox is live; until then, as a migration.
 - **`.vp-page` is one link in the paginator**, not a page. It carries
   `display: grid; height: 38px`, and a panel that wore the name came out 64px
   tall with its whole content spilling out under the footer. The content pages

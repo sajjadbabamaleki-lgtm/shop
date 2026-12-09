@@ -412,6 +412,15 @@ return [
     |
     */
 
+    /*
+     * The article inbox: the daily SEO run posts each new article here from a
+     * GitHub runner, so an article reaches the shop without a deploy (every
+     * deploy costs Liara credit). Unset means the door does not exist (404).
+     */
+    'article_inbox' => [
+        'token' => env('ARTICLE_INBOX_TOKEN'),
+    ],
+
     'torob' => [
         'enabled' => env('TOROB_ENABLED', false),
         'public_key' => env('TOROB_PUBLIC_KEY'),

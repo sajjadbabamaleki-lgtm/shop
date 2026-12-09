@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArticleInboxController;
 use App\Http\Controllers\EmallsFeedController;
 use App\Http\Controllers\TorobFeedController;
 use App\Http\Middleware\VerifyTorobToken;
@@ -70,3 +71,11 @@ Route::post('/api/torob_api/v3/products', TorobFeedController::class)
  */
 Route::post('/wp-json/emalls_ext/v1/products', EmallsFeedController::class)
     ->name('emalls.products');
+
+/*
+ * The article inbox — see ArticleInboxController. A machine's POST again, so
+ * it lives here for the same no-CSRF reason, behind its own bearer token.
+ */
+Route::post('/api/articles/inbox', ArticleInboxController::class)
+    ->middleware('throttle:30,1')
+    ->name('articles.inbox');
