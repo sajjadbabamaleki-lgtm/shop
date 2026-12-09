@@ -681,9 +681,22 @@ class CatalogueController extends Controller
         ], [], ['title' => 'نام محصول']);
     }
 
+    /**
+     * The address, in the words of the title — Persian kept as Persian, the
+     * way `basalam:import` has always written it.
+     *
+     * It used to be `Str::slug()`, which transliterates: «بوت پاشنه چروک رنگ
+     * مشکی براق» came out `bot-pashnh-chrok-rng-mshky-brak`, and a title typed
+     * without its colour came out `bot-pashnh-chrok-4`. Neither carries a
+     * word a shopper types, the collections' Persian words cannot match it,
+     * and a row renamed later («بوت چادری») goes on wearing another shoe's
+     * name in its address. Set once and never rewritten: an address Google
+     * and ترب already hold is not changed by renaming the shoe.
+     */
     private function freeSlug(string $title): string
     {
-        $base = Str::slug($title) ?: 'product';
+        $base = trim(preg_replace('~[^\p{L}\p{N}]+~u', '-', $title) ?? '', '-');
+        $base = $base === '' ? 'product' : Str::limit($base, 80, '');
         $slug = $base;
         $n = 1;
 

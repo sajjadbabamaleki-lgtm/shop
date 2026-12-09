@@ -81,6 +81,10 @@ class CatalogueAndStaffTest extends TestCase
 
         $product = Product::where('title', 'کتونی آدیداس سامبا')->firstOrFail();
 
+        // The address carries the title's own words, as an imported shoe's
+        // does — not a transliteration no shopper types.
+        $this->assertSame('کتونی-آدیداس-سامبا', $product->slug);
+
         // No sizes yet, so it is not in the shop — which is correct, and is
         // what the screen says out loud.
         $this->get('/products')->assertDontSee('کتونی آدیداس سامبا', false);
