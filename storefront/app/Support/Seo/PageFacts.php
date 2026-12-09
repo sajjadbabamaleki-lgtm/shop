@@ -412,10 +412,30 @@ class PageFacts
      */
     public static function description(Product $product, ?BranchOffer $offer = null): string
     {
-        $own = trim(strip_tags((string) ($product->seo_description ?: $product->description)));
+        $written = trim((string) $product->seo_description);
+
+        if ($written !== '') {
+            return Str::limit(preg_replace('/\s+/u', ' ', strip_tags($written)), self::DESCRIPTION_LIMIT, '');
+        }
+
+        $own = preg_replace('/\s+/u', ' ', trim(strip_tags((string) $product->description)));
 
         if ($own !== '') {
-            return Str::limit(preg_replace('/\s+/u', ' ', $own), self::DESCRIPTION_LIMIT, '');
+            // A supplier writes one description per shoe and lists each colour
+            // as its own product, so every colourway carried the same sentence
+            // and Search Console counted 44 of them as duplicates of each other
+            // (2026-12-09, «Duplicate, Google chose different canonical»). The
+            // name with its colour goes first unless the sentence already says
+            // which colour this page is. A description the shop wrote for this
+            // page in `seo_description` is used as it stands, above.
+            $name = self::nameWithColour($product);
+            $colour = self::colourOf($product);
+
+            if ($colour !== null && ! str_contains(fold_persian($own), fold_persian($colour))) {
+                $own = $name.' — '.$own;
+            }
+
+            return Str::limit($own, self::DESCRIPTION_LIMIT, '');
         }
 
         $parts = [self::nameWithColour($product)];
