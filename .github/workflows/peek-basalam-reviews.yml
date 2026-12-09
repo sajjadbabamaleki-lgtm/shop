@@ -1,0 +1,25 @@
+name: Peek Basalam reviews (temporary)
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/peek-basalam-reviews.yml']
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Booth page
+        run: |
+          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'
+          curl -sL -A "$UA" https://basalam.com/viky-plus -o booth.html -w 'booth %{http_code} %{size_download}\n'
+          echo '--- api hosts'; grep -oE 'https?://[a-z0-9.-]*basalam\.com/[A-Za-z0-9_/.-]*' booth.html | sort | uniq -c | sort -rn | head -40
+          echo '--- review words'; grep -oiE '.{80}(review|comment|rating|نظر).{120}' booth.html | head -20
+          echo '--- product links'; grep -oE '/viky-plus/product/[0-9]+' booth.html | sort -u | head -5
+          grep -oE '"vendor":\{"id":[0-9]+|"vendorId":[0-9]+|"vendor_id":[0-9]+' booth.html | head -3
+      - name: One product page
+        run: |
+          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'
+          P=$(grep -oE '/viky-plus/product/[0-9]+' booth.html | head -1)
+          echo "product $P"
+          curl -sL -A "$UA" "https://basalam.com$P" -o p.html -w 'product %{http_code} %{size_download}\n'
+          grep -oE 'https?://[a-z0-9.-]*basalam\.com/[A-Za-z0-9_/.-]*' p.html | sort | uniq -c | sort -rn | head -40
+          grep -oiE '.{60}(review|comment|rating|rate).{160}' p.html | head -20
