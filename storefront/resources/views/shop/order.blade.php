@@ -240,6 +240,13 @@
                             <div class="vp-cart-what">
                                 <span class="vp-cart-name">{{ $item->product_title }}</span>
                                 <span class="vp-cart-meta">سایز {{ fa_number((int) $item->size_value) }} — کد {{ $item->sku }}</span>
+                                {{-- پیامک نظرسنجی لینک ندارد (اینماد ستاره‌دار
+                                     نداریم)، پس خریدار را به همین‌جا می‌فرستد. --}}
+                                @if ($order->status === \App\Models\Order::DELIVERED
+                                    && ($reviewed = $item->variant?->product)
+                                    && $reviewed->status === 'active')
+                                    <a class="vp-cart-keep" href="{{ storefront_route('product', $reviewed) }}#vp-pdp-talk">نظر بدهید</a>
+                                @endif
                             </div>
                             <div class="vp-cart-qty-static">{{ fa_number($item->quantity) }} عدد</div>
                             <div class="vp-cart-money"><strong>{{ toman($item->line_total) }} <span>تومان</span></strong></div>

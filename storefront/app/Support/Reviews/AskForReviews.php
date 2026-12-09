@@ -55,10 +55,7 @@ final class AskForReviews
                 continue;
             }
 
-            Messages::send(Sender::REVIEW, $order->contact_phone, [
-                $order->contact_name,
-                ReviewLink::code($order),
-            ]);
+            Messages::send(Sender::REVIEW, $order->contact_phone, [$order->contact_name]);
             $asked++;
         }
 

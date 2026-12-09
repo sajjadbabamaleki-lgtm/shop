@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "5e51f55105b7b21d8c59470648a51a8e73afd62636e6f909ea933c22bb37b94b",
-  "words": 8110,
+  "vocabulary": "824cd2c26e3ded1e6355d0ee2578637925cacdab2209ac561e45919b899bf1dc",
+  "words": 8111,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",

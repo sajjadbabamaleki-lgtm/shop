@@ -76,8 +76,12 @@ class AskForReviewsTest extends TestCase
         [$sms] = $this->box->sent;
         $this->assertSame(Sender::REVIEW, $sms['purpose']);
         $this->assertSame('09123456789', $sms['phone']);
-        $this->assertSame(['سجاد', ReviewLink::code($order)], $sms['args']);
-        $this->assertStringContainsString('vikyplus.ir/r/'.ReviewLink::code($order), $sms['message']);
+        $this->assertSame(['سجاد'], $sms['args']);
+        // Melipayamak refuses a link without a starred eNamad (pattern 612959,
+        // 2026-12-09): no address of any kind in the text.
+        $this->assertStringNotContainsString('vikyplus.ir', $sms['message']);
+        $this->assertStringNotContainsString('http', $sms['message']);
+        $this->assertStringContainsString('«نظر بدهید»', $sms['message']);
         $this->assertLessThanOrEqual(40, strlen(ReviewLink::code($order)), 'An SMS value is cut at forty characters.');
         $this->assertNotNull($order->fresh()->review_asked_at);
     }
@@ -97,6 +101,21 @@ class AskForReviewsTest extends TestCase
         $this->assertSame([], $this->box->sent);
         $this->assertNull($soon->fresh()->review_asked_at);
         $this->assertNull($old->fresh()->review_asked_at);
+    }
+
+    public function test_a_delivered_order_offers_its_shoe_at_its_comment_form_and_an_open_one_does_not(): void
+    {
+        $order = $this->delivered(4);
+        $form = url('/products/nike-v2k-run').'#vp-pdp-talk';
+
+        app(TenantContext::class)->forget();
+        $this->get('/orders/'.$order->number)->assertOk()
+            ->assertSee('نظر بدهید', false)
+            ->assertSee($form, false);
+
+        $order->forceFill(['status' => Order::SHIPPED])->saveQuietly();
+        app(TenantContext::class)->forget();
+        $this->get('/orders/'.$order->number)->assertOk()->assertDontSee('نظر بدهید', false);
     }
 
     public function test_the_link_opens_the_shoe_at_its_comments_and_refuses_a_forged_code(): void

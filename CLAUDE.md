@@ -1565,9 +1565,12 @@ the client saw an old page and had no way to tell why. So, plainly:
   delivered more than 30 days ago, swept after a response every ten minutes
   (`AskForReviewsAfterResponse`, no cron). **Off until `SMS_PATTERN_REVIEW` is
   set** — the pattern is not approved at Melipayamak yet, and its approved text
-  must match `Messages::TEXTS[Sender::REVIEW]`. The link is `vikyplus.ir/r/{code}`
-  (`ReviewLink`: base36 id + an HMAC, under the 40-character value limit), which
-  opens the shoe at `#vp-pdp-talk`. Why: Google's Rich Results Test on a live
+  must match `Messages::TEXTS[Sender::REVIEW]`. **The text carries no link**:
+  Melipayamak refused the first pattern (612959, 2026-12-09) because a link
+  needs a starred eNamad, so it sends the buyer to their account, where a
+  delivered order prints «نظر بدهید» beside each shoe (`shop/order`) opening
+  it at `#vp-pdp-talk`. `ReviewLink` and `/r/{code}` (base36 id + an HMAC)
+  stay for the day the eNamad allows a link again. Why: Google's Rich Results Test on a live
   page asked for `review` and `aggregateRating`, which only published buyers'
   comments can fill. Same day: a single-priced product's offer is an `Offer`
   (merchant listings read nothing else) with `shippingDetails` and

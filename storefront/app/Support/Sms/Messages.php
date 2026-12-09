@@ -47,10 +47,13 @@ final class Messages
         Sender::CANCELLED => 'کاربر {0} سفارش {1} لغو گردید .در صورت پرداخت , مبلغ تا ۷۲ ساعت برگشت داده می شود.ویکی پلاس',
         Sender::PAID => "کاربر گرامی {0} پرداخت سفارش {1} با موفقیت انجام شد .شماره پیگیری {2} .\nفروشگاه ویکی پلاس",
         Sender::WELCOME => "کاربر گرامی{0} به ویکی پلاس خوش آمدید.\nپشتیبانی ما همیشه همراه شماست.",
-        // Not approved at Melipayamak yet: SMS_PATTERN_REVIEW is unset until
-        // it is, and unset is off. {1} is the short code of `ReviewLink`, so
-        // the address in the approved text is fixed and only the code varies.
-        Sender::REVIEW => "{0} عزیز، امیدواریم از خریدتان راضی باشید.\nنظر شما درباره کفشی که خریدید به خریداران دیگر کمک می‌کند:\nvikyplus.ir/r/{1}\nویکی پلاس",
+        // No link: Melipayamak refused the first pattern (612959) on
+        // 2026-12-09 — «به دلیل نداشتن اینماد ستاره دار، امکان درج لینک
+        // ندارید». So the text sends the buyer to their account, where a
+        // delivered order offers «نظر بدهید» beside every shoe. Once the shop
+        // holds a starred eNamad, `ReviewLink` and `/r/{code}` are still here
+        // to put the one-tap link back. Off until SMS_PATTERN_REVIEW is set.
+        Sender::REVIEW => "{0} عزیز، امیدواریم از خریدتان راضی باشید.\nبرای ثبت نظر درباره کفشی که خریدید، وارد حساب کاربری خود در سایت ویکی پلاس شوید و در بخش سفارش‌ها روی «نظر بدهید» بزنید.\nویکی پلاس",
     ];
 
     /**
