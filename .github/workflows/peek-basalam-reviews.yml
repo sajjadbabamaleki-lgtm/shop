@@ -7,19 +7,21 @@ jobs:
   peek:
     runs-on: ubuntu-latest
     steps:
-      - name: Booth page
+      - name: Product ids and reviews
         run: |
           UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'
-          curl -sL -A "$UA" https://basalam.com/viky-plus -o booth.html -w 'booth %{http_code} %{size_download}\n'
-          echo '--- api hosts'; grep -oE 'https?://[a-z0-9.-]*basalam\.com/[A-Za-z0-9_/.-]*' booth.html | sort | uniq -c | sort -rn | head -40
-          echo '--- review words'; grep -oiE '.{80}(review|comment|rating|نظر).{120}' booth.html | head -20
-          echo '--- product links'; grep -oE '/viky-plus/product/[0-9]+' booth.html | sort -u | head -5
-          grep -oE '"vendor":\{"id":[0-9]+|"vendorId":[0-9]+|"vendor_id":[0-9]+' booth.html | head -3
-      - name: One product page
-        run: |
-          UA='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'
-          P=$(grep -oE '/viky-plus/product/[0-9]+' booth.html | head -1)
-          echo "product $P"
-          curl -sL -A "$UA" "https://basalam.com$P" -o p.html -w 'product %{http_code} %{size_download}\n'
-          grep -oE 'https?://[a-z0-9.-]*basalam\.com/[A-Za-z0-9_/.-]*' p.html | sort | uniq -c | sort -rn | head -40
-          grep -oiE '.{60}(review|comment|rating|rate).{160}' p.html | head -20
+          curl -sL -A "$UA" https://basalam.com/viky-plus -o booth.html
+          echo '--- booth identity'; grep -oE '"identifier":"viky-plus"[^}]{0,200}' booth.html | head -2
+          grep -oE '.{200}"identifier":"viky-plus"' booth.html | grep -oE '"id":[0-9]+' | tail -2
+          echo '--- product url shapes'; grep -oE 'basalam\.com/[a-z0-9-]+/product/[0-9]+|/p/[0-9]+|"product_id":[0-9]+' booth.html | sort -u | head -10
+          IDS=$(grep -oE '/product/[0-9]+|/p/[0-9]+' booth.html | grep -oE '[0-9]+' | sort -u | head -40)
+          echo "ids: $(echo $IDS | wc -w)"
+          total=0
+          for id in $IDS; do
+            r=$(curl -s -A "$UA" "https://review.basalam.com/api_v3.0/product/$id/reviews?limit=10&offset=0")
+            n=$(echo "$r" | jq -r '.total_count // .meta.total_count // empty' 2>/dev/null)
+            echo "product $id reviews=${n:-?} $(echo "$r" | head -c 120)"
+          done
+          FIRST=$(for id in $IDS; do r=$(curl -s -A "$UA" "https://review.basalam.com/api_v3.0/product/$id/reviews?limit=3&offset=0"); n=$(echo "$r" | jq -r '.total_count // 0' 2>/dev/null); [ "${n:-0}" -gt 0 ] && { echo $id; break; }; done)
+          echo "--- a sample from $FIRST"
+          curl -s -A "$UA" "https://review.basalam.com/api_v3.0/product/$FIRST/reviews?limit=3&offset=0" | jq '.' | head -120
