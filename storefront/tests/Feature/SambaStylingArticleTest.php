@@ -70,4 +70,20 @@ class SambaStylingArticleTest extends TestCase
 
         $this->assertSame(['/categories/boot', '/collections/ankle-boots', '/collections/long-boots'], $paths);
     }
+
+    public function test_the_light_sneaker_and_foot_size_articles_gain_their_pages(): void
+    {
+        $light = array_column(Article::where('slug', 'ست-کردن-کتونی-روشن-با-لباس-روزمره')->firstOrFail()->shop_links, 'path');
+        $this->assertContains('/brands/new-balance', $light);
+        $this->assertContains('/collections/white-sneakers', $light);
+        $this->assertSame(count($light), count(array_unique($light)));
+
+        $size = array_column(Article::where('slug', 'اندازه-گرفتن-درست-سایز-پا-در-خانه')->firstOrFail()->shop_links, 'path');
+        $this->assertSame(['/size-guide', '/categories/sneaker'], $size);
+
+        $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
+        foreach (array_merge($light, $size) as $path) {
+            $this->get($path)->assertOk();
+        }
+    }
 }
