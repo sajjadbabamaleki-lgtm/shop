@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
-@section('title', 'فروش عمده')
-@section('description', 'خرید عمده کفش و کیف زنانه از ویکی پلاس: کتونی، بوت و کفش مجلسی برای فروشگاه‌ها، با فروشگاه حضوری عمده در تهران.')
+@section('title', 'خرید عمده کفش زنانه؛ کتونی، بوت و صندل')
+@section('description', 'خرید عمده کفش زنانه از ویکی پلاس برای بوتیک‌ها و فروشندگان اینترنتی: کتونی و ونس، بوت و نیم‌بوت، صندل و کفش مجلسی، با مراجعهٔ حضوری عمده در تهران و ارسال به سراسر ایران.')
 
 {{--
     «فروش عمده».
@@ -22,12 +22,20 @@
     no mail provider. /admin/enquiries is where it is read.
 --}}
 
+@section('meta')
+@if ($vpFaq = \App\Support\Seo\PageFacts::faq(view('partials.wholesale-faq')->render()))
+<script type="application/ld+json">
+{!! json_encode($vpFaq, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+</script>
+@endif
+@endsection
+
 @section('content')
 <section class="vp-shop-section">
     <div class="container th-container">
         <div class="vp-shop-panel vp-doc">
 
-            <h1 class="vp-shop-title">فروش عمده</h1>
+            <h1 class="vp-shop-title">خرید عمده کفش زنانه</h1>
 
             @if (session('sent'))
                 <p class="vp-note is-good">
@@ -41,6 +49,15 @@
                 را از ویکی پلاس عمده بخرید. بگویید چه می‌خواهید و چند تا؛ ما
                 تماس می‌گیریم و قیمت و زمان تحویل را می‌گوییم.
             </p>
+
+            <h2>چه چیزهایی را عمده می‌فروشیم</h2>
+            <ul class="vp-doc-list">
+                <li><a href="{{ storefront_route('category', 'sneaker') }}">کتونی و ونس زنانه</a>؛ جردن وان، سامبا، نیوبالانس، ال استار و ونس‌های دوبند</li>
+                <li><a href="{{ storefront_route('category', 'boot') }}">بوت، نیم‌بوت و چکمهٔ زنانه</a></li>
+                <li><a href="{{ storefront_route('category', 'sandal') }}">صندل و اسلیپر</a></li>
+                <li><a href="{{ storefront_route('category', 'majlesi') }}">کفش و صندل مجلسی</a></li>
+                <li><a href="{{ storefront_route('category', 'college') }}">کالج زنانه</a></li>
+            </ul>
 
             <h2>چطور کار می‌کند</h2>
             <ol class="vp-doc-steps">
@@ -104,6 +121,11 @@
                 <a href="{{ config('storefront.contact.phone_href') }}">{{ config('storefront.contact.phone') }}</a>
                 تماس بگیرید.
             </p>
+
+            <h2>پرسش‌های پرتکرار خرید عمده</h2>
+            <div class="vp-faq">
+                @include('partials.wholesale-faq')
+            </div>
 
             <div class="vp-doc-links">
                 <a class="vp-doc-link" href="{{ storefront_route('shop') }}">دیدن محصولات</a>

@@ -1629,6 +1629,25 @@ the client saw an old page and had no way to tell why. So, plainly:
   everything arriving is «زمان‌بندی‌شده» in `/admin/articles` first. No token
   set means the route answers 404. `ArticleInboxTest`. The daily SEO run writes
   its article there once the inbox is live; until then, as a migration.
+- **A dated discount puts its prices back by itself: `PriceCampaign`**
+  (2026-12-11, «کفش‌های یلدایی»). The stepped sale's window only decides
+  whether a struck-through number is drawn — when `promotion_ends_at` passes,
+  the lowered `price` stays. `PriceCampaign::start()` lowers each offer by a
+  percentage (rounded by `OfferPrice::scaled`), keeps the old price struck
+  through, sets the window and records what was there in
+  `price_campaign_offers`; `end()`, run after a response at most once a minute
+  (`EndPriceCampaignsAfterResponse`, no cron; `END_PRICE_CAMPAIGNS=false` in the
+  suite), puts each price back **only if it is still the campaign's** — a price
+  changed by hand meanwhile is left alone. An offer already discounted is
+  skipped, never cut twice. The product page names the discount by the
+  campaign's label («تخفیف یلدایی») instead of «تخفیف پله‌ای». The Yalda one:
+  every red/crimson shoe (the `yalda-shoes` collection's own words), central
+  branch, 10%, until 2026-12-23 00:00 Tehran. `YaldaShoesTest`.
+- **`/wholesale` is written for «خرید عمده کفش زنانه»** (2026-12-11): its
+  title, H1, the sections it sells as links, and five questions in
+  `partials/wholesale-faq` sent as FAQPage — no price, no minimum order, no
+  size run, because none exists. An article on buying shoes wholesale links to
+  it.
 - **`.vp-page` is one link in the paginator**, not a page. It carries
   `display: grid; height: 38px`, and a panel that wore the name came out 64px
   tall with its whole content spilling out under the footer. The content pages

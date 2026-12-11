@@ -15,6 +15,7 @@ return [
 
     // Ask a delivered order's buyer for a review by SMS (AskForReviews).
     'ask_for_reviews' => env('ASK_FOR_REVIEWS', true),
+    'end_price_campaigns' => env('END_PRICE_CAMPAIGNS', true),
     'basalam_reviews' => env('BASALAM_REVIEWS', true),
 
     // A stored copy of a catalogue page for a visitor with no session yet —

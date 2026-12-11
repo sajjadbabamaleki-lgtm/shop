@@ -232,7 +232,7 @@
                                  sale it has nothing to do with. The cut is the
                                  same number either way. --}}
                             @if ($offer->discountPercent())
-                                <span class="vp-pdp-ladder">٪{{ fa_number($offer->discountPercent()) }} {{ $offer->promotion_starts_at || $offer->promotion_ends_at ? 'تخفیف پله‌ای' : 'تخفیف' }}</span>
+                                <span class="vp-pdp-ladder">٪{{ fa_number($offer->discountPercent()) }} {{ \App\Support\Catalogue\PriceCampaign::labelFor($offer) ?? ($offer->promotion_starts_at || $offer->promotion_ends_at ? 'تخفیف پله‌ای' : 'تخفیف') }}</span>
                             @endif
 
                             @if ($product->brand)

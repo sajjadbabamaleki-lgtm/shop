@@ -1,0 +1,183 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Article;
+use App\Models\Branch;
+use App\Models\BranchInventory;
+use App\Models\BranchOffer;
+use App\Models\Category;
+use App\Models\PriceCampaignOffer;
+use App\Models\Product;
+use App\Support\Catalogue\Collections;
+use App\Support\Catalogue\PriceCampaign;
+use App\Support\Tenancy\TenantContext;
+use Database\Seeders\BranchSeeder;
+use Database\Seeders\CatalogueSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
+
+/**
+ * «کفش‌های یلدایی» (2026-12-11): the red and crimson shoes on a page of their
+ * own and 10% off until the end of 1 Dey, after which the prices put
+ * themselves back — and the wholesale page and article written the same day.
+ */
+class YaldaShoesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
+        app(TenantContext::class)->set(Branch::central());
+        Cache::flush();
+    }
+
+    private function aShoe(string $title, string $slug, int $price = 3_000_000, ?int $compare = null): BranchOffer
+    {
+        $product = Product::create([
+            'slug' => $slug, 'title' => $title, 'short_title' => mb_substr($title, 0, 20),
+            'status' => 'active', 'published_at' => now()->subMinute(),
+        ]);
+        $product->categories()->sync([Category::where('slug', 'sneaker')->value('id')]);
+
+        $variant = $product->variants()->create([
+            'sku' => 'VP-YLD-'.strtoupper(substr(md5($slug), 0, 8)), 'size_value' => '38', 'size_system' => 'EU',
+            'display_color' => 'نامشخص', 'color_family' => 'unspecified', 'status' => 'active',
+        ]);
+
+        BranchInventory::create(['branch_id' => Branch::central()->id, 'variant_id' => $variant->id, 'stock_on_hand' => 2, 'stock_reserved' => 0]);
+
+        return BranchOffer::create(['branch_id' => Branch::central()->id, 'variant_id' => $variant->id, 'price' => $price, 'compare_at_price' => $compare, 'status' => 'active']);
+    }
+
+    private function start(): array
+    {
+        return PriceCampaign::start(
+            'yalda-1405', 'تخفیف یلدایی', 10, now()->addDays(10),
+            Collections::narrow(Product::query(), Collections::ALL['yalda-shoes']['words']),
+            Branch::central()->id,
+        );
+    }
+
+    public function test_the_red_shoes_go_ten_percent_down_with_the_old_price_struck_through(): void
+    {
+        $red = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز', 3_150_000);
+        $crimson = $this->aShoe('ونس کانورس ساق بلند زرشکی', 'ونس-کانورس-رنگ-زرشکی');
+        $white = $this->aShoe('کتونی پوما سفید', 'کتونی-پوما-رنگ-سفید');
+
+        $this->assertSame(['changed' => 2, 'skipped' => 0], $this->start());
+
+        $red->refresh();
+        $this->assertSame(2_840_000, $red->price, 'rounded to the nearest thousand Toman');
+        $this->assertSame(3_150_000, $red->compare_at_price);
+        $this->assertTrue($red->hasActivePromotion());
+        $this->assertSame(10, $red->discountPercent());
+        $this->assertSame('تخفیف یلدایی', PriceCampaign::labelFor($red));
+
+        $this->assertSame(2_700_000, $crimson->refresh()->price);
+        $this->assertSame(3_000_000, $white->refresh()->price);
+        $this->assertNull($white->compare_at_price);
+
+        // Run twice, cut once.
+        $this->assertSame(['changed' => 0, 'skipped' => 0], $this->start());
+        $this->assertSame(2_700_000, $crimson->refresh()->price);
+    }
+
+    public function test_a_shoe_already_discounted_is_not_cut_twice(): void
+    {
+        $sale = $this->aShoe('کتونی قرمز حراجی', 'کتونی-قرمز-حراجی', 2_500_000, 3_000_000);
+
+        $this->assertSame(['changed' => 0, 'skipped' => 1], $this->start());
+        $this->assertSame(2_500_000, $sale->refresh()->price);
+        $this->assertNull(PriceCampaign::labelFor($sale));
+    }
+
+    public function test_when_it_ends_the_prices_go_back_but_not_one_changed_by_hand(): void
+    {
+        $left = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز');
+        $edited = $this->aShoe('کتونی پوما زرشکی', 'کتونی-پوما-رنگ-زرشکی');
+        $this->start();
+
+        $edited->refresh()->update(['price' => 2_600_000]);
+
+        $this->assertSame(0, PriceCampaign::end(), 'nothing ends before its date');
+
+        $this->travel(11)->days();
+
+        $this->assertSame(1, PriceCampaign::end());
+
+        $left->refresh();
+        $this->assertSame(3_000_000, $left->price);
+        $this->assertNull($left->compare_at_price);
+        $this->assertNull($left->promotion_ends_at);
+        $this->assertFalse($left->hasActivePromotion());
+
+        $this->assertSame(2_600_000, $edited->refresh()->price);
+        $this->assertSame(0, PriceCampaignOffer::whereNull('restored_at')->count());
+        $this->assertSame(0, PriceCampaign::end());
+    }
+
+    public function test_the_ending_runs_after_a_page_when_switched_on(): void
+    {
+        config(['storefront.end_price_campaigns' => true]);
+        $shoe = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز');
+        $this->start();
+        $this->travel(11)->days();
+
+        $this->app->forgetInstance(TenantContext::class);
+        $this->get('/about')->assertOk();
+
+        $this->assertSame(3_000_000, $shoe->refresh()->price);
+    }
+
+    public function test_the_yalda_page_lists_the_red_shoes_and_the_product_page_names_the_discount(): void
+    {
+        $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز');
+        $this->aShoe('کتونی پوما سفید', 'کتونی-پوما-رنگ-سفید');
+        $this->start();
+
+        $this->app->forgetInstance(TenantContext::class);
+        $html = $this->get('/collections/yalda-shoes')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>خرید کفش یلدایی | ویکی پلاس</title>', $html);
+        $this->assertStringContainsString(rawurlencode('کتونی-پوما-رنگ-قرمز'), $html);
+        $this->assertStringNotContainsString(rawurlencode('کتونی-پوما-رنگ-سفید'), $html);
+
+        $this->app->forgetInstance(TenantContext::class);
+        $this->get('/products/'.rawurlencode('کتونی-پوما-رنگ-قرمز'))->assertOk()->assertSee('تخفیف یلدایی');
+    }
+
+    public function test_the_wholesale_page_is_written_for_search(): void
+    {
+        $this->app->forgetInstance(TenantContext::class);
+        $html = $this->get('/wholesale')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<h1 class="vp-shop-title">خرید عمده کفش زنانه</h1>', $html);
+        $this->assertStringContainsString('خرید عمده کفش زنانه؛ کتونی، بوت و صندل', $html);
+        $this->assertStringContainsString('"FAQPage"', $html);
+        $this->assertDoesNotMatchRegularExpression('/تومان|(?<!\p{L})اصل(?!\p{L})/u', strip_tags($html));
+    }
+
+    public function test_the_wholesale_article_is_queued_on_an_article_day_and_links_to_the_page(): void
+    {
+        $article = Article::where('slug', 'راهنمای-خرید-عمده-کفش-زنانه-برای-بوتیک')->firstOrFail();
+        $at = $article->published_at->copy()->setTimezone('Asia/Tehran');
+
+        $this->assertContains($at->dayOfWeek, [6, 1, 3]);
+        $this->assertSame('10:00', $at->format('H:i'));
+        $this->assertContains('/wholesale', array_column($article->shop_links, 'path'));
+        $this->assertDoesNotMatchRegularExpression('/تومان|(?<!\p{L})اصل(?!\p{L})/u', $article->body);
+
+        $others = Article::whereKeyNot($article->id)->whereNotNull('published_at')->get()
+            ->map(fn (Article $a) => $a->published_at->copy()->setTimezone('Asia/Tehran')->toDateString());
+        $this->assertNotContains($at->toDateString(), $others->all());
+
+        $this->app->forgetInstance(TenantContext::class);
+        foreach ($article->shop_links as $link) {
+            $this->get($link['path'])->assertOk();
+        }
+    }
+}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AskForReviewsAfterResponse;
+use App\Http\Middleware\EndPriceCampaignsAfterResponse;
 use App\Http\Middleware\ExpireUnpaidOrdersAfterResponse;
 use App\Http\Middleware\FetchBasalamReviewsAfterResponse;
 use App\Http\Middleware\MakeSmallPhotosAfterResponse;
@@ -75,7 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // An unpaid order's reservation lapses after fifteen minutes; this
         // sweeps them back onto the shelf after a page has been sent. See the
         // middleware for why it is not left to a cron alone.
-        $middleware->web(append: [ExpireUnpaidOrdersAfterResponse::class, MakeSmallPhotosAfterResponse::class, AskForReviewsAfterResponse::class, FetchBasalamReviewsAfterResponse::class]);
+        $middleware->web(append: [ExpireUnpaidOrdersAfterResponse::class, MakeSmallPhotosAfterResponse::class, AskForReviewsAfterResponse::class, FetchBasalamReviewsAfterResponse::class, EndPriceCampaignsAfterResponse::class]);
 
         /*
          * The tenant has to be resolved before route model binding, not after.
