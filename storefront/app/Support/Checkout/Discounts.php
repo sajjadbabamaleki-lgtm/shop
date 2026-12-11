@@ -5,6 +5,7 @@ namespace App\Support\Checkout;
 use App\Models\Cart;
 use App\Models\DiscountCode;
 use App\Models\DiscountRedemption;
+use App\Support\Catalogue\PriceCampaign;
 use App\Support\Promo\TorobPayCampaign;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Session\Session;
@@ -91,6 +92,18 @@ class Discounts
             return array_merge($none, ['problem' => 'این کد روی کالای فروشندگان دیگر اعمال نمی‌شود.']);
         }
 
+        // One discount per shoe, not two: «فقط یکیش». A dice prize does not
+        // reach a line already discounted by a running campaign (the Yalda
+        // shoes); it still applies to the rest of the basket.
+        if (self::isDicePrize($code)) {
+            $eligible = $this->eligibleSubtotal($cart, outsideCampaigns: true);
+            $none['eligible'] = $eligible;
+
+            if ($eligible <= 0) {
+                return array_merge($none, ['problem' => 'کد تاس شانس روی کفش‌های یلدایی که خودشان تخفیف دارند اعمال نمی‌شود.']);
+            }
+        }
+
         if ($eligible < $code->min_subtotal) {
             return array_merge($none, [
                 'problem' => 'این کد از '.toman($code->min_subtotal).' تومان به بالا اعمال می‌شود.',
@@ -122,11 +135,18 @@ class Discounts
     /**
      * The part of the basket a code may discount: the branch's own lines.
      */
-    public function eligibleSubtotal(Cart $cart): int
+    public function eligibleSubtotal(Cart $cart, bool $outsideCampaigns = false): int
     {
         return (int) $cart->lines()
             ->filter(fn (array $line) => $line['offer'] !== null && $line['item']->vendor_id === null)
+            ->reject(fn (array $line) => $outsideCampaigns && PriceCampaign::labelFor($line['offer']) !== null)
             ->sum('line_total');
+    }
+
+    /** The dice game's prize — `DiceGame` issues every one as `DICE-XXXXXX`. */
+    public static function isDicePrize(DiscountCode $code): bool
+    {
+        return str_starts_with($code->code, 'DICE-');
     }
 
     private function key(): string

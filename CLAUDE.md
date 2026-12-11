@@ -1642,7 +1642,12 @@ the client saw an old page and had no way to tell why. So, plainly:
   skipped, never cut twice. The product page names the discount by the
   campaign's label («تخفیف یلدایی») instead of «تخفیف پله‌ای». The Yalda one:
   every red/crimson shoe (the `yalda-shoes` collection's own words), central
-  branch, 10%, until 2026-12-23 00:00 Tehran.
+  branch, 5% (lowered from 10% before it shipped), until 2026-12-23 00:00
+  Tehran. **A dice prize does not stack on it** — «فقط یکیش»:
+  `Discounts::on()` leaves a line on a running campaign out of what a `DICE-`
+  code discounts, applies it to the rest of the basket, and refuses it in a
+  sentence when nothing else is there. A shop code typed by hand still
+  applies.
   The home page draws it twice while it runs — a crimson «یلدایی» tile at the
   head of the category row and a band of the shoes under it
   (`App\Support\Promo\YaldaBand`, `home/yalda.blade.php`) — both only while

@@ -8,7 +8,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Carbon;
 
 /**
- * «کفش‌های یلدایی»: every red and crimson shoe 10% off until the end of
+ * «کفش‌های یلدایی»: every red and crimson shoe 5% off until the end of
  * 1 Dey 1405 (2026-12-22, Tehran), then back to its own price by itself — the
  * client's choices of 2026-12-11. The same shoes are the `yalda-shoes`
  * collection; the words are that collection's own, so the page and the
@@ -39,7 +39,7 @@ return new class extends Migration
             Collections::ALL['yalda-shoes']['words'],
         );
 
-        $done = PriceCampaign::start('yalda-1405', 'تخفیف یلدایی', 10, $ends, $products, $central->id);
+        $done = PriceCampaign::start('yalda-1405', 'تخفیف یلدایی', 5, $ends, $products, $central->id);
 
         echo "  yalda: {$done['changed']} prices lowered, {$done['skipped']} already discounted\n";
     }

@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\BranchInventory;
 use App\Models\BranchOffer;
 use App\Models\Category;
+use App\Models\DiscountCode;
 use App\Models\PriceCampaignOffer;
 use App\Models\Product;
 use App\Support\Catalogue\Collections;
@@ -20,7 +21,7 @@ use Tests\TestCase;
 
 /**
  * «کفش‌های یلدایی» (2026-12-11): the red and crimson shoes on a page of their
- * own and 10% off until the end of 1 Dey, after which the prices put
+ * own and 5% off until the end of 1 Dey, after which the prices put
  * themselves back — and the wholesale page and article written the same day.
  */
 class YaldaShoesTest extends TestCase
@@ -57,13 +58,13 @@ class YaldaShoesTest extends TestCase
     private function start(): array
     {
         return PriceCampaign::start(
-            'yalda-1405', 'تخفیف یلدایی', 10, now()->addDays(10),
+            'yalda-1405', 'تخفیف یلدایی', 5, now()->addDays(10),
             Collections::narrow(Product::query(), Collections::ALL['yalda-shoes']['words']),
             Branch::central()->id,
         );
     }
 
-    public function test_the_red_shoes_go_ten_percent_down_with_the_old_price_struck_through(): void
+    public function test_the_red_shoes_go_five_percent_down_with_the_old_price_struck_through(): void
     {
         $red = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز', 3_150_000);
         $crimson = $this->aShoe('ونس کانورس ساق بلند زرشکی', 'ونس-کانورس-رنگ-زرشکی');
@@ -72,19 +73,19 @@ class YaldaShoesTest extends TestCase
         $this->assertSame(['changed' => 2, 'skipped' => 0], $this->start());
 
         $red->refresh();
-        $this->assertSame(2_840_000, $red->price, 'rounded to the nearest thousand Toman');
+        $this->assertSame(2_990_000, $red->price, 'rounded to the nearest thousand Toman');
         $this->assertSame(3_150_000, $red->compare_at_price);
         $this->assertTrue($red->hasActivePromotion());
-        $this->assertSame(10, $red->discountPercent());
+        $this->assertSame(5, $red->discountPercent());
         $this->assertSame('تخفیف یلدایی', PriceCampaign::labelFor($red));
 
-        $this->assertSame(2_700_000, $crimson->refresh()->price);
+        $this->assertSame(2_850_000, $crimson->refresh()->price);
         $this->assertSame(3_000_000, $white->refresh()->price);
         $this->assertNull($white->compare_at_price);
 
         // Run twice, cut once.
         $this->assertSame(['changed' => 0, 'skipped' => 0], $this->start());
-        $this->assertSame(2_700_000, $crimson->refresh()->price);
+        $this->assertSame(2_850_000, $crimson->refresh()->price);
     }
 
     public function test_a_shoe_already_discounted_is_not_cut_twice(): void
@@ -203,7 +204,7 @@ class YaldaShoesTest extends TestCase
         $page->assertSee('href="'.storefront_route('collection', 'yalda-shoes').'"', false);
         $page->assertSee('id="vp-yalda"', false);
         $page->assertSee('کفش‌های یلدایی');
-        $page->assertSee('٪۱۰ تخفیف تا پایان ۱ دی');
+        $page->assertSee('٪۵ تخفیف تا پایان ۱ دی');
         $page->assertSee($shoe->title);
 
         // The tile leads the row: it comes before every other section's tile.
@@ -231,5 +232,63 @@ class YaldaShoesTest extends TestCase
         PriceCampaign::end();
         $this->travelBack();
         $this->get('/')->assertOk()->assertDontSee('id="vp-yalda"', false);
+    }
+
+    private function aDicePrize(): void
+    {
+        DiscountCode::create([
+            'code' => 'DICE-YALDA1', 'description' => 'جایزه تاس شانس', 'type' => 'percent', 'value' => 500,
+            'branch_id' => Branch::central()->id, 'min_subtotal' => 0, 'starts_at' => now()->subMinute(),
+            'ends_at' => now()->addDay(), 'usage_limit' => 1, 'usage_limit_per_customer' => 1, 'is_active' => true,
+        ]);
+    }
+
+    public function test_a_dice_prize_does_not_reach_a_yalda_shoe(): void
+    {
+        $red = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز', 3_150_000);
+        $this->start();
+        $this->aDicePrize();
+
+        $this->post('/cart', ['variant' => $red->variant_id]);
+        $this->post('/cart/discount', ['code' => 'DICE-YALDA1']);
+
+        $discount = $this->get('/checkout')->assertOk()
+            ->assertSee('کد تاس شانس روی کفش‌های یلدایی که خودشان تخفیف دارند اعمال نمی‌شود.')
+            ->viewData('discount');
+
+        $this->assertSame(0, $discount['amount']);
+    }
+
+    public function test_beside_another_shoe_the_prize_takes_only_that_shoe(): void
+    {
+        $red = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز', 3_150_000);
+        $white = $this->aShoe('کتونی پوما سفید', 'کتونی-پوما-رنگ-سفید', 2_000_000);
+        $this->start();
+        $this->aDicePrize();
+
+        $this->post('/cart', ['variant' => $red->variant_id]);
+        $this->post('/cart', ['variant' => $white->variant_id]);
+        $this->post('/cart/discount', ['code' => 'DICE-YALDA1']);
+
+        $discount = $this->get('/cart')->assertOk()->viewData('discount');
+
+        $this->assertNull($discount['problem']);
+        $this->assertSame(2_000_000, $discount['eligible'], 'the white shoe only');
+        $this->assertSame(100_000, $discount['amount']);
+    }
+
+    public function test_a_shop_code_still_reaches_a_yalda_shoe(): void
+    {
+        $red = $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز', 3_150_000);
+        $this->start();
+        DiscountCode::create([
+            'code' => 'NOWRUZ', 'type' => 'percent', 'value' => 500, 'branch_id' => Branch::central()->id,
+            'min_subtotal' => 0, 'is_active' => true,
+        ]);
+
+        $this->post('/cart', ['variant' => $red->variant_id]);
+        $this->post('/cart/discount', ['code' => 'NOWRUZ']);
+
+        $this->assertGreaterThan(0, $this->get('/cart')->viewData('discount')['amount']);
     }
 }

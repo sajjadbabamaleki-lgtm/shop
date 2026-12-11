@@ -1,5 +1,5 @@
 {{--
-    «کفش‌های یلدایی» — the red and crimson shoes at 10% off, under the
+    «کفش‌های یلدایی» — the red and crimson shoes at 5% off, under the
     category tiles on every width. Drawn only while YaldaBand::data() answers,
     which is only while the campaign runs; after 1 Dey it is gone by itself.
 
@@ -18,7 +18,7 @@
                     <h2 class="vp-homeshop-title" id="vp-yalda-title">کفش‌های یلدایی</h2>
                     <p class="vp-homeshop-sub">کتونی و ونس قرمز و زرشکی</p>
                 </div>
-                <span class="vp-yalda-chip">٪{{ fa_number(10) }} تخفیف {{ $yalda['ends'] }}</span>
+                <span class="vp-yalda-chip">٪{{ fa_number(5) }} تخفیف {{ $yalda['ends'] }}</span>
             </div>
 
             <div class="vp-homeshop-grid">
