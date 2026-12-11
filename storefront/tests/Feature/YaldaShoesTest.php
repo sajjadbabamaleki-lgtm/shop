@@ -180,4 +180,55 @@ class YaldaShoesTest extends TestCase
             $this->get($link['path'])->assertOk();
         }
     }
+
+    /** A seeded shoe — it has photographs, which the home band asks for — named red. */
+    private function aPhotographedRedShoe(): Product
+    {
+        $product = Product::whereHas('media')->orderBy('id')->firstOrFail();
+        $product->update(['title' => $product->title.' قرمز']);
+
+        return $product;
+    }
+
+    public function test_the_home_page_carries_a_yalda_tile_and_band_while_the_campaign_runs(): void
+    {
+        $shoe = $this->aPhotographedRedShoe();
+        $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز');
+        $this->start();
+
+        $page = $this->get('/')->assertOk();
+
+        $page->assertSee('vp-category is-yalda', false);
+        $page->assertSee('href="'.storefront_route('collection', 'yalda-shoes').'"', false);
+        $page->assertSee('id="vp-yalda"', false);
+        $page->assertSee('کفش‌های یلدایی');
+        $page->assertSee('٪۱۰ تخفیف تا پایان ۱ دی');
+        $page->assertSee($shoe->title);
+
+        // The tile leads the row: it comes before every other section's tile.
+        $html = $page->getContent();
+        $this->assertLessThan(strpos($html, 'class="vp-category"'), strpos($html, 'vp-category is-yalda'));
+    }
+
+    public function test_neither_is_drawn_without_a_campaign_or_after_it_ends(): void
+    {
+        $this->aPhotographedRedShoe();
+
+        $this->get('/')->assertOk()
+            ->assertDontSee('is-yalda', false)
+            ->assertDontSee('id="vp-yalda"', false);
+
+        $this->aShoe('کتونی پوما قرمز', 'کتونی-پوما-رنگ-قرمز');
+        $this->start();
+        $this->get('/')->assertSee('id="vp-yalda"', false);
+
+        $this->travel(11)->days();
+        $this->get('/')->assertOk()
+            ->assertDontSee('is-yalda', false)
+            ->assertDontSee('id="vp-yalda"', false);
+
+        PriceCampaign::end();
+        $this->travelBack();
+        $this->get('/')->assertOk()->assertDontSee('id="vp-yalda"', false);
+    }
 }

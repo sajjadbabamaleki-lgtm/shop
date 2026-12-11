@@ -15712,6 +15712,50 @@ body.shoe-shop {
   .vp-pdp-info > .vp-pdp-instal { order: 5; margin: 10px 0 8px; font-size: 13px; }
 }
 
+.vp-yalda {
+  box-shadow:
+    inset 0 0 0 2px rgba(163, 24, 46, 0.55),
+    0 18px 32px -24px rgba(163, 24, 46, 0.45);
+  background: linear-gradient(180deg, rgba(163, 24, 46, 0.06), #FFFFFF 120px);
+}
+
+.vp-yalda .vp-homeshop-title {
+  color: #A3182E;
+}
+
+@media (min-width: 992px) {
+  .vp-homeshop.vp-yalda {
+    border-radius: 28px;
+    padding: 28px 32px 32px;
+  }
+}
+
+.vp-yalda .vp-homeshop-head {
+  align-items: center;
+}
+
+.vp-yalda-chip {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #A3182E;
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.vp-category.is-yalda {
+  outline: 2.5px solid #A3182E;
+  outline-offset: -2.5px;
+  box-shadow: 0 8px 22px -12px rgba(163, 24, 46, 0.45);
+}
+
+.vp-category.is-yalda .vp-category-label {
+  background: rgba(163, 24, 46, 0.82);
+  color: #FFFFFF;
+}
+
 :root {
   --vp-design: ok;
 }

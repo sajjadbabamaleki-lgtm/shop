@@ -22,9 +22,21 @@
     preview builds the same markup in theme/make-rtl-page.js — check-parity.js
     compares the two and expects zero.
 --}}
+@php($yalda = \App\Support\Promo\YaldaBand::data())
 <section class="feature-area2 positive-relative overflow-hidden">
         <div class="container th-container">
             <div class="row vp-category-row">
+                {{-- «کفش‌های یلدایی» leads the row while the campaign runs —
+                     first, so a phone shows it without scrolling the strip.
+                     Gone by itself after 1 Dey; see home/yalda. --}}
+                @if ($yalda)
+                <div class="col">
+                    <a class="vp-category is-yalda" href="{{ storefront_route('collection', \App\Support\Promo\YaldaBand::COLLECTION) }}">
+                        <img src="{{ photo_src($yalda['photo']) }}" alt="" loading="lazy">
+                        <span class="vp-category-label">یلدایی</span>
+                    </a>
+                </div>
+                @endif
                 @foreach ($categories as $category)
                 <div class="col">
                     <a class="vp-category" href="{{ storefront_route('category', $category) }}"@if ($category->coming_soon) data-vp-soon="{{ $category->name }}"@endif>
@@ -39,6 +51,7 @@
              shop — «اون ۸ تا که از چپ به راست میرن باید بیاد بالای بنر بلک
              فرایدی». Draws nothing outside ۱–۱۰ آذر. --}}
         @include('promo.torobpay-codes', ['twin' => (bool) config('storefront.game.enabled')])
+        @include('home.yalda')
         {{-- On a phone the shop comes straight after the tiles — see the
              note at the top of home/shop-window. Hidden above 992. --}}
         @include('home.shop-window', ['place' => 'phone'])

@@ -1642,7 +1642,14 @@ the client saw an old page and had no way to tell why. So, plainly:
   skipped, never cut twice. The product page names the discount by the
   campaign's label («تخفیف یلدایی») instead of «تخفیف پله‌ای». The Yalda one:
   every red/crimson shoe (the `yalda-shoes` collection's own words), central
-  branch, 10%, until 2026-12-23 00:00 Tehran. `YaldaShoesTest`.
+  branch, 10%, until 2026-12-23 00:00 Tehran.
+  The home page draws it twice while it runs — a crimson «یلدایی» tile at the
+  head of the category row and a band of the shoes under it
+  (`App\Support\Promo\YaldaBand`, `home/yalda.blade.php`) — both only while
+  an unrestored row of the campaign has an `ends_at` to come, so they leave
+  with the prices and need no deploy. The tile's ring is an inward `outline`
+  because the phone's row clips anything past the first tile's edge. Neither
+  exists where `check-parity.js` draws, so it stays at zero. `YaldaShoesTest`.
 - **`/wholesale` is written for «خرید عمده کفش زنانه»** (2026-12-11): its
   title, H1, the sections it sells as links, and five questions in
   `partials/wholesale-faq` sent as FAQPage — no price, no minimum order, no

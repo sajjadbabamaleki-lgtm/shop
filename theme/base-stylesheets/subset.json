@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "4a6529f85e2627aa44f4328becc224c3e33b096af53493d9daa9e535086a4e28",
-  "words": 8131,
+  "vocabulary": "220d50c3ded7058cb2a658bde43991c76c1f779c579c440087b7ff4bfa49e42c",
+  "words": 8146,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -64,6 +64,7 @@
     "storefront/resources/views/home/reviews.blade.php",
     "storefront/resources/views/home/shop-window.blade.php",
     "storefront/resources/views/home/stories.blade.php",
+    "storefront/resources/views/home/yalda.blade.php",
     "storefront/resources/views/layouts/admin.blade.php",
     "storefront/resources/views/layouts/error.blade.php",
     "storefront/resources/views/layouts/storefront.blade.php",

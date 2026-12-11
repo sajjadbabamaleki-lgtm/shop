@@ -319,6 +319,15 @@ class ShopController extends Controller
     }
 
     /**
+     * The listing's own shelf narrowed to names carrying any of the words —
+     * what a collection page lists, for a band that previews one.
+     */
+    public static function shelfOf(array $words): Builder
+    {
+        return Collections::narrow(self::shelf(), $words);
+    }
+
+    /**
      * Everything the listing draws, before any filter or sort is applied.
      *
      * `listable()`, not `purchasable()`: the shop shows what it sells and
