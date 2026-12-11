@@ -199,6 +199,7 @@ class YaldaShoesTest extends TestCase
         $page = $this->get('/')->assertOk();
 
         $page->assertSee('vp-category is-yalda', false);
+        $page->assertSee('assets/img/category/yalda.jpg', false);
         $page->assertSee('href="'.storefront_route('collection', 'yalda-shoes').'"', false);
         $page->assertSee('id="vp-yalda"', false);
         $page->assertSee('کفش‌های یلدایی');

@@ -32,7 +32,7 @@
                 @if ($yalda)
                 <div class="col">
                     <a class="vp-category is-yalda" href="{{ storefront_route('collection', \App\Support\Promo\YaldaBand::COLLECTION) }}">
-                        <img src="{{ photo_src($yalda['photo']) }}" alt="" loading="lazy">
+                        <img src="{{ asset('assets/img/category/yalda.jpg') }}" alt="" loading="lazy">
                         <span class="vp-category-label">یلدایی</span>
                     </a>
                 </div>

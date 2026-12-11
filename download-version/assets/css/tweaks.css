@@ -27247,13 +27247,22 @@ body.shoe-shop {
   white-space: nowrap;
 }
 
-/* An outline drawn inward, not a ring outside: on a phone the row is a
-   scroller that clips anything past the tile's own edge, and the first tile
-   sits against it. */
+/* The ring is drawn inside the tile, not outside it: on a phone the row is a
+   scroller that clips anything past the first tile's edge. And it is its own
+   layer over the photograph rather than an outline, because the photograph
+   paints over an outline drawn inward — measured, it came out a hairline. */
 .vp-category.is-yalda {
-  outline: 2.5px solid #A3182E;
-  outline-offset: -2.5px;
   box-shadow: 0 8px 22px -12px rgba(163, 24, 46, 0.45);
+}
+
+.vp-category.is-yalda::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2.5px #A3182E;
+  pointer-events: none;
 }
 
 .vp-category.is-yalda .vp-category-label {
