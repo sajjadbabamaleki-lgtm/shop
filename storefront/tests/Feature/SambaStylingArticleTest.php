@@ -82,7 +82,30 @@ class SambaStylingArticleTest extends TestCase
         $this->assertSame(['/size-guide', '/categories/sneaker'], $size);
 
         $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
+        // A link to another article is left out: in a fresh database the
+        // articles it names are queued for days to come, so they 404 here.
         foreach (array_merge($light, $size) as $path) {
+            if (str_starts_with($path, '/articles/')) {
+                continue;
+            }
+            $this->get($path)->assertOk();
+        }
+    }
+
+    public function test_the_light_sneaker_and_vomero_articles_gain_the_newer_pages(): void
+    {
+        $light = array_column(Article::where('slug', 'ست-کردن-کتونی-روشن-با-لباس-روزمره')->firstOrFail()->shop_links, 'path');
+        $this->assertContains('/articles/'.self::SLUG, $light);
+        $this->assertSame(count($light), count(array_unique($light)));
+
+        $walk = array_column(Article::where('slug', 'نایک-وومرو-یا-نیوبالانس-۵۳۰-برای-پیاده-روی')->firstOrFail()->shop_links, 'path');
+        $this->assertContains('/collections/nike-vomero', $walk, 'its own links stay');
+        $this->assertContains('/collections/sport-sneakers', $walk);
+        $this->assertContains('/installments', $walk);
+        $this->assertSame(count($walk), count(array_unique($walk)));
+
+        $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
+        foreach (['/collections/sport-sneakers', '/installments'] as $path) {
             $this->get($path)->assertOk();
         }
     }
