@@ -64,6 +64,7 @@ class Order extends Model
         // What an instalment purchase was paid up front and when each
         // instalment falls due — written from the panel, see instalmentPlan().
         'instalment_plan',
+        'is_test',
     ];
 
     protected function casts(): array
@@ -79,6 +80,7 @@ class Order extends Model
             'estimated_delivery_to' => 'date',
             'actual_delivered_at' => 'datetime',
             'is_delayed' => 'boolean',
+            'is_test' => 'boolean',
             'promise_basis' => 'array',
             'instalment_plan' => 'array',
             'subtotal' => 'integer',
@@ -382,6 +384,17 @@ class Order extends Model
      * no handover recorded. An unpaid order whose hold has lapsed is not
      * waiting for a courier.
      */
+    /**
+     * Orders that count in the figures: everything but those marked
+     * «سفارش تستی» on the order screen. Every report, the dashboard and the
+     * funnel read through this; operational lists (what to pack, what is
+     * waiting) do not, because a test order still has to be dealt with.
+     */
+    public function scopeCounted(Builder $query): Builder
+    {
+        return $query->where($query->qualifyColumn('is_test'), false);
+    }
+
     public function scopeAwaitingDispatch(Builder $query): Builder
     {
         return $query

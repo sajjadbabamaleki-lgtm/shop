@@ -173,7 +173,7 @@
                         <td><a href="{{ route('admin.order', $order) }}">{{ $order->number }}</a></td>
                         <td>{{ $order->placed_at ? fa_date($order->placed_at, true) : 'ثبت نشده' }}</td>
                         <td>{{ $order->contact_name }}<br><small><bdi dir="ltr">{{ $order->contact_phone }}</bdi></small></td>
-                        <td><span class="vp-adm-badge is-{{ $order->status }}">{{ $order->statusLabel() }}</span></td>
+                        <td><span class="vp-adm-badge is-{{ $order->status }}">{{ $order->statusLabel() }}</span>@if ($order->is_test) <span class="vp-adm-badge is-placed">تستی</span>@endif</td>
                         <td>
                             <span class="vp-adm-badge is-{{ $order->paymentTone() }}">
                                 {{ $order->paymentLabel() }}

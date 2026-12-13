@@ -101,7 +101,7 @@ class DashboardController extends Controller
      */
     private function figures(CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $paid = Order::where('payment_status', 'paid')->whereBetween('paid_at', [$from, $to]);
+        $paid = Order::counted()->where('payment_status', 'paid')->whereBetween('paid_at', [$from, $to]);
 
         $sales = (int) (clone $paid)->sum('grand_total');
         $orders = (clone $paid)->count();
@@ -119,7 +119,7 @@ class DashboardController extends Controller
             // the tests all divided evenly and never hit it.
             'aov' => $orders > 0 ? (int) (round($sales / $orders / 10) * 10) : 0,
             'customers' => Customer::whereBetween('created_at', [$from, $to])->count(),
-            'cancelled' => Order::where('status', Order::CANCELLED)
+            'cancelled' => Order::counted()->where('status', Order::CANCELLED)
                 ->whereBetween('placed_at', [$from, $to])
                 ->count(),
         ];
@@ -144,6 +144,7 @@ class DashboardController extends Controller
                     ->on('branch_offers.branch_id', '=', 'orders.branch_id');
             })
             ->where('orders.payment_status', 'paid')
+            ->where('orders.is_test', false)
             ->whereBetween('orders.paid_at', [$from, $to])
             ->selectRaw('
                 COALESCE(SUM(CASE WHEN branch_offers.cost_price IS NOT NULL
@@ -173,7 +174,7 @@ class DashboardController extends Controller
      */
     private function chart(DateRange $range): array
     {
-        $sums = Order::where('payment_status', 'paid')
+        $sums = Order::counted()->where('payment_status', 'paid')
             ->whereBetween('paid_at', [$range->from, $range->to])
             ->selectRaw('DATE(paid_at) AS d, SUM(grand_total) AS total')
             ->groupBy('d')
@@ -201,7 +202,7 @@ class DashboardController extends Controller
      */
     private function byStatus(DateRange $range): array
     {
-        $counts = Order::whereBetween('placed_at', [$range->from, $range->to])
+        $counts = Order::counted()->whereBetween('placed_at', [$range->from, $range->to])
             ->select('status', DB::raw('COUNT(*) AS c'))
             ->groupBy('status')
             ->pluck('c', 'status');
@@ -226,6 +227,7 @@ class DashboardController extends Controller
         return OrderItem::query()
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->where('orders.payment_status', 'paid')
+            ->where('orders.is_test', false)
             ->whereBetween('orders.paid_at', [$range->from, $range->to])
             ->groupBy('order_items.product_title')
             ->orderByDesc(DB::raw('SUM(order_items.quantity)'))

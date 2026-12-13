@@ -47,7 +47,7 @@ class ReportController extends Controller
     {
         $from = now()->subDays(self::DAYS - 1)->startOfDay();
 
-        $paid = Order::query()->where('payment_status', 'paid');
+        $paid = Order::query()->counted()->where('payment_status', 'paid');
 
         return view('admin.reports', [
             'branch' => $tenant->branch(),
@@ -62,7 +62,7 @@ class ReportController extends Controller
                 // them — correctly, since a price that is not is a bug
                 // everywhere else in this application.
                 'average' => intdiv((int) round((clone $paid)->avg('grand_total') ?? 0), 10) * 10,
-                'cancelled' => Order::where('status', Order::CANCELLED)->count(),
+                'cancelled' => Order::counted()->where('status', Order::CANCELLED)->count(),
             ],
             // Best sellers by units, off the frozen order lines rather than
             // off the catalogue: what sold is a fact about orders.
@@ -88,7 +88,7 @@ class ReportController extends Controller
         // Across every branch, said out loud — this is the one report that is
         // allowed to, and the method name is how anybody auditing this finds
         // the places that step outside a tenant.
-        $paid = Order::query()->acrossAllBranches()->where('payment_status', 'paid');
+        $paid = Order::query()->acrossAllBranches()->counted()->where('payment_status', 'paid');
 
         return view('admin.reports-platform', [
             'from' => $from,

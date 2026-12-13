@@ -30,7 +30,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Branch-scoped like the branch report: `Order`, `DicePlay` and the
  * `basket_adds` filter all read the bound branch, and `payments` is reached
- * only through this branch's orders. Demo orders are left out by their note.
+ * only through this branch's orders. Demo orders are left out by their note,
+ * and an order marked «سفارش تستی» by `counted()`.
  */
 class FunnelController extends Controller
 {
@@ -45,6 +46,7 @@ class FunnelController extends Controller
         $branch = $tenant->branch();
 
         $orders = Order::query()
+            ->counted()
             ->whereBetween('placed_at', [$from, $to])
             ->where(fn (Builder $q) => $q->whereNull('staff_note')
                 ->orWhere('staff_note', 'not like', '%'.MakeDemoOrders::NOTE.'%'));

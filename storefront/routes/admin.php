@@ -133,6 +133,11 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
         ->middleware(RequirePermission::class.':branch.orders.manage')
         ->name('order.annotate');
 
+    // «سفارش تستی»: leaves the order out of the dashboard and the reports.
+    Route::post('/orders/{order}/test', [OrderController::class, 'markTest'])
+        ->middleware(RequirePermission::class.':branch.orders.manage')
+        ->name('order.test');
+
     // §7's primary actions. Separate routes rather than one «update» with a
     // mode, because each writes different things and each has its own rules:
     // confirming starts the clock, shipping records an event, delaying moves a

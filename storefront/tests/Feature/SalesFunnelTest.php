@@ -138,4 +138,48 @@ class SalesFunnelTest extends TestCase
             ->assertSee(route('admin.funnel'), false)
             ->assertSee('قیف فروش', false);
     }
+
+    public function test_an_order_marked_as_a_test_leaves_every_figure_but_stays_listed(): void
+    {
+        $this->basket();
+        $order = $this->place();
+        app(SettleOrder::class)->paid($order);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get('/admin/reports')->assertSee(toman($order->grand_total), false);
+
+        $this->actingAs($admin)->post("/admin/orders/{$order->number}/test", ['is_test' => '1'])
+            ->assertRedirect(route('admin.order', $order));
+
+        $this->assertTrue($order->fresh()->is_test);
+        $this->assertSame(Order::PAID, $order->fresh()->status, 'only the flag moves');
+
+        $this->actingAs($admin)->get('/admin/reports')
+            ->assertOk()
+            ->assertDontSee('کتونی نایک وی۲کی ران', false);
+        $this->actingAs($admin)->get('/admin/reports/funnel')
+            ->assertOk()
+            ->assertSeeInOrder(['ثبت سفارش', fa_number(0)], false);
+        $this->actingAs($admin)->get('/admin')
+            ->assertOk()
+            ->assertDontSee(toman($order->grand_total).'<small', false);
+        $this->actingAs($admin)->get('/admin/orders')
+            ->assertSee($order->number, false)
+            ->assertSee('تستی', false);
+        $this->actingAs($admin)->get("/admin/orders/{$order->number}")
+            ->assertSee('برداشتن علامت تستی', false);
+
+        $this->actingAs($admin)->post("/admin/orders/{$order->number}/test", ['is_test' => '0']);
+        $this->assertFalse($order->fresh()->is_test);
+        $this->actingAs($admin)->get('/admin/reports')->assertSee(toman($order->grand_total), false);
+    }
+
+    public function test_marking_a_test_order_needs_the_orders_permission(): void
+    {
+        $this->basket();
+        $order = $this->place();
+
+        $this->post("/admin/orders/{$order->number}/test", ['is_test' => '1'])->assertRedirect();
+        $this->assertFalse($order->fresh()->is_test);
+    }
 }

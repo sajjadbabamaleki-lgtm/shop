@@ -637,6 +637,21 @@ class OrderController extends Controller
     }
 
     /**
+     * «سفارش تستی» on or off. Only the flag moves: the order keeps its lines,
+     * its payments and its stock exactly as they are, and stays in the list.
+     * What changes is that `Order::counted()` — the dashboard, the reports and
+     * the funnel — stops counting it.
+     */
+    public function markTest(Request $request, Order $order): RedirectResponse
+    {
+        $order->update(['is_test' => $request->boolean('is_test')]);
+
+        return redirect()->route('admin.order', $order)->with('status', $order->is_test
+            ? 'این سفارش تستی علامت خورد و در گزارش‌ها شمرده نمی‌شود.'
+            : 'علامت تستی برداشته شد؛ این سفارش دوباره در گزارش‌ها شمرده می‌شود.');
+    }
+
+    /**
      * §24's «bulk actions». One target status for every order ticked.
      *
      * **Each order is still checked on its own.** A bulk move is a convenience,

@@ -1666,6 +1666,11 @@ the client saw an old page and had no way to tell why. So, plainly:
   so nothing else knows a basket existed. Its migration copied in only the
   baskets still holding something; counts before 2026-12-13 are partial and
   the page says so. Demo orders are left out by their note. `SalesFunnelTest`.
+  **«سفارش تستی»** (`orders.is_test`, a card on the order screen, «تستی» in
+  the list) takes the shop's own test purchases out of the dashboard, both
+  reports and the funnel through `Order::counted()` — and out of nothing
+  else: the order stays listed, its stock and payments untouched. A new
+  figure about sales should read through `counted()` too.
 - **`/wholesale` is written for «خرید عمده کفش زنانه»** (2026-12-11): its
   title, H1, the sections it sells as links, and five questions in
   `partials/wholesale-faq` sent as FAQPage — no price, no minimum order, no

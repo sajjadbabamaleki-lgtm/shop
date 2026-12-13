@@ -258,6 +258,30 @@
         </form>
     </section>
 
+    {{-- --- «سفارش تستی»: out of every figure, never off the list -------- --}}
+    <section class="vp-adm-card">
+        <div class="vp-adm-card-head">
+            <h2 class="vp-adm-card-title">سفارش تستی</h2>
+            @if ($order->is_test)
+                <span class="vp-adm-badge is-placed">تستی</span>
+            @endif
+        </div>
+
+        <p class="vp-adm-sub">
+            @if ($order->is_test)
+                این سفارش در داشبورد، گزارش‌ها و قیف فروش شمرده نمی‌شود. در فهرست سفارش‌ها می‌ماند.
+            @else
+                اگر این خرید را خودتان برای امتحان سایت یا درگاه انجام داده‌اید، علامتش بزنید تا در داشبورد، گزارش‌ها و قیف فروش شمرده نشود. سفارش پاک نمی‌شود.
+            @endif
+        </p>
+
+        <form method="post" action="{{ route('admin.order.test', $order) }}">
+            @csrf
+            <input type="hidden" name="is_test" value="{{ $order->is_test ? '0' : '1' }}">
+            <button type="submit" class="vp-adm-out">{{ $order->is_test ? 'برداشتن علامت تستی' : 'علامت بزن: سفارش تستی' }}</button>
+        </form>
+    </section>
+
     {{-- --- the promise, §2 and §6 -------------------------------------- --}}
     <section class="vp-adm-card">
         <div class="vp-adm-card-head">
