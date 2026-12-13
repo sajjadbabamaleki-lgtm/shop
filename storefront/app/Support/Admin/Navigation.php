@@ -85,6 +85,7 @@ class Navigation
             'group' => 'گزارش',
             'items' => [
                 ['route' => 'admin.reports', 'label' => 'گزارش شعبه', 'icon' => 'chart', 'match' => 'admin.reports', 'branch' => true, 'branchPermission' => 'report.view'],
+                ['route' => 'admin.funnel', 'label' => 'قیف فروش', 'icon' => 'chart', 'match' => 'admin.funnel', 'branch' => true, 'branchPermission' => 'report.view'],
                 ['route' => 'admin.reports.platform', 'label' => 'گزارش پلتفرم', 'icon' => 'chart', 'match' => 'admin.reports.platform', 'permission' => 'report.view'],
             ],
         ],

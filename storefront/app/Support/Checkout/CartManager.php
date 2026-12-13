@@ -9,6 +9,7 @@ use App\Models\Vendor;
 use App\Support\Marketplace\Sellers;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -173,6 +174,17 @@ class CartManager
 
         $item->quantity = min(($item->quantity ?? 0) + max(1, $quantity), $available);
         $item->save();
+
+        // The funnel's first step. `cart_items` forgets a line the moment it
+        // is removed or ordered, so this is the only record that a basket
+        // ever held it; the unique key makes a second press of «+» a no-op.
+        DB::table('basket_adds')->insertOrIgnore([
+            'branch_id' => $cart->branch_id,
+            'cart_id' => $cart->id,
+            'variant_id' => $variant->id,
+            'product_id' => $variant->product_id,
+            'created_at' => now(),
+        ]);
 
         return $item;
     }

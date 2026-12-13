@@ -1655,6 +1655,17 @@ the client saw an old page and had no way to tell why. So, plainly:
   with the prices and need no deploy. The tile's ring is an inward `outline`
   because the phone's row clips anything past the first tile's edge. Neither
   exists where `check-parity.js` draws, so it stays at zero. `YaldaShoesTest`.
+- **«قیف فروش» is `/admin/reports/funnel`** (`FunnelController`, 2026-12-13,
+  `report.view`, branch-scoped, the dashboard's `DateRange`): basket → order
+  placed → reached a gateway → paid, from one cohort (what started in the
+  period), then each gateway's attempts by `Payment::outcomeLabel()`'s four
+  stories, the gateways' refusal sentences verbatim, the shoes most often
+  put in a basket beside their paid orders, and the dice game to paid orders.
+  **The first step is `basket_adds`**, written by `CartManager::add()`
+  (unique per cart and size) — `cart_items` forgets a line when it is ordered,
+  so nothing else knows a basket existed. Its migration copied in only the
+  baskets still holding something; counts before 2026-12-13 are partial and
+  the page says so. Demo orders are left out by their note. `SalesFunnelTest`.
 - **`/wholesale` is written for «خرید عمده کفش زنانه»** (2026-12-11): its
   title, H1, the sections it sells as links, and five questions in
   `partials/wholesale-faq` sent as FAQPage — no price, no minimum order, no

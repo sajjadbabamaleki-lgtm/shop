@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\FrontPageController;
 use App\Http\Controllers\Admin\FulfilmentController;
 use App\Http\Controllers\Admin\FulfilmentSettingsController;
+use App\Http\Controllers\Admin\FunnelController;
 use App\Http\Controllers\Admin\GatewayCheckController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\InventoryController;
@@ -352,6 +353,11 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
     Route::get('/reports', [ReportController::class, 'branch'])
         ->middleware(RequirePermission::class.':report.view')
         ->name('reports');
+
+    // «قیف فروش»: basket → order → gateway → paid, for this branch.
+    Route::get('/reports/funnel', FunnelController::class)
+        ->middleware(RequirePermission::class.':report.view')
+        ->name('funnel');
 
     // §10's «Order Processing & Shipping Settings» — its own screen, because
     // the working calendar is not a branch's address.

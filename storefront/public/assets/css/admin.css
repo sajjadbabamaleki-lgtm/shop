@@ -844,6 +844,69 @@
   box-shadow: inset 0 1px 0 var(--adm-line);
 }
 
+/* --- «قیف فروش» ------------------------------------------------------------
+   Four steps, each a bar measured against the first. The bar is the fill gold
+   on the gold wash, the same pair the dashboard's bars use, so the panel has
+   one way of drawing a quantity. Long refusal sentences wrap rather than
+   push the count off a phone. */
+.vp-adm-funnel {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-adm-funnel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.vp-adm-funnel-name { font-weight: 600; }
+
+.vp-adm-funnel-num { font-size: 20px; }
+
+.vp-adm-funnel-bar {
+  display: block;
+  height: 12px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--adm-gold-fill), var(--adm-gold-lit)) no-repeat
+      right / var(--w, 2%) 100%,
+    var(--adm-gold-wash);
+}
+
+.vp-adm-funnel-note,
+.vp-adm-funnel-pct {
+  display: block;
+  margin-top: 6px;
+  color: var(--adm-ink-2);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.vp-adm-funnel-pct { display: inline; margin: 0; }
+
+.vp-adm-funnel-sub {
+  margin: 20px 0 6px;
+  font-size: 14px;
+}
+
+.vp-adm-funnel + .vp-adm-hint { margin-top: 16px; }
+
+.vp-adm-card .vp-adm-list li > span { min-width: 0; overflow-wrap: anywhere; }
+.vp-adm-card .vp-adm-list li > b { flex: none; }
+
+:root[data-theme="ink"] .vp-adm-funnel-bar {
+  background:
+    linear-gradient(90deg, var(--adm-gold-fill), var(--adm-gold-lit)) no-repeat
+      right / var(--w, 2%) 100%,
+    rgba(218, 178, 38, 0.14);
+}
+
 /* --- status, §25 ---------------------------------------------------------
    Text and a treatment, never colour on its own. Each of these reads as its
    own word first; the tint is the second signal, not the only one. */
