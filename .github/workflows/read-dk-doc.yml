@@ -10,8 +10,7 @@ jobs:
       - run: |
           mkdir out; cd out
           A='Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36'
-          curl -sSL -A "$A" --max-time 60 -o specification.yml -w 'http %{http_code} bytes %{size_download}
-' https://seller.digikala.com/open-api/v1/doc/specification.yml
+          curl -sSL -A "$A" --max-time 60 -o specification.yml -w 'http %{http_code} bytes %{size_download}\n' https://seller.digikala.com/open-api/v1/doc/specification.yml
           head -c 400 specification.yml; echo
           ls -la
       - uses: actions/upload-artifact@v4
