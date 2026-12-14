@@ -25,7 +25,8 @@ jobs:
             const p = ctx.pages()[0] || await ctx.newPage();
             // The order placed on the previous run, opened through the shop's own
             // tracking form: no second order.
-            await p.goto('https://vikyplus.ir/orders?number=VP-DCAWUB75&phone=09389635031', { waitUntil: 'networkidle', timeout: 90000 });
+            await p.goto('https://vikyplus.ir/orders?number=VP-DCAWUB75&phone=09389635031', { waitUntil: 'domcontentloaded', timeout: 90000 });
+            await p.waitForTimeout(5000);
             const form = await p.$('form [name="number"]');
             if (form && !p.url().includes('/orders/VP-')) {
               await p.fill('[name="number"]', 'VP-DCAWUB75');
