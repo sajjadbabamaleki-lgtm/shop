@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArticleInboxController;
 use App\Http\Controllers\EmallsFeedController;
+use App\Http\Controllers\SnappPayFeedController;
 use App\Http\Controllers\TorobFeedController;
 use App\Http\Middleware\VerifyTorobToken;
 use Illuminate\Support\Facades\Route;
@@ -79,3 +80,13 @@ Route::post('/wp-json/emalls_ext/v1/products', EmallsFeedController::class)
 Route::post('/api/articles/inbox', ArticleInboxController::class)
     ->middleware('throttle:30,1')
     ->name('articles.inbox');
+
+/*
+ * اسنپ‌پی's product feed for their credit-service search — a fixed link to a
+ * JSON file, which is what their academy asks of a shop their WooCommerce
+ * plugin cannot serve. GET and public; see SnappPayFeedController. Here rather
+ * than in `web` so a crawler's request starts no session.
+ */
+Route::get('/feeds/snapppay.json', SnappPayFeedController::class)
+    ->middleware('throttle:30,1')
+    ->name('snapppay.feed');

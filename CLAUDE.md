@@ -1389,6 +1389,20 @@ the client saw an old page and had no way to tell why. So, plainly:
   wordpress.org) is the contract. Registered in `routes/torob.php` for the same
   no-CSRF reason as ترب's. The shop still has to register and give them the
   address. `EmallsFeedTest`.
+- **اسنپ‌پی's credit-service search reads `/feeds/snapppay.json`**
+  (`SnappPayFeedController`, 2026-12-14): their academy page «نمایش محصولات در
+  جستجوی اسنپ‌پی» offers a WooCommerce plugin or «a fixed link» to a feed
+  updated daily, and this is the second. A plain JSON array of their field
+  names — `id`, `title`, `subtitle`, `link`, `image_link` (array, main shot
+  first), `availability` (`in stock`/`out of stock`), `regular_price` and
+  `sale_price` **in Toman**, `category`, `brand`, `description` (an object),
+  `GTIN`, `color`, `size` — central's listable catalogue, built once an hour
+  per host. GET and public (every figure is on the shop's pages), in
+  `routes/torob.php` so it starts no session. The address goes to them through
+  their porsline form; their crawler IPs (37.152.176.176, 185.206.94.25,
+  185.206.93.115, 188.121.106.231) need nothing here, since nothing blocks by
+  IP. Their rule: tell their support before renaming links or titles.
+  `SnappPayFeedTest`.
 - **«تعیین وضعیت سفارش‌ها»** (`/admin/orders/status-sheet`) lists
   `Order::awaitingDispatch()` — confirmed (pressed «تأیید» or paid) and not
   sent — so an order stays on it day after day until it ships; the orders list
