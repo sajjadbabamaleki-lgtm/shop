@@ -1,0 +1,24 @@
+name: Temporary real Chrome screenshot
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/tmp-real-chrome.yml']
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick fonts-noto-core >/dev/null
+      - run: |
+          google-chrome --version
+          Xvfb :99 -screen 0 1920x1080x24 & sleep 2
+          export DISPLAY=:99
+          google-chrome --no-first-run --no-default-browser-check --disable-sync --user-data-dir=/tmp/chrome-profile \
+            --window-position=0,0 --window-size=1920,1080 --start-maximized --lang=fa "https://vikyplus.ir/" >/dev/null 2>&1 &
+          sleep 40
+          import -window root screen-1.png
+          sleep 10
+          import -window root screen-2.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-chrome
+          path: '*.png'
