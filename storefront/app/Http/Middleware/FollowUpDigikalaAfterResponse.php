@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Support\Digikala\Client;
 use App\Support\Digikala\FollowUp;
+use App\Support\Digikala\Orders;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -21,6 +22,8 @@ class FollowUpDigikalaAfterResponse
 {
     private const KEY = 'digikala:followed-up';
 
+    private const ORDERS = 'digikala:orders-pulled';
+
     public function handle(Request $request, Closure $next): Response
     {
         return $next($request);
@@ -33,7 +36,16 @@ class FollowUpDigikalaAfterResponse
         }
 
         try {
-            if (app(Client::class)->configured() && Cache::add(self::KEY, true, 900)) {
+            if (! app(Client::class)->configured()) {
+                return;
+            }
+
+            // Orders every five minutes — a parcel has a promise date — and
+            // the slower approval and price/stock pass every fifteen.
+            if (Cache::add(self::ORDERS, true, 300)) {
+                app(Orders::class)->pull();
+            }
+            if (Cache::add(self::KEY, true, 900)) {
                 app(FollowUp::class)->run();
             }
         } catch (Throwable $e) {

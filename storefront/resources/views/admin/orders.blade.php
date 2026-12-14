@@ -48,6 +48,18 @@
     </p>
 @endif
 
+{{-- Digikala's orders are their own list (they were priced and paid at
+     Digikala, and `orders` would be wrong about every number), so the shop is
+     told here, on the screen it opens every day, that some are waiting. --}}
+@php($digikalaWaiting = auth()->user()?->hasPermissionTo('catalogue.manage')
+    ? \App\Models\DigikalaOrder::query()->where('is_cancelled', false)->where('next_status', 'processing')->count() : 0)
+@if ($digikalaWaiting > 0)
+    <p class="vp-adm-note is-bad">
+        <b>{{ fa_number($digikalaWaiting) }} سفارش دیجی‌کالا منتظر آماده‌سازی است.</b>
+        <a href="{{ route('admin.digikala.orders') }}">دیدن سفارش‌های دیجی‌کالا</a>
+    </p>
+@endif
+
 {{-- --- search and filters, §24 ------------------------------------------ --}}
 <form class="vp-adm-filters" method="get" action="{{ route('admin.orders') }}">
     <input type="hidden" name="sort" value="{{ $filters['sort'] }}">

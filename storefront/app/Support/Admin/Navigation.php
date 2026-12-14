@@ -51,6 +51,7 @@ class Navigation
             'group' => 'فروش',
             'items' => [
                 ['route' => 'admin.orders', 'label' => 'سفارش‌ها', 'icon' => 'receipt', 'match' => 'admin.order*', 'branch' => true],
+                ['route' => 'admin.digikala.orders', 'label' => 'سفارش‌های دیجی‌کالا', 'icon' => 'receipt', 'match' => 'admin.digikala.orders*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.inbox', 'label' => 'پیام‌ها', 'icon' => 'chat', 'match' => 'admin.inbox|admin.conversation*', 'branch' => true, 'branchPermission' => 'branch.orders.manage'],
                 ['route' => 'admin.discounts', 'label' => 'تخفیف‌ها', 'icon' => 'tag', 'match' => 'admin.discounts*', 'branch' => true, 'branchPermission' => 'branch.pricing.manage'],
             ],
@@ -61,7 +62,7 @@ class Navigation
                 ['route' => 'admin.catalogue', 'label' => 'محصولات', 'icon' => 'box', 'match' => 'admin.catalogue|admin.product.*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.front-page', 'label' => 'صفحه اصلی', 'icon' => 'panel', 'match' => 'admin.front-page*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.seo', 'label' => 'سئو', 'icon' => 'tag', 'match' => 'admin.seo*', 'permission' => 'catalogue.manage'],
-                ['route' => 'admin.digikala', 'label' => 'دیجی‌کالا', 'icon' => 'box', 'match' => 'admin.digikala*', 'permission' => 'catalogue.manage'],
+                ['route' => 'admin.digikala', 'label' => 'دیجی‌کالا', 'icon' => 'box', 'match' => 'admin.digikala|admin.digikala.category*|admin.digikala.brand*|admin.digikala.questions*|admin.digikala.ticket*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.inventory', 'label' => 'موجودی', 'icon' => 'stack', 'match' => 'admin.inventory*', 'branch' => true],
                 ['route' => 'admin.pricing', 'label' => 'قیمت‌ها', 'icon' => 'price', 'match' => 'admin.pricing*', 'branch' => true, 'branchPermission' => 'branch.pricing.manage'],
             ],

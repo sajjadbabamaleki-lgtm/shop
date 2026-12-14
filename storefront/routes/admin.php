@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DigikalaController;
+use App\Http\Controllers\Admin\DigikalaDeskController;
 use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\FrontPageController;
@@ -276,6 +277,17 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
         Route::post('/products/{product}/price', [DigikalaController::class, 'price'])->name('.price');
         Route::post('/send', [DigikalaController::class, 'send'])->name('.send');
         Route::post('/follow-up', [DigikalaController::class, 'followUp'])->name('.follow-up');
+
+        Route::get('/orders', [DigikalaDeskController::class, 'orders'])->name('.orders');
+        Route::post('/orders/pull', [DigikalaDeskController::class, 'pull'])->name('.orders.pull');
+        Route::post('/orders/{order}/advance', [DigikalaDeskController::class, 'advance'])->name('.orders.advance');
+        Route::post('/orders/{order}/tracking', [DigikalaDeskController::class, 'track'])->name('.orders.track');
+        Route::post('/orders/{order}/items/{item}/cancel', [DigikalaDeskController::class, 'cancel'])->name('.orders.cancel');
+        Route::get('/questions', [DigikalaDeskController::class, 'questions'])->name('.questions');
+        Route::post('/questions/answer', [DigikalaDeskController::class, 'answer'])->name('.questions.answer');
+        Route::get('/tickets', [DigikalaDeskController::class, 'tickets'])->name('.tickets');
+        Route::get('/tickets/{ticket}', [DigikalaDeskController::class, 'ticket'])->whereNumber('ticket')->name('.ticket');
+        Route::post('/tickets/{ticket}', [DigikalaDeskController::class, 'reply'])->whereNumber('ticket')->name('.ticket.reply');
     });
 
     Route::get('/catalogue', [CatalogueController::class, 'index'])

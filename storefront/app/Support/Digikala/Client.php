@@ -40,6 +40,11 @@ class Client
     }
 
     /** @return array<string, mixed> */
+    public function put(string $path, array $body = []): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->put($path, $body));
+    }
+
     public function patch(string $path, array $body = []): array
     {
         return $this->send(fn (PendingRequest $http) => $http->patch($path, $body));

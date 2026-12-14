@@ -98,7 +98,6 @@ class DigikalaController extends Controller
             'markup_percent' => ['required', 'string', 'max:6'],
             'warranty_id' => ['nullable', 'string', 'max:12'],
             'lead_time' => ['required', 'string', 'max:3'],
-            'shipping_type' => ['required', 'in:seller,digikala,both'],
             'order_limit' => ['required', 'string', 'max:3'],
         ]);
 
@@ -111,7 +110,7 @@ class DigikalaController extends Controller
             'markup_percent' => $percent,
             'warranty_id' => ($w = (int) latin_digits((string) $data['warranty_id'])) > 0 ? $w : null,
             'lead_time' => max(1, (int) latin_digits($data['lead_time'])),
-            'shipping_type' => $data['shipping_type'],
+            'shipping_type' => 'seller',
             'order_limit' => max(1, (int) latin_digits($data['order_limit'])),
         ])->save();
 

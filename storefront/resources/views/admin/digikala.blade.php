@@ -9,6 +9,7 @@
 
 @section('content')
 <div class="vp-adm-stack">
+    @include('admin.digikala-tabs')
 
     @if (! $configured)
         <section class="vp-adm-card">
@@ -43,12 +44,7 @@
             @csrf
             <label for="dk-markup">درصد افزایش قیمت</label>
             <input id="dk-markup" name="markup_percent" inputmode="decimal" maxlength="6" value="{{ fa_number((float) $settings->markup_percent) }}">
-            <label for="dk-ship">ارسال</label>
-            <select id="dk-ship" name="shipping_type">
-                <option value="seller" @selected($settings->shipping_type === 'seller')>خودم می‌فرستم</option>
-                <option value="digikala" @selected($settings->shipping_type === 'digikala')>از انبار دیجی‌کالا</option>
-                <option value="both" @selected($settings->shipping_type === 'both')>هر دو</option>
-            </select>
+            <p class="vp-adm-sub">ارسال: خودمان مستقیم برای مشتری می‌فرستیم. کالا به انبار دیجی‌کالا نمی‌رود.</p>
             <label for="dk-lead">زمان آماده‌سازی (روز)</label>
             <input id="dk-lead" name="lead_time" inputmode="numeric" maxlength="3" value="{{ fa_number((int) $settings->lead_time) }}">
             <label for="dk-limit">حداکثر تعداد در هر سفارش</label>

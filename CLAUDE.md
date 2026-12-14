@@ -1705,7 +1705,27 @@ the client saw an old page and had no way to tell why. So, plainly:
   never deleted. **Not yet run against the real API**: the attributes'
   request shape and the theme-value matching are read off the spec, so the
   first real send is the test, and a refusal lands verbatim in the listing's
-  note. Customer questions are not wired yet. `DigikalaTest`.
+  note. `DigikalaTest`.
+  **Every size goes `shipping_type: seller`, fixed in `FollowUp` and not a
+  setting** — «خودمون میخوایم ارسال کنه»: nothing goes to Digikala's
+  warehouse.
+  **The day-to-day half is `DigikalaDeskController`** — four tabs under
+  `/admin/digikala`, plus «سفارش‌های دیجی‌کالا» in the فروش group and a line on
+  `/admin/orders` when one waits. Orders are their *ship-by-seller* list,
+  copied into `digikala_orders`/`digikala_order_items` by `Digikala\Orders`
+  (after a response every 5 min, or the pull button) — **their own tables,
+  not `orders`**, whose branch, payments and CHECKs would all be false about a
+  sale Digikala priced and took the money for. Next step, tracking code and
+  cancelling a line are sent from the panel and the shipment is then read back
+  from Digikala, never assumed. **The shelf is shared**: a new line comes off
+  central's `branch_inventory` once (`sale` movement, `reference_type`
+  `digikala_order_item`), a cancelled one puts back exactly `stock_taken`
+  (`return`), never below `stock_reserved`, and a line the shelf could not
+  cover is written in the order's note and stays short (`stock_settled`) —
+  the fifth place that writes `branch_inventory`. Questions under products and
+  support tickets are read live from Digikala and answered from the panel,
+  never stored. **There is no API for a shopper's private message to a
+  seller**; questions are the channel.
 - **`/wholesale` is written for «خرید عمده کفش زنانه»** (2026-12-11): its
   title, H1, the sections it sells as links, and five questions in
   `partials/wholesale-faq` sent as FAQPage — no price, no minimum order, no

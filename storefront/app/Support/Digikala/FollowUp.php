@@ -105,7 +105,9 @@ class FollowUp
                 'price' => $price,
                 'warranty_id' => $warranty ? (int) $warranty : null,
                 'site' => 'digikala',
-                'shipping_type' => $settings->shipping_type,
+                // This shop ships its own Digikala parcels; nothing goes to
+                // Digikala's warehouse. Fixed here, not a setting.
+                'shipping_type' => 'seller',
                 'lead_time' => $settings->lead_time,
                 'fbs_lead_time' => $settings->lead_time,
                 'size_id' => $sizeId,
