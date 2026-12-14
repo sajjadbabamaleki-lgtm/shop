@@ -1,0 +1,26 @@
+name: read-dk-doc
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['.github/workflows/read-dk-doc.yml']
+jobs:
+  doc:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out; cd out
+          A='Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36'
+          for u in https://seller.digikala.com/open-api/v1/doc/ https://servicehub.digikala.services/; do
+            echo "== $u"; curl -sSL -A "$A" --max-time 40 -o page.html -w 'http %{http_code} bytes %{size_download} final %{url_effective}\n' "$u" || true
+            grep -oE '(src|href|url)=["'"'"'][^"'"'"']+' page.html | head -40 || true
+            grep -oE '[a-zA-Z0-9_/.-]*(openapi|swagger|spec)[a-zA-Z0-9_/.-]*\.(json|ya?ml)' page.html | sort -u | head || true
+          done
+          for p in openapi.json swagger.json doc/openapi.json doc/swagger.json doc.json doc/doc.json docs.json doc/?format=openapi openapi.yaml; do
+            u="https://seller.digikala.com/open-api/v1/$p"
+            c=$(curl -sS -A "$A" --max-time 40 -o spec -w '%{http_code} %{content_type} %{size_download}' "$u" || true)
+            echo "$p -> $c"; head -c 300 spec; echo
+            if head -c 50 spec | grep -q '{'; then cp spec "found-$(echo $p|tr '/?=' '___').json"; fi
+          done
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: dk, path: out }
