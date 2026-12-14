@@ -133,6 +133,21 @@ final class ProductByOldAddress
      * @param  string  $address  an old slug, or the title of a retired product
      * @param  Collection<int, Product>|null  $catalogue  loaded once by a caller resolving several
      */
+    /**
+     * Words that say what *kind* of thing an address is, never *which* shoe.
+     *
+     * Search Console's 404 list, 2026-12-14: the old site called a Travis
+     * Scott «کتونی-نایک-جردن-تراویس-…» and a Samba «کتونی-آدیداس-…», where this
+     * shop's own names start «نایک-جردن-تراویس-…» and «ونس-آدیداس-…» — and
+     * one Travis Scott's slug has no «رنگ» in it. Each of those words is in
+     * the shop's vocabulary, so each one counted, and the shoe that is on
+     * sale was refused for not carrying a word that identifies nothing.
+     * Dropped from the address entirely, before the known-words fence too, so
+     * an address made mostly of these is no easier to match than before. The
+     * sandal fence below reads the raw address and is untouched by this.
+     */
+    private const NOT_IDENTITY = ['کتونی', 'ونس', 'کفش', 'رنگ', 'مدل'];
+
     public static function find(string $address, ?Collection $catalogue = null): ?Product
     {
         $catalogue ??= self::catalogue();
@@ -165,12 +180,14 @@ final class ProductByOldAddress
          */
         $vocabulary = $identities->flatten()->unique()->flip();
 
+        $said = array_values(array_diff(self::words($address), self::NOT_IDENTITY));
+
         $wanted = array_values(array_filter(
-            self::words($address),
+            $said,
             fn (string $word) => $vocabulary->has($word),
         ));
 
-        if (count($wanted) < count(self::words($address)) * self::KNOWN) {
+        if ($wanted === [] || count($wanted) < count($said) * self::KNOWN) {
             return null;
         }
 
@@ -345,9 +362,19 @@ final class ProductByOldAddress
      */
     private static function words(string $text): array
     {
+        // A Latin word glued to a Persian one is two words: twelve live
+        // Converse Low slugs read «…ساق-کوتاهConverse-All-Star-Low-…», so
+        // «کوتاه» was never a word of theirs and every old address for one
+        // of them was refused (Search Console's 404 list, 2026-12-14).
+        $text = preg_replace(
+            '~(?<=[a-z0-9])(?=\p{Arabic})|(?<=\p{Arabic})(?=[a-z0-9])~u',
+            ' ',
+            mb_strtolower(fold_persian($text)),
+        );
+
         $parts = preg_split(
             '~[^\p{L}\p{N}]+~u',
-            mb_strtolower(fold_persian($text)),
+            $text,
             -1,
             PREG_SPLIT_NO_EMPTY,
         ) ?: [];

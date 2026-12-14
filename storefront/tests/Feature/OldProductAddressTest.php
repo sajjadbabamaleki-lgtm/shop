@@ -255,6 +255,40 @@ class OldProductAddressTest extends TestCase
     }
 
     /**
+     * Search Console's 404 list, 2026-12-14, read against the live slugs.
+     *
+     * Twelve live Converse Low slugs glue «کوتاه» to «Converse», so the word
+     * was never theirs; and the old site called a Travis Scott «کتونی» where
+     * the shop's own slug opens «نایک» and one of them carries no «رنگ». Each
+     * of those refused a shoe that is on sale.
+     */
+    public function test_a_glued_word_and_a_kind_word_do_not_refuse_the_shoe(): void
+    {
+        $low = $this->aShoe('ونس کانورس ال استار ساق کوتاه', 'ونس-کانورس-ال-استار-ساق-کوتاهConverse-All-Star-Low-رنگ-قهوه-ای');
+        $this->aShoe('ونس کانورس ال استار ساق بلند', 'ونس-کانورس-ال-استار-ساق-بلند-Converse-All-Star-High-رنگ-قهوه-ای');
+        $travis = $this->aShoe('نایک جردن تراویس اسکات', 'نایک-جردن-تراویس-اسکات-آبی-طوسی-Nike-jordan-travis-scott');
+        $this->aShoe('نایک جردن تراویس اسکات', 'نایک-جردن-تراویس-اسکات-رنگ-طوسی-مشکی-Nike-jordan-travis-scott');
+
+        $this->get('/product/کفش/ونس-کانورس-ال-استار-ساق-کوتاه-رنگ-قهوه-ای-converse')
+            ->assertRedirect(storefront_route('product', $low));
+        $this->get('/product/کفش/کتونی-نایک-جردن-تراویس-اسکات-رنگ-آبی-طوسی-nike-jor')
+            ->assertRedirect(storefront_route('product', $travis));
+
+        // Kind-words alone still name nothing.
+        $this->get('/product/کفش/کتونی-ونس-رنگ-مدل')->assertNotFound();
+    }
+
+    /** The old site's blog and shop page, from the same 404 list. */
+    public function test_the_old_blog_and_shop_addresses_go_to_their_pages_here(): void
+    {
+        $this->get('/blog')->assertStatus(301)->assertRedirect(storefront_route('articles'));
+        $this->get('/blog/نگهداری')->assertRedirect(storefront_route('articles'));
+        $this->get('/shop?discount=true')->assertRedirect(storefront_route('shop', ['sale' => 1]));
+        $this->get('/shop?filter=bestseller')->assertRedirect(storefront_route('shop', ['sort' => 'bestselling']));
+        $this->get('/shop')->assertRedirect(storefront_route('shop'));
+    }
+
+    /**
      * **Every address ترب sent on 2026-09-21, against one rule.**
      *
      * They sent eleven after being asked for the reason rather than a list —

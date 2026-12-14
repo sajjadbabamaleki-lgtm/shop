@@ -1313,6 +1313,17 @@ the client saw an old page and had no way to tell why. So, plainly:
     let the sandal and the Air Max through; each has its own case in
     `RetiredProductPageTest` and `TheSetupShoesAreOffTheShopTest`, which is how
     both were caught.
+  **Two more holes, from Search Console's 404 list (2026-12-14), measured from
+  a runner against the live site — 20 of 54 redirected, 34 were 404.** Twelve
+  live Converse Low slugs glue `ساق-کوتاهConverse`, so «کوتاه» was never one
+  of their words; `words()` now splits a Latin word from a Persian one. And
+  «کتونی», «ونس», «کفش», «رنگ», «مدل» (`NOT_IDENTITY`) are dropped from the
+  address before anything is counted — the old site said «کتونی» where the
+  shop's Travis Scott and Samba slugs say «نایک»/«ونس», and one Travis slug
+  has no «رنگ». The old `/blog…` and `/shop?discount=true|filter=bestseller`
+  go to `/articles` and `/products?sale=1|sort=bestselling`. What still 404s
+  on that list is right: a colour not sold, «کالج پولو», «نایک ایرفورس»,
+  «نایک جردن» (two shoes), and the deleted test items `tsty` and `mhsol`.
   It answers in three places, all through the same rule, because the page and
   the feed disagreeing about one address is the fault this repository has now
   paid for three times: the old scheme (`OldAddressController`),

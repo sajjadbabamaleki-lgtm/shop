@@ -94,6 +94,24 @@ $storefront = function (): void {
         ->name('product.old-address');
 
     /*
+     * The previous website's other addresses, still in Google's index
+     * (Search Console's 404 list, 2026-12-14): its blog and its shop page
+     * with two of its filters. Each has a page here that means the same
+     * thing, so they go there rather than 404. An old article's own slug is
+     * not matched — none of those titles were carried over — so it opens the
+     * article list rather than a guess.
+     */
+    Route::get('/blog/{any?}', fn () => redirect(storefront_route('articles'), 301))
+        ->where('any', '.*');
+    Route::get('/shop', fn (Request $request) => redirect(
+        storefront_route('shop', array_filter([
+            'sale' => $request->query('discount') === 'true' ? 1 : null,
+            'sort' => $request->query('filter') === 'bestseller' ? 'bestselling' : null,
+        ])),
+        301,
+    ));
+
+    /*
      * The sitemap, mounted here rather than at the site root only, so every
      * franchise gets one of its own at /{branch}/sitemap.xml. That is a
      * requirement of the format and not a convenience: a sitemap may only name
