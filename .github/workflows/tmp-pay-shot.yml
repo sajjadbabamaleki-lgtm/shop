@@ -1,0 +1,61 @@
+name: Temporary payment page screenshot
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/tmp-pay-shot.yml']
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick >/dev/null && npm i playwright@1.49.1 >/dev/null
+      - run: |
+          Xvfb :99 -screen 0 1920x1080x24 & sleep 2
+          export DISPLAY=:99
+          mkdir -p /tmp/p/Default
+          echo '{"translate":{"enabled":false},"translate_blocked_languages":["fa"],"intl":{"accept_languages":"fa,en"}}' > /tmp/p/Default/Preferences
+          cat > run.js <<'JS'
+          const { chromium } = require('playwright');
+          const { execSync } = require('child_process');
+          (async () => {
+            const ctx = await chromium.launchPersistentContext('/tmp/p', {
+              channel: 'chrome', headless: false, viewport: null,
+              ignoreDefaultArgs: ['--enable-automation'],
+              args: ['--start-maximized', '--window-position=0,0', '--window-size=1920,1080', '--disable-features=Translate,TranslateUI', '--no-first-run', '--no-default-browser-check'],
+            });
+            const p = ctx.pages()[0] || await ctx.newPage();
+            await p.goto('https://vikyplus.ir/products', { waitUntil: 'domcontentloaded', timeout: 90000 });
+            const links = [...new Set(await p.$$eval('a[href*="/products/"]', as => as.map(a => a.href)))].filter(h => !h.includes('?'));
+            let picked = null;
+            for (const href of links.slice(0, 25)) {
+              await p.goto(href, { waitUntil: 'domcontentloaded', timeout: 90000 });
+              const radios = await p.$$('form.vp-pick input[name="variant"]:not([disabled])');
+              if (radios.length && await p.$('form.vp-pick .vp-pick-now')) { picked = href; await radios[0].check({ force: true }); break; }
+            }
+            console.log('product', picked);
+            await Promise.all([p.waitForNavigation({ timeout: 90000 }), p.click('form.vp-pick .vp-pick-now')]);
+            if (!p.url().includes('/checkout')) await p.goto('https://vikyplus.ir/checkout', { waitUntil: 'domcontentloaded' });
+            await p.fill('form.vp-checkout [name="name"]', 'فضیلت');
+            await p.fill('form.vp-checkout [name="phone"]', '09389635031');
+            await p.fill('form.vp-checkout [name="address"]', 'تهران، سعدی شمالی، روبه‌روی بانک ملی، پلاک ۵۶۵');
+            for (const [f, v] of [['province', 'تهران'], ['city', 'تهران']]) { const el = await p.$(`form.vp-checkout [name="${f}"]`); if (el) await el.fill(v).catch(() => {}); }
+            await p.$eval('form.vp-checkout input[name="shipping_method_id"]', el => { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); });
+            await p.screenshot({ path: 'checkout-filled.png', fullPage: true });
+            await Promise.all([p.waitForNavigation({ timeout: 90000 }), p.click('form.vp-checkout .vp-cart-go')]);
+            console.log('order page', p.url());
+            await p.waitForSelector('.vp-snapp-form:not([hidden])', { timeout: 20000 }).catch(() => console.log('snapppay button did not appear'));
+            await p.waitForTimeout(3000);
+            const pay = await p.$('.vp-order-pay');
+            if (pay) { await pay.scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -300)); }
+            await p.waitForTimeout(1500);
+            await p.mouse.move(5, 1075);
+            execSync('import -window root pay-screen.png');
+            await p.screenshot({ path: 'pay-fullpage.png', fullPage: true });
+            await ctx.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          JS
+          node run.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pay
+          path: '*.png'
