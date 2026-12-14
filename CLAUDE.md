@@ -1694,7 +1694,9 @@ the client saw an old page and had no way to tell why. So, plainly:
   category with its required attributes and package size; a brand is matched
   with an «اصل» flag — not original goes as brand 719 «متفرقه», `fake`, with
   `reference_brand_id`, never as the real brand. `SendProduct` walks their
-  creation flow (detail validation → JPEG uploads via GD → attributes → title
+  creation flow (detail validation → JPEG uploads via GD, each put through
+  their own `images/ai` check — a refused main photo stops the send with its
+  reasons, a refused gallery shot is dropped → attributes → title
   → save) and leaves the listing `submitted`; `FollowUp` (after a response
   every 15 min, `DIGIKALA_SYNC=false` stops it, `digikala:sync` by hand)
   reads `global_error_message` on the variant form — empty is the approval —

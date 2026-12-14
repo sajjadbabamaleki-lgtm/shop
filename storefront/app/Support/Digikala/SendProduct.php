@@ -203,7 +203,17 @@ class SendProduct
 
             $answer = $this->client->upload('/open-api/v1/product-creation/images/upload', $jpeg, 'vikyplus-'.$shot->id.'.jpg');
             $id = Client::pick($answer, 'data.data.id', 'data.id', 'id');
-            if ($id) {
+            if (! $id) {
+                continue;
+            }
+
+            $main = $ids === [];
+            $objections = $this->inspect((string) $id, $main);
+
+            if ($objections !== null && $main) {
+                throw new Refused('دیجی‌کالا عکس اصلی را نپذیرفت: '.$objections);
+            }
+            if ($objections === null) {
                 $ids[] = (string) $id;
             }
         }
@@ -213,6 +223,32 @@ class SendProduct
         }
 
         return $ids;
+    }
+
+    /**
+     * Digikala's own photograph check (`images/ai`), asked before anything is
+     * submitted for review: it answers `isValid` and its reasons in Persian
+     * («بک گراند عکس بهتر است سفید باشد»). A main photograph it refuses stops
+     * the send with those reasons on the listing — sending it on would only
+     * collect the same refusal days later from a reviewer. A gallery shot it
+     * refuses is left out. Null when the photograph passed, or when the check
+     * itself could not be asked: it is advice, not a gate of theirs.
+     */
+    private function inspect(string $imageId, bool $main): ?string
+    {
+        try {
+            $answer = $this->client->post('/open-api/v1/product-creation/images/ai', ['image_id' => $imageId, 'is_main' => $main]);
+        } catch (Refused) {
+            return null;
+        }
+
+        if (data_get($answer, 'data.isValid', true) !== false) {
+            return null;
+        }
+
+        $reasons = array_filter(array_map('strval', (array) data_get($answer, 'data.data', [])));
+
+        return $reasons === [] ? 'بدون توضیح' : implode('؛ ', $reasons);
     }
 
     private function attributes(int $draft, DigikalaCategoryMap $section): void

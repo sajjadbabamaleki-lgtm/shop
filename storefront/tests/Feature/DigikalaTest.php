@@ -116,6 +116,7 @@ class DigikalaTest extends TestCase
         Http::fake([
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'errors' => [], 'draft_product_id' => 555]]),
             '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
+            '*/product-creation/images/ai' => Http::response(['status' => 'ok', 'data' => ['isValid' => true, 'data' => []]]),
             '*/product-creation/attributes' => Http::response(['status' => 'ok', 'data' => []]),
             '*/product-creation/555/auto-title' => Http::response(['status' => 'ok', 'data' => ['title_fa' => 'کفش', 'enable_edit' => true]]),
             '*/product-creation/auto-title/save' => Http::response(['status' => 'ok', 'data' => []]),
@@ -136,6 +137,24 @@ class DigikalaTest extends TestCase
             && $r['draft_product_id'] === 555 && $r['attributes'] === [[['id' => 11, 'value' => 501], ['id' => 12, 'value' => 'جیر']]]);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save')
             && $r['photos_detail']['main_image'] === 'img-1');
+    }
+
+    public function test_a_main_photograph_their_check_refuses_stops_the_send_with_its_reasons(): void
+    {
+        $this->mapSection();
+
+        Http::fake([
+            '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'draft_product_id' => 555]]),
+            '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
+            '*/product-creation/images/ai' => Http::response(['status' => 'ok', 'data' => ['isValid' => false, 'data' => ['بک گراند عکس بهتر است سفید باشد']]]),
+        ]);
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
+
+        $listing = DigikalaListing::query()->where('product_id', $this->shoe->id)->firstOrFail();
+        $this->assertSame('failed', $listing->status);
+        $this->assertStringContainsString('بک گراند عکس بهتر است سفید باشد', (string) $listing->note);
+        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save'));
     }
 
     public function test_a_refusal_is_kept_in_their_words(): void
