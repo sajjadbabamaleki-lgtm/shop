@@ -2,6 +2,7 @@
 
 namespace App\Support\Digikala;
 
+use App\Models\DigikalaSetting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -24,9 +25,18 @@ use Illuminate\Support\Facades\Http;
  */
 class Client
 {
+    /** Whether there is a token at all — asked on every panel page, so it never calls Digikala. */
     public function configured(): bool
     {
-        return $this->token() !== '';
+        if ((string) config('services.digikala.token') !== '') {
+            return true;
+        }
+
+        try {
+            return (string) DigikalaSetting::current()->token !== '';
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /** `DIGIKALA_TOKEN` when it is set on Liara, else the one the panel unlocked with this server's key. */
@@ -73,6 +83,22 @@ class Client
         return $this->send(fn (PendingRequest $http) => $http->attach('file', $bytes, $filename)->post($path));
     }
 
+    /** @param  callable(PendingRequest): Response  $call */
+    private function call(callable $call, string $token): Response
+    {
+        $http = Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
+            ->withToken($token)
+            ->acceptJson()
+            ->timeout(40)
+            ->connectTimeout(10);
+
+        try {
+            return $call($http);
+        } catch (ConnectionException $e) {
+            throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
+        }
+    }
+
     /**
      * @param  callable(PendingRequest): Response  $call
      * @return array<string, mixed>
@@ -83,16 +109,17 @@ class Client
             throw new Refused('توکن دیجی‌کالا روی سرور تنظیم نشده است.');
         }
 
-        $http = Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
-            ->withToken($this->token())
-            ->acceptJson()
-            ->timeout(40)
-            ->connectTimeout(10);
+        $response = $this->call($call, $this->token());
 
-        try {
-            $response = $call($http);
-        } catch (ConnectionException $e) {
-            throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
+        // An access token Digikala no longer accepts: mint the next one once
+        // and ask again. Only for a token this panel holds — a Liara one has
+        // no refresh token behind it.
+        if ($response->status() === 401 && (string) config('services.digikala.token') === '' && app(Keys::class)->canRefresh()) {
+            try {
+                $response = $this->call($call, app(Keys::class)->refresh(force: true));
+            } catch (Refused) {
+                // Report the original refusal below.
+            }
         }
 
         $body = $response->json();

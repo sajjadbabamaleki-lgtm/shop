@@ -83,6 +83,7 @@ class DigikalaController extends Controller
         return view('admin.digikala', [
             'configured' => $client->configured(),
             'publicKey' => app(Keys::class)->publicKey(),
+            'webhook' => rtrim((string) config('storefront.seo.canonical_root', url('/')), '/').'/webhooks/digikala',
             'settings' => $settings,
             'rows' => $rows,
             'products' => $products,
@@ -110,7 +111,7 @@ class DigikalaController extends Controller
     /** Unlock and keep what Digikala's token page showed. The token is never shown back. */
     public function token(Request $request, Keys $keys): RedirectResponse
     {
-        $data = $request->validate(['token' => ['required', 'string', 'max:20000']]);
+        $data = $request->validate(['token' => ['required', 'string', 'max:20000']], ['token.required' => 'کد اعتبارسنجی را بگذارید.']);
 
         try {
             $keys->keepToken($data['token']);
@@ -118,7 +119,7 @@ class DigikalaController extends Controller
             return back()->withErrors(['token' => $e->getMessage()]);
         }
 
-        return redirect()->route('admin.digikala')->with('status', 'توکن دیجی‌کالا ذخیره شد و پنل به دیجی‌کالا وصل است.');
+        return redirect()->route('admin.digikala')->with('status', 'توکن از دیجی‌کالا گرفته شد و پنل وصل است. حالا «ثبت وب‌هوک» را در دیجی‌کالا انجام دهید (قدم ۳).');
     }
 
     public function settings(Request $request): RedirectResponse

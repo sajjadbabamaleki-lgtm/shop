@@ -47,17 +47,35 @@
             </script>
 
             <p class="vp-adm-sub">
-                <strong>قدم ۲.</strong> متنی را که دیجی‌کالا بعد از ثبت کلید به‌عنوان توکن نشان می‌دهد کامل کپی کنید و این‌جا بگذارید.
-                سایت آن را با کلید خودش باز می‌کند و نگه می‌دارد. این متن را در هیچ پیام یا چتی نفرستید.
+                <strong>قدم ۲.</strong> در صفحهٔ توکن اختصاصی دیجی‌کالا «اعتبارسنجی» را بزنید، «کد اعتبارسنجی» را کامل کپی کنید و این‌جا بگذارید.
+                سایت آن را با کلید خودش باز می‌کند، از دیجی‌کالا توکن می‌گیرد و نگه می‌دارد. این کد را در هیچ پیام یا چتی نفرستید.
             </p>
             @if ($settings->token_saved_at)
-                <p class="vp-adm-sub">توکن در {{ fa_date($settings->token_saved_at) }} ذخیره شده است. اگر دیجی‌کالا توکن تازه داد (مثلاً بعد از شش ماه)، همین‌جا بگذارید.</p>
+                <p class="vp-adm-sub">
+                    توکن در {{ fa_date($settings->token_saved_at) }} گرفته شد{{ $settings->refresh_expires_at ? ' و تا '.fa_date($settings->refresh_expires_at).' خودش تازه می‌شود' : '' }}.
+                    اگر دیجی‌کالا کد تازه داد، همین‌جا بگذارید.
+                </p>
             @endif
             <form method="post" action="{{ route('admin.digikala.token') }}" autocomplete="off">
                 @csrf
-                <textarea name="token" rows="4" dir="ltr" style="{{ $boxStyle }}" placeholder="متن توکن از صفحهٔ دیجی‌کالا" autocomplete="off" spellcheck="false"></textarea>
-                <p><button type="submit" class="vp-adm-apply">ذخیرهٔ توکن</button></p>
+                <textarea name="token" rows="4" dir="ltr" style="{{ $boxStyle }}" placeholder="کد اعتبارسنجی از صفحهٔ دیجی‌کالا" autocomplete="off" spellcheck="false"></textarea>
+                <p><button type="submit" class="vp-adm-apply">ذخیره و گرفتن توکن</button></p>
             </form>
+
+            @if ($configured)
+                <p class="vp-adm-sub">
+                    <strong>قدم ۳.</strong> در صفحهٔ توکن اختصاصی دیجی‌کالا «ثبت وب‌هوک» را بزنید و این آدرس را بدهید («کپی آدرس»):
+                </p>
+                <p><bdi dir="ltr" id="dk-webhook" style="word-break:break-all">{{ $webhook }}</bdi></p>
+                <p><button type="button" class="vp-adm-mini" id="dk-copy-hook">کپی آدرس</button> <span id="dk-hook-copied" class="vp-adm-sub" hidden>کپی شد.</span></p>
+                <script>
+                    document.getElementById('dk-copy-hook').addEventListener('click', function () {
+                        var text = document.getElementById('dk-webhook').textContent.trim();
+                        var done = function () { document.getElementById('dk-hook-copied').hidden = false; };
+                        if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, done); } else { done(); }
+                    });
+                </script>
+            @endif
         @endif
 
         @if (! $configured)

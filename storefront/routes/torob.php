@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ArticleInboxController;
+use App\Http\Controllers\DigikalaWebhookController;
 use App\Http\Controllers\EmallsFeedController;
 use App\Http\Controllers\SnappPayFeedController;
 use App\Http\Controllers\TorobFeedController;
@@ -87,6 +88,12 @@ Route::post('/api/articles/inbox', ArticleInboxController::class)
  * plugin cannot serve. GET and public; see SnappPayFeedController. Here rather
  * than in `web` so a crawler's request starts no session.
  */
+// Digikala's «وب‌هوک» for the shop's token: a doorbell that makes the panel
+// pull its orders. No session, no CSRF — a machine posts it.
+Route::match(['get', 'post'], '/webhooks/digikala', DigikalaWebhookController::class)
+    ->middleware('throttle:60,1')
+    ->name('digikala.webhook');
+
 Route::get('/feeds/snapppay.json', SnappPayFeedController::class)
     ->middleware('throttle:30,1')
     ->name('snapppay.feed');

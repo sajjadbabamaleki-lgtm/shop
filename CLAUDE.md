@@ -1712,14 +1712,24 @@ the client saw an old page and had no way to tell why. So, plainly:
   build did not know. So `Digikala\Keys` makes the pair on the server once
   («ساخت کلید» on `/admin/digikala`; a second press is refused, since Digikala
   changes a registered key only through support), the panel shows the public
-  half to copy, and what Digikala's page then shows is pasted back and
-  unlocked there (OAEP or PKCS#1, JSON or a bare JWT; a token in the clear is
-  taken as is). Private key and token are `encrypted` casts on
+  half to copy. Their «اعتبارسنجی» dialog then shows a **validation code
+  locked to that key**; pasted into the panel it is unlocked (OAEP or
+  PKCS#1 — and only printable output counts, because OpenSSL 3's implicit
+  rejection turns a PKCS#1 ciphertext for another key into random bytes
+  instead of an error) and traded at `/open-api/v1/auth/token` for an access
+  and a refresh token. `Keys::token()` refreshes at
+  `/auth/refresh-token` five minutes before the stated expiry, and `Client`
+  refreshes once more on a 401. All three secrets are `encrypted` casts on
   `digikala_settings`, never shown back, never in a chat. `DIGIKALA_TOKEN` on
-  Liara still wins when set. The token lasts **six months** (to about
-  2027-06); a new one is pasted in the same box. Without one the screen
-  opens, says so, and calls nothing. If order data arrives locked too, the
-  private key to open it is already here.
+  Liara still wins when set. The self-token lasts a year (their page: to
+  1406/09/18). **Their page also wants a «وب‌هوک»** before the token is
+  fully active: `/webhooks/digikala` (`DigikalaWebhookController`, in
+  `routes/torob.php`) answers 200 at once and treats a post as a doorbell —
+  the body is never trusted or stored, it only triggers the order pull, at
+  most once a minute. The panel shows that address with a copy button once
+  connected. **Laravel's array `Http::fake` evaluates every stub on every
+  request**, so two `Http::sequence()`s side by side drain each other —
+  `DigikalaKeyTest` uses one closure for that reason.
   Price is `Digikala\Price`: a per-product override, else central's price ×
   (1 + `markup_percent`, default 28 — their ~22% commission) rounded **up** to
   1,000 Toman; Rial both sides. A section is matched once to a Digikala leaf
