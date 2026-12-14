@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "c31045da28ef637a2155acef17b0898669e0083efd58a3574ca844986e92c7c7",
-  "words": 8248,
+  "vocabulary": "5d1dbfd6b76cdf5758d882b88ecb339534fa820624517f1cc577ed904a674ecd",
+  "words": 8258,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -50,6 +50,7 @@
     "storefront/resources/views/admin/seo.blade.php",
     "storefront/resources/views/admin/settings.blade.php",
     "storefront/resources/views/admin/settlements.blade.php",
+    "storefront/resources/views/admin/snapppay-feed.blade.php",
     "storefront/resources/views/admin/staff.blade.php",
     "storefront/resources/views/admin/vendors.blade.php",
     "storefront/resources/views/components/admin-secret.blade.php",

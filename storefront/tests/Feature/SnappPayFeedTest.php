@@ -56,6 +56,7 @@ class SnappPayFeedTest extends TestCase
     {
         $row = $this->get(self::URL)->json()[0];
 
+        app(TenantContext::class)->set(Branch::central());
         $product = Product::with('variants.offer')->findOrFail((int) $row['id']);
         $cheapest = $product->variants->filter(fn (Variant $v) => $v->isListed())->map->offer->filter()->min('price');
 

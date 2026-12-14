@@ -63,6 +63,7 @@ class Navigation
                 ['route' => 'admin.front-page', 'label' => 'صفحه اصلی', 'icon' => 'panel', 'match' => 'admin.front-page*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.seo', 'label' => 'سئو', 'icon' => 'tag', 'match' => 'admin.seo*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.digikala', 'label' => 'دیجی‌کالا', 'icon' => 'box', 'match' => 'admin.digikala|admin.digikala.category*|admin.digikala.brand*|admin.digikala.questions*|admin.digikala.ticket*', 'permission' => 'catalogue.manage'],
+                ['route' => 'admin.snapppay-feed', 'label' => 'لیست اسنپ‌پی', 'icon' => 'tag', 'match' => 'admin.snapppay-feed*', 'permission' => 'catalogue.manage'],
                 ['route' => 'admin.inventory', 'label' => 'موجودی', 'icon' => 'stack', 'match' => 'admin.inventory*', 'branch' => true],
                 ['route' => 'admin.pricing', 'label' => 'قیمت‌ها', 'icon' => 'price', 'match' => 'admin.pricing*', 'branch' => true, 'branchPermission' => 'branch.pricing.manage'],
             ],

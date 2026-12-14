@@ -53,6 +53,16 @@
      told here, on the screen it opens every day, that some are waiting. --}}
 @php($digikalaWaiting = auth()->user()?->hasPermissionTo('catalogue.manage')
     ? \App\Models\DigikalaOrder::query()->where('is_cancelled', false)->where('next_status', 'processing')->count() : 0)
+{{-- A name or address change اسنپ‌پی's search has not been told about: their
+     rule is to tell support first, or the shoe can drop out of their listing. --}}
+@php($snappChanges = auth()->user()?->hasPermissionTo('catalogue.manage')
+    ? \App\Models\SnappPayFeedChange::query()->waiting()->count() : 0)
+@if ($snappChanges > 0)
+    <p class="vp-adm-note is-bad">
+        <b>{{ fa_number($snappChanges) }} تغییر در نام یا لینک کفش‌ها هنوز به اسنپ‌پی گفته نشده.</b>
+        <a href="{{ route('admin.snapppay-feed') }}">دیدن تغییرها</a>
+    </p>
+@endif
 @if ($digikalaWaiting > 0)
     <p class="vp-adm-note is-bad">
         <b>{{ fa_number($digikalaWaiting) }} سفارش دیجی‌کالا منتظر آماده‌سازی است.</b>

@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SnappPayFeedController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\StaffPasswordController;
 use App\Http\Middleware\RequirePermission;
@@ -262,6 +263,13 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
     Route::post('/seo/categories/{category}', [SeoController::class, 'category'])
         ->middleware(RequirePlatformPermission::class.':catalogue.manage')
         ->name('seo.category');
+
+    // «لیست اسنپ‌پی»: what اسنپ‌پی's search reads, and the name and address
+    // changes their support has to be told about. Central's catalogue.
+    Route::middleware(RequirePlatformPermission::class.':catalogue.manage')->group(function (): void {
+        Route::get('/snapppay-feed', [SnappPayFeedController::class, 'index'])->name('snapppay-feed');
+        Route::post('/snapppay-feed/told', [SnappPayFeedController::class, 'acknowledge'])->name('snapppay-feed.told');
+    });
 
     // «دیجی‌کالا»: this shop's shoes on its Digikala seller account. The
     // platform's, like the catalogue — Digikala sells from central's shelf.

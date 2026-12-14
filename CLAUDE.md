@@ -1401,8 +1401,14 @@ the client saw an old page and had no way to tell why. So, plainly:
   `routes/torob.php` so it starts no session. The address goes to them through
   their porsline form; their crawler IPs (37.152.176.176, 185.206.94.25,
   185.206.93.115, 188.121.106.231) need nothing here, since nothing blocks by
-  IP. Their rule: tell their support before renaming links or titles.
-  `SnappPayFeedTest`.
+  IP. Their rule: tell their support before renaming links or titles, so
+  **`/admin/snapppay-feed` («لیست اسنپ‌پی») watches for it**: `FeedWatch`
+  keeps what the feed last said per shoe (`snapppay_feed_entries`) and writes
+  every renamed title, moved address (path only, so two hosts are one) and shoe
+  that left the feed to `snapppay_feed_changes` until somebody presses «به
+  پشتیبانی اسنپ‌پی خبر دادم»; `/admin/orders` says so while any wait. It runs
+  whenever the feed is built and whenever that screen opens, and never throws.
+  `SnappPayFeedTest`, `SnappPayFeedWatchTest`.
 - **«تعیین وضعیت سفارش‌ها»** (`/admin/orders/status-sheet`) lists
   `Order::awaitingDispatch()` — confirmed (pressed «تأیید» or paid) and not
   sent — so an order stays on it day after day until it ships; the orders list
