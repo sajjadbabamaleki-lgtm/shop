@@ -6,6 +6,7 @@ use App\Models\DigikalaSetting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -83,20 +84,77 @@ class Client
         return $this->send(fn (PendingRequest $http) => $http->attach('file', $bytes, $filename)->post($path));
     }
 
+    /**
+     * The User-Agents tried, in order. Digikala's gateway answered the first
+     * live product call (2026-12-14, `search/category/v2`) with «Invalid
+     * User-Agent!» to Laravel's default `GuzzleHttp/7`, while the token call
+     * an hour earlier had taken it — so which agents it accepts, and where,
+     * is not something their document says. `DIGIKALA_USER_AGENT` goes first
+     * when set; the one that worked is remembered for a day.
+     *
+     * @return list<string>
+     */
+    public static function agents(): array
+    {
+        $remembered = (string) Cache::get(self::AGENT_KEY, '');
+
+        return array_values(array_unique(array_filter([
+            (string) config('services.digikala.user_agent'),
+            $remembered,
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            'VikyPlus/1.0 (+https://vikyplus.ir)',
+            'PostmanRuntime/7.43.0',
+            'GuzzleHttp/7',
+        ])));
+    }
+
+    public const AGENT_KEY = 'digikala:user-agent';
+
+    /** Whether an answer is the gateway refusing the agent rather than the request. */
+    public static function agentRefused(Response $response): bool
+    {
+        return $response->failed() && stripos($response->body(), 'User-Agent') !== false;
+    }
+
+    /**
+     * One request, asked again under the next agent while the gateway refuses
+     * the agent itself. Shared with `Keys`, whose token calls go to the same
+     * gateway.
+     *
+     * @param  callable(string): PendingRequest  $build
+     * @param  callable(PendingRequest): Response  $call
+     */
+    public static function withAgents(callable $build, callable $call): Response
+    {
+        $response = null;
+        foreach (self::agents() as $agent) {
+            try {
+                $response = $call($build($agent)->withUserAgent($agent));
+            } catch (ConnectionException $e) {
+                throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
+            }
+
+            if (! self::agentRefused($response)) {
+                Cache::put(self::AGENT_KEY, $agent, now()->addDay());
+
+                return $response;
+            }
+        }
+
+        return $response;
+    }
+
     /** @param  callable(PendingRequest): Response  $call */
     private function call(callable $call, string $token): Response
     {
-        $http = Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
-            ->withToken($token)
-            ->acceptJson()
-            ->timeout(40)
-            ->connectTimeout(10);
-
-        try {
-            return $call($http);
-        } catch (ConnectionException $e) {
-            throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
-        }
+        return self::withAgents(
+            fn () => Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
+                ->withToken($token)
+                ->acceptJson()
+                ->timeout(40)
+                ->connectTimeout(10),
+            $call,
+        );
     }
 
     /**

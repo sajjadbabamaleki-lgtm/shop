@@ -443,6 +443,7 @@ return [
         'token' => env('DIGIKALA_TOKEN'),
         'base_url' => env('DIGIKALA_BASE_URL', 'https://seller.digikala.com'),
         'sync' => env('DIGIKALA_SYNC', true),
+        'user_agent' => env('DIGIKALA_USER_AGENT'),
     ],
 
 ];

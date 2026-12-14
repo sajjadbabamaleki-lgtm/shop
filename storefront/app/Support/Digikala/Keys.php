@@ -3,7 +3,6 @@
 namespace App\Support\Digikala;
 
 use App\Models\DigikalaSetting;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -155,13 +154,11 @@ class Keys
     /** @return array<string, mixed> */
     private function ask(string $path, array $body): array
     {
-        try {
-            $response = Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
-                ->acceptJson()->asJson()->timeout(30)->connectTimeout(10)
-                ->post($path, $body);
-        } catch (ConnectionException $e) {
-            throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
-        }
+        $response = Client::withAgents(
+            fn () => Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
+                ->acceptJson()->asJson()->timeout(30)->connectTimeout(10),
+            fn ($http) => $http->post($path, $body),
+        );
 
         $json = $response->json();
         $data = is_array($json) ? ($json['data'] ?? []) : [];
