@@ -1408,6 +1408,9 @@ the client saw an old page and had no way to tell why. So, plainly:
   that left the feed to `snapppay_feed_changes` until somebody presses «به
   پشتیبانی اسنپ‌پی خبر دادم»; `/admin/orders` says so while any wait. It runs
   whenever the feed is built and whenever that screen opens, and never throws.
+  **SnappPay have no API for a merchant's ticket**, so the screen writes the
+  message to their support out in full (`message()`: old and new name, old and
+  new full link) beside a «کپی متن» button, for pasting into their portal.
   `SnappPayFeedTest`, `SnappPayFeedWatchTest`.
 - **«تعیین وضعیت سفارش‌ها»** (`/admin/orders/status-sheet`) lists
   `Order::awaitingDispatch()` — confirmed (pressed «تأیید» or paid) and not

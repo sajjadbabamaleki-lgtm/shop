@@ -99,7 +99,11 @@ class SnappPayFeedWatchTest extends TestCase
 
         // Opening the screen compares at once: no wait for the next fetch.
         $this->actingAs($this->staff, 'web')->get('/admin/snapppay-feed')
-            ->assertOk()->assertSee('نام تازهٔ کفش')->assertSee('به پشتیبانی اسنپ‌پی خبر دادم');
+            ->assertOk()->assertSee('نام تازهٔ کفش')->assertSee('به پشتیبانی اسنپ‌پی خبر دادم')
+            ->assertSee('متن آماده برای پشتیبانی اسنپ‌پی')
+            ->assertSee('تغییر نام محصول — نام قبلی:', false)
+            ->assertSee('نام جدید: «نام تازهٔ کفش»', false)
+            ->assertSee('/feeds/snapppay.json', false);
 
         $this->actingAs($this->staff, 'web')->get('/admin/orders')->assertOk()->assertSee('هنوز به اسنپ‌پی گفته نشده');
 

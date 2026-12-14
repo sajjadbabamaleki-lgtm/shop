@@ -32,6 +32,18 @@
                 @endforeach
                 </tbody>
             </table>
+            <h3 class="vp-adm-card-title">متن آماده برای پشتیبانی اسنپ‌پی</h3>
+            <p class="vp-adm-sub">اسنپ‌پی راهی ندارد که پنل ما مستقیم برایشان تیکت بفرستد؛ پس متن را این‌جا آماده کرده‌ایم. «کپی متن» را بزنید، در پورتال اسنپ‌پی تیکت تازه باز کنید و متن را آن‌جا بچسبانید.</p>
+            <textarea class="vp-snapp-message" id="vp-snapp-message" rows="10" readonly dir="rtl" style="width:100%;font:inherit;line-height:1.9;padding:12px;border-radius:12px;border:1px solid rgba(16,17,17,.15);box-sizing:border-box;background:transparent;color:inherit">{{ $message }}</textarea>
+            <p><button type="button" class="vp-adm-mini" id="vp-snapp-copy">کپی متن</button> <span id="vp-snapp-copied" class="vp-adm-sub" hidden>کپی شد.</span></p>
+            <script>
+                document.getElementById('vp-snapp-copy').addEventListener('click', function () {
+                    var box = document.getElementById('vp-snapp-message');
+                    var done = function () { document.getElementById('vp-snapp-copied').hidden = false; };
+                    if (navigator.clipboard) { navigator.clipboard.writeText(box.value).then(done, function () { box.select(); document.execCommand('copy'); done(); }); }
+                    else { box.select(); document.execCommand('copy'); done(); }
+                });
+            </script>
             <form method="post" action="{{ route('admin.snapppay-feed.told') }}">
                 @csrf
                 <button type="submit" class="vp-adm-apply">به پشتیبانی اسنپ‌پی خبر دادم</button>
