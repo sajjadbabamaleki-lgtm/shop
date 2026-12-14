@@ -13,8 +13,10 @@ use Illuminate\Support\Facades\Http;
  * Read off their own specification (`/open-api/v1/doc/specification.yml`,
  * 320 operations, OpenAPI 3.0) and their sandbox's mock answers, on
  * 2026-12-14. The token is the seller's «توکن اختصاصی» and is sent as a bearer
- * token; it lives in `DIGIKALA_TOKEN` on the Liara app and nowhere else —
- * Digikala's own panel warns that handing it to anybody is a breach.
+ * token. It is unlocked in the panel with this server's own RSA key and kept
+ * encrypted (`Keys`), or set as `DIGIKALA_TOKEN` on the Liara app, which wins
+ * when present — and never typed into a chat: Digikala's own panel warns that
+ * handing it to anybody is a breach.
  *
  * Every answer comes back as the decoded body. Anything that is not a success
  * throws `Refused` carrying Digikala's own sentences, because «ارسال نشد»
@@ -24,7 +26,22 @@ class Client
 {
     public function configured(): bool
     {
-        return (string) config('services.digikala.token') !== '';
+        return $this->token() !== '';
+    }
+
+    /** `DIGIKALA_TOKEN` when it is set on Liara, else the one the panel unlocked with this server's key. */
+    public function token(): string
+    {
+        $env = (string) config('services.digikala.token');
+        if ($env !== '') {
+            return $env;
+        }
+
+        try {
+            return (string) app(Keys::class)->token();
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     /** @return array<string, mixed> */
@@ -67,7 +84,7 @@ class Client
         }
 
         $http = Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
-            ->withToken((string) config('services.digikala.token'))
+            ->withToken($this->token())
             ->acceptJson()
             ->timeout(40)
             ->connectTimeout(10);

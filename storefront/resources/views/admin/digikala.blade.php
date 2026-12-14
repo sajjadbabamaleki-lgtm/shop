@@ -3,26 +3,67 @@
 @section('title', 'دیجی‌کالا')
 
 {{--
-    Sending this shop's shoes to its Digikala seller account. See
-    `DigikalaController` for why the token is never a field here.
+    Sending this shop's shoes to its Digikala seller account. The token is
+    pasted here locked to this server's key and never shown back — see
+    `DigikalaController` and `App\Support\Digikala\Keys`.
 --}}
 
 @section('content')
 <div class="vp-adm-stack">
     @include('admin.digikala-tabs')
 
-    @if (! $configured)
-        <section class="vp-adm-card">
-            <div class="vp-adm-card-head">
-                <h2 class="vp-adm-card-title">هنوز به دیجی‌کالا وصل نیست</h2>
-            </div>
+    @php($boxStyle = 'width:100%;font:13px/1.6 monospace;padding:12px;border-radius:12px;border:1px solid rgba(16,17,17,.15);box-sizing:border-box;background:transparent;color:inherit')
+    <section class="vp-adm-card" id="dk-connect">
+        <div class="vp-adm-card-head">
+            <h2 class="vp-adm-card-title">{{ $configured ? 'به دیجی‌کالا وصل است' : 'وصل کردن به دیجی‌کالا' }}</h2>
+        </div>
+        @if ($errors->has('key') || $errors->has('token'))
+            <p class="vp-adm-sub" style="color:#B3261E">{{ $errors->first('key') ?: $errors->first('token') }}</p>
+        @endif
+
+        @if (! $publicKey)
             <p class="vp-adm-sub">
-                توکن اختصاصی دیجی‌کالا (سرویس هاب، توکن اختصاصی) باید در تنظیمات برنامه روی لیارا با نام
-                <bdi dir="ltr">DIGIKALA_TOKEN</bdi> گذاشته شود. توکن را هیچ‌جا در این پنل یا در پیام ننویسید.
-                تا آن موقع می‌توانید درصد افزایش قیمت را تنظیم کنید، ولی جست‌وجوی دسته و برند و ارسال کالا کار نمی‌کند.
+                <strong>قدم ۱.</strong> دیجی‌کالا در صفحهٔ «توکن اختصاصی» یک «کلید عمومی» می‌خواهد. این دکمه آن را روی سرور سایت می‌سازد؛
+                نیمهٔ محرمانه‌اش همیشه روی سرور می‌ماند و جایی نمی‌رود. فقط یک بار لازم است.
             </p>
-        </section>
-    @endif
+            <form method="post" action="{{ route('admin.digikala.key') }}">
+                @csrf
+                <button type="submit" class="vp-adm-apply">ساخت کلید</button>
+            </form>
+        @else
+            <p class="vp-adm-sub">
+                <strong>قدم ۱.</strong> «کپی کلید عمومی» را بزنید و آن را در صفحهٔ «توکن اختصاصی» دیجی‌کالا (سرویس هاب)، در کادر «کلید عمومی» بگذارید و «ثبت کلید عمومی» را بزنید.
+                این کلید محرمانه نیست.
+            </p>
+            <textarea id="dk-public-key" rows="5" readonly dir="ltr" style="{{ $boxStyle }}">{{ $publicKey }}</textarea>
+            <p><button type="button" class="vp-adm-mini" id="dk-copy-key">کپی کلید عمومی</button> <span id="dk-copied" class="vp-adm-sub" hidden>کپی شد.</span></p>
+            <script>
+                document.getElementById('dk-copy-key').addEventListener('click', function () {
+                    var box = document.getElementById('dk-public-key');
+                    var done = function () { document.getElementById('dk-copied').hidden = false; };
+                    if (navigator.clipboard) { navigator.clipboard.writeText(box.value).then(done, function () { box.select(); document.execCommand('copy'); done(); }); }
+                    else { box.select(); document.execCommand('copy'); done(); }
+                });
+            </script>
+
+            <p class="vp-adm-sub">
+                <strong>قدم ۲.</strong> متنی را که دیجی‌کالا بعد از ثبت کلید به‌عنوان توکن نشان می‌دهد کامل کپی کنید و این‌جا بگذارید.
+                سایت آن را با کلید خودش باز می‌کند و نگه می‌دارد. این متن را در هیچ پیام یا چتی نفرستید.
+            </p>
+            @if ($settings->token_saved_at)
+                <p class="vp-adm-sub">توکن در {{ fa_date($settings->token_saved_at) }} ذخیره شده است. اگر دیجی‌کالا توکن تازه داد (مثلاً بعد از شش ماه)، همین‌جا بگذارید.</p>
+            @endif
+            <form method="post" action="{{ route('admin.digikala.token') }}" autocomplete="off">
+                @csrf
+                <textarea name="token" rows="4" dir="ltr" style="{{ $boxStyle }}" placeholder="متن توکن از صفحهٔ دیجی‌کالا" autocomplete="off" spellcheck="false"></textarea>
+                <p><button type="submit" class="vp-adm-apply">ذخیرهٔ توکن</button></p>
+            </form>
+        @endif
+
+        @if (! $configured)
+            <p class="vp-adm-sub">تا وصل نشده، می‌توانید درصد افزایش قیمت را تنظیم کنید، ولی جست‌وجوی دسته و برند و ارسال کالا کار نمی‌کند.</p>
+        @endif
+    </section>
 
     <section class="vp-adm-card">
         <div class="vp-adm-card-head">

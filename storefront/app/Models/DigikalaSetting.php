@@ -9,11 +9,17 @@ use Illuminate\Database\Eloquent\Model;
  */
 class DigikalaSetting extends Model
 {
+    protected $hidden = ['private_key', 'token'];
+
     protected $fillable = ['markup_percent', 'warranty_id', 'lead_time', 'shipping_type', 'order_limit'];
 
     protected function casts(): array
     {
-        return ['markup_percent' => 'float', 'warranty_id' => 'integer', 'lead_time' => 'integer', 'order_limit' => 'integer'];
+        return [
+            'markup_percent' => 'float', 'warranty_id' => 'integer', 'lead_time' => 'integer', 'order_limit' => 'integer',
+            // Both encrypted with the app key: a database dump is not the shop's Digikala account.
+            'private_key' => 'encrypted', 'token' => 'encrypted', 'token_saved_at' => 'datetime',
+        ];
     }
 
     public static function current(): self

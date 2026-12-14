@@ -276,6 +276,8 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
     Route::middleware(RequirePlatformPermission::class.':catalogue.manage')->prefix('digikala')->name('digikala')->group(function (): void {
         Route::get('/', [DigikalaController::class, 'index']);
         Route::post('/settings', [DigikalaController::class, 'settings'])->name('.settings');
+        Route::post('/key', [DigikalaController::class, 'makeKey'])->name('.key');
+        Route::post('/token', [DigikalaController::class, 'token'])->name('.token');
         Route::get('/categories/{category}', [DigikalaController::class, 'category'])->name('.category');
         Route::post('/categories/{category}', [DigikalaController::class, 'chooseCategory'])->name('.category.choose');
         Route::post('/categories/{category}/details', [DigikalaController::class, 'categoryDetails'])->name('.category.details');

@@ -83,7 +83,8 @@ class DigikalaTest extends TestCase
 
         $this->actingAs($this->staff, 'web')->get('/admin/digikala')
             ->assertOk()
-            ->assertSee('DIGIKALA_TOKEN')
+            ->assertSee('وصل کردن به دیجی‌کالا')
+            ->assertSee('ساخت کلید')
             ->assertSee($this->shoe->title);
     }
 

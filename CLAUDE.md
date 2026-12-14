@@ -1707,10 +1707,19 @@ the client saw an old page and had no way to tell why. So, plainly:
   figure about sales should read through `counted()` too.
 - **`/admin/digikala` sends shoes to the shop's Digikala seller account**
   (2026-12-14, «بساز»), over their Open API (`seller.digikala.com/open-api/v1`,
-  spec at `/open-api/v1/doc/specification.yml`). **The token is
-  `DIGIKALA_TOKEN` on the Liara app and never a panel field or a chat
-  message** — Digikala's own panel says a token handed on is the seller's
-  liability. Without it the screen opens, says so, and calls nothing.
+  spec at `/open-api/v1/doc/specification.yml`). **Their «توکن اختصاصی» page
+  asks for an RSA-4096 public key before it issues a token**, which the first
+  build did not know. So `Digikala\Keys` makes the pair on the server once
+  («ساخت کلید» on `/admin/digikala`; a second press is refused, since Digikala
+  changes a registered key only through support), the panel shows the public
+  half to copy, and what Digikala's page then shows is pasted back and
+  unlocked there (OAEP or PKCS#1, JSON or a bare JWT; a token in the clear is
+  taken as is). Private key and token are `encrypted` casts on
+  `digikala_settings`, never shown back, never in a chat. `DIGIKALA_TOKEN` on
+  Liara still wins when set. The token lasts **six months** (to about
+  2027-06); a new one is pasted in the same box. Without one the screen
+  opens, says so, and calls nothing. If order data arrives locked too, the
+  private key to open it is already here.
   Price is `Digikala\Price`: a per-product override, else central's price ×
   (1 + `markup_percent`, default 28 — their ~22% commission) rounded **up** to
   1,000 Toman; Rial both sides. A section is matched once to a Digikala leaf

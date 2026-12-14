@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Support\Catalogue\OfferPrice;
 use App\Support\Digikala\Client;
 use App\Support\Digikala\FollowUp;
+use App\Support\Digikala\Keys;
 use App\Support\Digikala\Price;
 use App\Support\Digikala\Refused;
 use App\Support\Digikala\SendProduct;
@@ -33,10 +34,11 @@ use Illuminate\View\View;
  * Digikala takes a commission the site does not pay. Everything after that
  * is a tick and a button.
  *
- * The token is the Liara app's `DIGIKALA_TOKEN` and never a field on this
- * screen: Digikala's own panel warns that a token handed to anybody else is
- * the seller's liability, so it must not be typed into anything that stores
- * it in a database or shows it back.
+ * The token: Digikala's page asks for an RSA public key first and hands the
+ * token back locked to it, so the pair is made on this server (`Keys`), the
+ * public half is shown here to copy, and what Digikala shows is pasted back and
+ * unlocked here — the private half never leaves. The token is stored
+ * encrypted and never shown back. `DIGIKALA_TOKEN` on Liara still wins if set.
  *
  * Not branch-scoped: Digikala sells from central's shelf at central's prices.
  */
@@ -80,6 +82,7 @@ class DigikalaController extends Controller
 
         return view('admin.digikala', [
             'configured' => $client->configured(),
+            'publicKey' => app(Keys::class)->publicKey(),
             'settings' => $settings,
             'rows' => $rows,
             'products' => $products,
@@ -90,6 +93,32 @@ class DigikalaController extends Controller
             'brandMaps' => DigikalaBrandMap::query()->get()->keyBy('brand_id'),
             'counts' => DigikalaListing::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
         ]);
+    }
+
+    /** Make this server's key pair, once. */
+    public function makeKey(Keys $keys): RedirectResponse
+    {
+        try {
+            $keys->make();
+        } catch (Refused $e) {
+            return back()->withErrors(['key' => $e->getMessage()]);
+        }
+
+        return redirect()->route('admin.digikala')->with('status', 'کلید ساخته شد. کلید عمومی را کپی کنید و در صفحهٔ توکن اختصاصی دیجی‌کالا بگذارید.');
+    }
+
+    /** Unlock and keep what Digikala's token page showed. The token is never shown back. */
+    public function token(Request $request, Keys $keys): RedirectResponse
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'max:20000']]);
+
+        try {
+            $keys->keepToken($data['token']);
+        } catch (Refused $e) {
+            return back()->withErrors(['token' => $e->getMessage()]);
+        }
+
+        return redirect()->route('admin.digikala')->with('status', 'توکن دیجی‌کالا ذخیره شد و پنل به دیجی‌کالا وصل است.');
     }
 
     public function settings(Request $request): RedirectResponse
