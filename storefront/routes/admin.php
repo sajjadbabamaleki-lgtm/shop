@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CatalogueController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DigikalaController;
 use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\FrontPageController;
@@ -260,6 +261,22 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
     Route::post('/seo/categories/{category}', [SeoController::class, 'category'])
         ->middleware(RequirePlatformPermission::class.':catalogue.manage')
         ->name('seo.category');
+
+    // «دیجی‌کالا»: this shop's shoes on its Digikala seller account. The
+    // platform's, like the catalogue — Digikala sells from central's shelf.
+    Route::middleware(RequirePlatformPermission::class.':catalogue.manage')->prefix('digikala')->name('digikala')->group(function (): void {
+        Route::get('/', [DigikalaController::class, 'index']);
+        Route::post('/settings', [DigikalaController::class, 'settings'])->name('.settings');
+        Route::get('/categories/{category}', [DigikalaController::class, 'category'])->name('.category');
+        Route::post('/categories/{category}', [DigikalaController::class, 'chooseCategory'])->name('.category.choose');
+        Route::post('/categories/{category}/details', [DigikalaController::class, 'categoryDetails'])->name('.category.details');
+        Route::get('/brands/{brand}', [DigikalaController::class, 'brand'])->name('.brand');
+        Route::post('/brands/{brand}', [DigikalaController::class, 'chooseBrand'])->name('.brand.choose');
+        Route::post('/brands/{brand}/forget', [DigikalaController::class, 'forgetBrand'])->name('.brand.forget');
+        Route::post('/products/{product}/price', [DigikalaController::class, 'price'])->name('.price');
+        Route::post('/send', [DigikalaController::class, 'send'])->name('.send');
+        Route::post('/follow-up', [DigikalaController::class, 'followUp'])->name('.follow-up');
+    });
 
     Route::get('/catalogue', [CatalogueController::class, 'index'])
         ->middleware(RequirePlatformPermission::class.':catalogue.manage')

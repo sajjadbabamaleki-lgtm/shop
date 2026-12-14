@@ -1682,6 +1682,28 @@ the client saw an old page and had no way to tell why. So, plainly:
   reports and the funnel through `Order::counted()` — and out of nothing
   else: the order stays listed, its stock and payments untouched. A new
   figure about sales should read through `counted()` too.
+- **`/admin/digikala` sends shoes to the shop's Digikala seller account**
+  (2026-12-14, «بساز»), over their Open API (`seller.digikala.com/open-api/v1`,
+  spec at `/open-api/v1/doc/specification.yml`). **The token is
+  `DIGIKALA_TOKEN` on the Liara app and never a panel field or a chat
+  message** — Digikala's own panel says a token handed on is the seller's
+  liability. Without it the screen opens, says so, and calls nothing.
+  Price is `Digikala\Price`: a per-product override, else central's price ×
+  (1 + `markup_percent`, default 28 — their ~22% commission) rounded **up** to
+  1,000 Toman; Rial both sides. A section is matched once to a Digikala leaf
+  category with its required attributes and package size; a brand is matched
+  with an «اصل» flag — not original goes as brand 719 «متفرقه», `fake`, with
+  `reference_brand_id`, never as the real brand. `SendProduct` walks their
+  creation flow (detail validation → JPEG uploads via GD → attributes → title
+  → save) and leaves the listing `submitted`; `FollowUp` (after a response
+  every 15 min, `DIGIKALA_SYNC=false` stops it, `digikala:sync` by hand)
+  reads `global_error_message` on the variant form — empty is the approval —
+  then makes one variant per listed size and afterwards sends only changed
+  prices and stock in batches; a size taken off the site goes as stock 0,
+  never deleted. **Not yet run against the real API**: the attributes'
+  request shape and the theme-value matching are read off the spec, so the
+  first real send is the test, and a refusal lands verbatim in the listing's
+  note. Customer questions are not wired yet. `DigikalaTest`.
 - **`/wholesale` is written for «خرید عمده کفش زنانه»** (2026-12-11): its
   title, H1, the sections it sells as links, and five questions in
   `partials/wholesale-faq` sent as FAQPage — no price, no minimum order, no

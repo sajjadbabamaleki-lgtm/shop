@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Support\Digikala;
+
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Digikala's seller Open API, the part this shop uses.
+ *
+ * Read off their own specification (`/open-api/v1/doc/specification.yml`,
+ * 320 operations, OpenAPI 3.0) and their sandbox's mock answers, on
+ * 2026-12-14. The token is the seller's «توکن اختصاصی» and is sent as a bearer
+ * token; it lives in `DIGIKALA_TOKEN` on the Liara app and nowhere else —
+ * Digikala's own panel warns that handing it to anybody is a breach.
+ *
+ * Every answer comes back as the decoded body. Anything that is not a success
+ * throws `Refused` carrying Digikala's own sentences, because «ارسال نشد»
+ * without the reason is a message nobody can act on.
+ */
+class Client
+{
+    public function configured(): bool
+    {
+        return (string) config('services.digikala.token') !== '';
+    }
+
+    /** @return array<string, mixed> */
+    public function get(string $path, array $query = []): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->get($path, $query));
+    }
+
+    /** @return array<string, mixed> */
+    public function post(string $path, array $body = []): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->post($path, $body));
+    }
+
+    /** @return array<string, mixed> */
+    public function patch(string $path, array $body = []): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->patch($path, $body));
+    }
+
+    /** @return array<string, mixed> */
+    public function upload(string $path, string $bytes, string $filename): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->attach('file', $bytes, $filename)->post($path));
+    }
+
+    /**
+     * @param  callable(PendingRequest): Response  $call
+     * @return array<string, mixed>
+     */
+    private function send(callable $call): array
+    {
+        if (! $this->configured()) {
+            throw new Refused('توکن دیجی‌کالا روی سرور تنظیم نشده است.');
+        }
+
+        $http = Http::baseUrl(rtrim((string) config('services.digikala.base_url'), '/'))
+            ->withToken((string) config('services.digikala.token'))
+            ->acceptJson()
+            ->timeout(40)
+            ->connectTimeout(10);
+
+        try {
+            $response = $call($http);
+        } catch (ConnectionException $e) {
+            throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
+        }
+
+        $body = $response->json();
+        $body = is_array($body) ? $body : [];
+
+        if ($response->status() === 429) {
+            throw new Refused('دیجی‌کالا گفت درخواست‌ها زیاد است؛ کمی بعد دوباره امتحان کنید.');
+        }
+
+        if ($response->failed() || ($body['status'] ?? 'ok') === 'error') {
+            throw new Refused(self::reason($body, $response->status()));
+        }
+
+        return $body;
+    }
+
+    /**
+     * Their errors come as `{message, errors: {field: [sentence, …]}}` or as a
+     * plain list; either way one readable line.
+     */
+    public static function reason(array $body, int $status = 0): string
+    {
+        $parts = [];
+        foreach ((array) ($body['errors'] ?? []) as $field => $messages) {
+            foreach ((array) $messages as $message) {
+                $parts[] = is_string($field) ? "{$field}: {$message}" : (string) $message;
+            }
+        }
+
+        $message = trim((string) ($body['message'] ?? ''));
+        $line = implode(' — ', array_filter([$message, implode('؛ ', $parts)]));
+
+        return $line !== '' ? $line : "پاسخ نامعتبر از دیجی‌کالا (HTTP {$status}).";
+    }
+
+    /**
+     * The first of several paths that holds a value — their answers wrap the
+     * same field at different depths from one endpoint to the next (an image
+     * id is `data.data.id` on one and `data.id` on another).
+     */
+    public static function pick(array $body, string ...$paths): mixed
+    {
+        foreach ($paths as $path) {
+            $value = data_get($body, $path);
+            if ($value !== null && $value !== '') {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+}

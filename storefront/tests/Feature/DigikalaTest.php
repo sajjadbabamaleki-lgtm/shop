@@ -1,0 +1,228 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Branch;
+use App\Models\Brand;
+use App\Models\DigikalaBrandMap;
+use App\Models\DigikalaCategoryMap;
+use App\Models\DigikalaListing;
+use App\Models\DigikalaSetting;
+use App\Models\Product;
+use App\Models\Role;
+use App\Models\User;
+use App\Support\Digikala\FollowUp;
+use App\Support\Digikala\Price;
+use App\Support\Digikala\SendProduct;
+use App\Support\Tenancy\TenantContext;
+use Database\Seeders\BranchSeeder;
+use Database\Seeders\CatalogueSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/**
+ * «دیجی‌کالا»: the shop's shoes to its Digikala seller account, priced by
+ * their own markup, and kept in step. Digikala is faked with the response
+ * shapes of their specification and their sandbox.
+ */
+class DigikalaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $staff;
+
+    private Product $shoe;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([RolesAndPermissionsSeeder::class, BranchSeeder::class, CatalogueSeeder::class]);
+        app(TenantContext::class)->set(Branch::central());
+
+        $this->staff = User::factory()->create();
+        $this->staff->roles()->attach(Role::where('slug', Role::ADMIN)->firstOrFail());
+        $this->staff = $this->staff->fresh();
+
+        $this->shoe = Product::query()->whereHas('media')->whereHas('categories')->with(['categories', 'media', 'variants'])->firstOrFail();
+
+        config(['services.digikala.token' => 'test-token']);
+        Http::preventStrayRequests();
+    }
+
+    private function mapSection(): DigikalaCategoryMap
+    {
+        return DigikalaCategoryMap::query()->create([
+            'category_id' => $this->shoe->categories->first()->id,
+            'dk_category_id' => 7001,
+            'dk_category_title' => 'کفش ورزشی زنانه',
+            'attributes' => ['11' => 501, '12' => 'جیر'],
+        ]);
+    }
+
+    public function test_the_digikala_price_is_the_site_price_plus_the_markup_rounded_up(): void
+    {
+        $settings = DigikalaSetting::current();
+        $settings->forceFill(['markup_percent' => 28])->save();
+
+        // 2,000,000 Toman × 1.28 = 2,560,000 Toman, already round.
+        $this->assertSame(25_600_000, Price::for(20_000_000, null, $settings));
+        // 1,234,000 × 1.28 = 1,579,520 → up to 1,580,000.
+        $this->assertSame(15_800_000, Price::for(12_340_000, null, $settings));
+
+        $override = new DigikalaListing(['price_override' => 19_990_000]);
+        $this->assertSame(19_990_000, Price::for(20_000_000, $override, $settings));
+    }
+
+    public function test_the_screen_opens_without_a_token_and_says_where_it_goes(): void
+    {
+        config(['services.digikala.token' => null]);
+
+        $this->actingAs($this->staff, 'web')->get('/admin/digikala')
+            ->assertOk()
+            ->assertSee('DIGIKALA_TOKEN')
+            ->assertSee($this->shoe->title);
+    }
+
+    public function test_a_shoe_whose_section_is_not_matched_cannot_be_sent(): void
+    {
+        $this->assertNotNull(SendProduct::blocker($this->shoe));
+
+        $this->mapSection();
+        $this->assertNull(SendProduct::blocker($this->shoe->fresh(['categories', 'media'])));
+    }
+
+    public function test_a_brand_not_sold_as_original_goes_as_miscellaneous_resembling_it(): void
+    {
+        $brand = Brand::query()->firstOrFail();
+        $this->shoe->forceFill(['brand_id' => $brand->id])->save();
+
+        $this->assertSame(['brand_id' => 719, 'fake' => false], SendProduct::brand($this->shoe));
+
+        DigikalaBrandMap::query()->create(['brand_id' => $brand->id, 'dk_brand_id' => 88, 'original' => false]);
+        $this->assertSame(['brand_id' => 719, 'fake' => true, 'reference_brand_id' => 88], SendProduct::brand($this->shoe));
+
+        DigikalaBrandMap::query()->where('brand_id', $brand->id)->update(['original' => true]);
+        $this->assertSame(['brand_id' => 88, 'fake' => false], SendProduct::brand($this->shoe));
+    }
+
+    public function test_sending_walks_their_creation_flow_and_waits_for_approval(): void
+    {
+        $this->mapSection();
+
+        Http::fake([
+            '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'errors' => [], 'draft_product_id' => 555]]),
+            '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
+            '*/product-creation/attributes' => Http::response(['status' => 'ok', 'data' => []]),
+            '*/product-creation/555/auto-title' => Http::response(['status' => 'ok', 'data' => ['title_fa' => 'کفش', 'enable_edit' => true]]),
+            '*/product-creation/auto-title/save' => Http::response(['status' => 'ok', 'data' => []]),
+            '*/product-creation/save' => Http::response(['status' => 'ok', 'data' => ['data' => ['product_id' => 9900]]]),
+        ]);
+
+        $this->actingAs($this->staff, 'web')
+            ->post('/admin/digikala/send', ['products' => [$this->shoe->id]])
+            ->assertSessionHasNoErrors();
+
+        $listing = DigikalaListing::query()->where('product_id', $this->shoe->id)->firstOrFail();
+        $this->assertSame('submitted', $listing->status);
+        $this->assertSame(9900, (int) $listing->dk_product_id);
+
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation')
+            && $r['category_id'] === 7001 && $r['brand_id'] === 719 && $r->hasHeader('Authorization', 'Bearer test-token'));
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/attributes')
+            && $r['draft_product_id'] === 555 && $r['attributes'] === [[['id' => 11, 'value' => 501], ['id' => 12, 'value' => 'جیر']]]);
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save')
+            && $r['photos_detail']['main_image'] === 'img-1');
+    }
+
+    public function test_a_refusal_is_kept_in_their_words(): void
+    {
+        $this->mapSection();
+
+        Http::fake([
+            '*/product-creation/product/detail/validation' => Http::response(['status' => 'error', 'errors' => ['model' => ['مدل نامعتبر است']]], 400),
+        ]);
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
+
+        $listing = DigikalaListing::query()->where('product_id', $this->shoe->id)->firstOrFail();
+        $this->assertSame('failed', $listing->status);
+        $this->assertStringContainsString('مدل نامعتبر است', (string) $listing->note);
+    }
+
+    public function test_after_approval_every_size_is_created_at_the_digikala_price_then_only_changes_are_sent(): void
+    {
+        $this->mapSection();
+        $listing = DigikalaListing::query()->create(['product_id' => $this->shoe->id, 'status' => 'submitted', 'dk_product_id' => 9900]);
+
+        $sizes = $this->shoe->variants->pluck('size_value')->map(fn ($s, $i) => ['id' => 300 + $i, 'titleFa' => (string) $s, 'titleEn' => (string) $s])->values()->all();
+        $variantId = 1000;
+
+        Http::fake([
+            '*/variants/creation/themes/*' => Http::response(['status' => 'ok', 'data' => ['items' => $sizes, 'pager' => ['total_pages' => 1]]]),
+            '*/variants/creation/9900' => function (Request $r) use (&$variantId) {
+                return $r->method() === 'GET'
+                    ? Http::response(['status' => 'ok', 'data' => ['global_error_message' => '', 'warranty_options' => [['id' => 42, 'title' => 'اصالت']], 'themes' => [['id' => 7, 'label' => 'سایز', 'themeType' => 'sized']]]])
+                    : Http::response(['status' => 'ok', 'data' => ['id' => $variantId++]]);
+            },
+            '*/batch/variant/update' => Http::response(['status' => 'ok', 'data' => []]),
+            '*/batch/variant/seller-stock/update' => Http::response(['status' => 'ok', 'data' => []]),
+        ]);
+
+        $done = app(FollowUp::class)->run();
+
+        $this->assertSame(1, $done['approved']);
+        $this->assertSame('live', $listing->fresh()->status);
+
+        $listed = app(TenantContext::class)->forBranch(Branch::central(), fn () => $this->shoe->fresh('variants')->variants->filter->isListed());
+        $this->assertSame($listed->count(), $listing->sizes()->count());
+
+        $first = $listed->first();
+        $expected = Price::for((int) $first->offer->price, $listing, DigikalaSetting::current());
+        Http::assertSent(fn (Request $r) => $r->method() === 'POST' && str_ends_with($r->url(), '/variants/creation/9900')
+            && $r['price'] === $expected && $r['warranty_id'] === 42 && $r['site'] === 'digikala');
+
+        // Nothing moved: nothing is sent.
+        Http::fake();
+        $this->assertSame(0, app(FollowUp::class)->sync(DigikalaSetting::current()));
+        Http::assertNothingSent();
+
+        // The markup changes: every price goes again, the stock does not.
+        DigikalaSetting::current()->forceFill(['markup_percent' => 40])->save();
+        app(TenantContext::class)->forBranch(Branch::central(), fn () => app(FollowUp::class)->sync(DigikalaSetting::current()));
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/batch/variant/update') && count($r['items']) === $listed->count());
+        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/seller-stock/update'));
+    }
+
+    public function test_a_product_still_under_review_is_left_waiting(): void
+    {
+        $listing = DigikalaListing::query()->create(['product_id' => $this->shoe->id, 'status' => 'submitted', 'dk_product_id' => 9900]);
+
+        Http::fake(['*/variants/creation/9900' => Http::response(['status' => 'ok', 'data' => ['global_error_message' => 'کالای موردنظر در وضعیت تایید شده نیست']])]);
+
+        app(FollowUp::class)->run();
+
+        $this->assertSame('submitted', $listing->fresh()->status);
+        $this->assertStringContainsString('تایید', (string) $listing->fresh()->note);
+    }
+
+    public function test_a_per_product_price_is_typed_in_toman(): void
+    {
+        $this->actingAs($this->staff, 'web')
+            ->post("/admin/digikala/products/{$this->shoe->getRouteKey()}/price", ['price_override' => '۲٬۵۰۰٬۰۰۰'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(25_000_000, DigikalaListing::query()->where('product_id', $this->shoe->id)->value('price_override'));
+    }
+
+    public function test_nothing_calls_digikala_without_a_token(): void
+    {
+        config(['services.digikala.token' => null]);
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/follow-up')->assertRedirect();
+        Http::assertNothingSent();
+    }
+}

@@ -432,4 +432,17 @@ return [
         'public_key' => env('TOROB_PUBLIC_KEY'),
     ],
 
+    /*
+     | Digikala's seller Open API — the shop's own «توکن اختصاصی», made under
+     | سرویس هاب > توکن اختصاصی in the seller panel and set on the Liara app,
+     | never in a file. Unset means the panel's «دیجی‌کالا» screen still opens
+     | (prices, sections, choices) but nothing is sent. `sync` switches the
+     | after-response follow-up off without a deploy. See App\Support\Digikala.
+     */
+    'digikala' => [
+        'token' => env('DIGIKALA_TOKEN'),
+        'base_url' => env('DIGIKALA_BASE_URL', 'https://seller.digikala.com'),
+        'sync' => env('DIGIKALA_SYNC', true),
+    ],
+
 ];
