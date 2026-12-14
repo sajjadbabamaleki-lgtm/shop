@@ -147,6 +147,22 @@ class ProductPageIsLegibleToAMachineTest extends TestCase
     }
 
     /**
+     * Search Console, 2026-12-11: «Invalid value in field 'category'» — the
+     * field carried the section's Persian name. It is Google's taxonomy now,
+     * and a section with no mapping sends none.
+     */
+    public function test_the_category_is_a_google_taxonomy_path(): void
+    {
+        $shoe = $this->shoe();
+        $data = $this->structuredData('/products/'.$shoe->slug);
+
+        $this->assertSame('Apparel & Accessories > Shoes', $data['category'] ?? null);
+
+        $shoe->categories()->update(['slug' => 'something-new']);
+        $this->assertArrayNotHasKey('category', $this->structuredData('/products/'.$shoe->slug));
+    }
+
+    /**
      * Delivery and the exchange rule, said to Google exactly as `/terms`
      * says them to a shopper — both read `storefront.content`. No shipping
      * rate: a پس‌کرایه parcel's tariff is the carrier's, and nought would

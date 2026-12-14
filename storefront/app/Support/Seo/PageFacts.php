@@ -504,7 +504,7 @@ class PageFacts
                 '@type' => 'Brand',
                 'name' => $product->brand->name,
             ] : null,
-            'category' => $product->categories->first()?->name,
+            'category' => self::googleCategory($product),
             'material' => $product->material ?: null,
         ], fn ($value) => $value !== null && $value !== '' && $value !== []);
 
@@ -541,6 +541,39 @@ class PageFacts
         }
 
         return $data;
+    }
+
+    /**
+     * The shop's section, as Google's product taxonomy names it.
+     *
+     * `category` used to carry the section's own Persian name («ونس و
+     * کتونی»), and Search Console's merchant-listings report flagged it on
+     * 2026-12-11 as «Invalid value in field 'category'»: Google reads that
+     * field against its own taxonomy, by path or by number, and a free word is
+     * neither. The breadcrumb already carries the Persian section, so nothing
+     * a person reads is lost. A section with no entry here sends no category
+     * rather than a guess.
+     */
+    public const GOOGLE_CATEGORIES = [
+        'majlesi' => 'Apparel & Accessories > Shoes',
+        'sneaker' => 'Apparel & Accessories > Shoes',
+        'college' => 'Apparel & Accessories > Shoes',
+        'sandal' => 'Apparel & Accessories > Shoes',
+        'boot' => 'Apparel & Accessories > Shoes',
+        'bag-set' => 'Apparel & Accessories > Shoes',
+        'accessory' => 'Apparel & Accessories',
+        'sport-set' => 'Apparel & Accessories > Clothing > Activewear',
+    ];
+
+    public static function googleCategory(Product $product): ?string
+    {
+        foreach ($product->categories as $category) {
+            if (isset(self::GOOGLE_CATEGORIES[$category->slug])) {
+                return self::GOOGLE_CATEGORIES[$category->slug];
+            }
+        }
+
+        return null;
     }
 
     /**
