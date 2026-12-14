@@ -38,6 +38,10 @@ return [
         // Google Search Console's proof that the shop owns vikyplus.ir (the
         // "HTML tag" method). Public by design; removing it un-verifies.
         'google_verification' => env('GOOGLE_SITE_VERIFICATION', 'p77h7JhSC6wgkAsjc2AdFC0EIgAb_YIdRkFfDoX7YsM'),
+        // eNamad's proof of the domain, for the renewal of 2026-12-14 (the
+        // "meta tag" method; `public/243183592.txt` is the "file" method,
+        // carried as well). Public by design; removing both fails the check.
+        'enamad_verification' => env('ENAMAD_VERIFICATION', '243183592'),
     ],
 
     /*

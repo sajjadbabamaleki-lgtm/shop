@@ -89,6 +89,10 @@ class PageHead
             $lines[] = '<meta name="google-site-verification" content="'.e($verification).'">';
         }
 
+        if ($enamad = (string) config('storefront.seo.enamad_verification')) {
+            $lines[] = '<meta name="enamad" content="'.e($enamad).'">';
+        }
+
         return $head."\n    ".implode("\n    ", $lines)."\n";
     }
 

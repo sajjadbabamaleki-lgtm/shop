@@ -150,6 +150,9 @@ class SearchEnginesTest extends TestCase
         $this->assertStringContainsString('<meta name="description" content="'.e(config('storefront.seo.home_description')).'">', $html);
         $this->assertSame('OnlineStore', $this->block($html, 'OnlineStore')['@type'] ?? null);
         $this->assertStringContainsString('<meta name="google-site-verification" content="'.config('storefront.seo.google_verification').'">', $html);
+        // eNamad's renewal checks the meta tag or the file; both are here.
+        $this->assertStringContainsString('<meta name="enamad" content="243183592">', $html);
+        $this->assertFileExists(public_path('243183592.txt'));
         $this->assertStringContainsString(
             '/search?q={search_term_string}',
             $this->block($html, 'WebSite')['potentialAction']['target']['urlTemplate'] ?? '',
