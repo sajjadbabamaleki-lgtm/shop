@@ -33,7 +33,7 @@
                 </tbody>
             </table>
             <h3 class="vp-adm-card-title">متن آماده برای پشتیبانی اسنپ‌پی</h3>
-            <p class="vp-adm-sub">اسنپ‌پی راهی ندارد که پنل ما مستقیم برایشان تیکت بفرستد؛ پس متن را این‌جا آماده کرده‌ایم. «کپی متن» را بزنید، در پورتال اسنپ‌پی تیکت تازه باز کنید و متن را آن‌جا بچسبانید.</p>
+            <p class="vp-adm-sub">اسنپ‌پی راهی ندارد که پنل ما مستقیم برایشان تیکت بفرستد؛ پس متن را این‌جا آماده کرده‌ایم. «کپی متن» را بزنید و آن را در تیکت پورتال اسنپ‌پی بچسبانید، یا هنگام تماس با پشتیبانی‌شان (۰۲۱۹۶۸۶۲۲۲۲) از رویش بخوانید.</p>
             <textarea class="vp-snapp-message" id="vp-snapp-message" rows="10" readonly dir="rtl" style="width:100%;font:inherit;line-height:1.9;padding:12px;border-radius:12px;border:1px solid rgba(16,17,17,.15);box-sizing:border-box;background:transparent;color:inherit">{{ $message }}</textarea>
             <p><button type="button" class="vp-adm-mini" id="vp-snapp-copy">کپی متن</button> <span id="vp-snapp-copied" class="vp-adm-sub" hidden>کپی شد.</span></p>
             <script>
