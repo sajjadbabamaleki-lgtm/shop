@@ -12,7 +12,7 @@ jobs:
           google-chrome --version
           Xvfb :99 -screen 0 1920x1080x24 & sleep 2
           export DISPLAY=:99
-          google-chrome --no-first-run --no-default-browser-check --disable-sync --user-data-dir=/tmp/chrome-profile \
+          google-chrome --no-first-run --no-default-browser-check --disable-sync --disable-features=Translate,TranslateUI --user-data-dir=/tmp/chrome-profile \
             --window-position=0,0 --window-size=1920,1080 --start-maximized --lang=fa "https://vikyplus.ir/" >/dev/null 2>&1 &
           sleep 40
           import -window root screen-1.png
