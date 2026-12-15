@@ -3404,3 +3404,12 @@ a.vp-adm-mini {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* A refusal quoted from Digikala can be one long run with no space in it
+   (a JSON list of attribute ids); on a phone that widened the whole panel
+   past the screen. Notes and the lines under a row break anywhere instead. */
+.vp-adm-note,
+.vp-adm-sub {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

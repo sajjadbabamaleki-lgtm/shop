@@ -186,6 +186,10 @@ class Client
         $message = trim((string) ($body['message'] ?? ''));
         $line = implode(' — ', array_filter([$message, implode('؛ ', $parts)]));
 
+        // Their messages quote our own request back with its Persian escaped
+        // (\u0645…): put the letters back, so a note reads and can wrap.
+        $line = preg_replace_callback('/\\\\u([0-9a-fA-F]{4})/', fn ($m) => mb_chr(hexdec($m[1]), 'UTF-8'), $line) ?? $line;
+
         return $line !== '' ? $line : "پاسخ نامعتبر از دیجی‌کالا (HTTP {$status}).";
     }
 
