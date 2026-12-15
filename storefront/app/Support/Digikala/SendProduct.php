@@ -222,8 +222,12 @@ class SendProduct
             ? DigikalaBrandMap::query()->where('brand_id', $product->brand_id)->first()
             : null;
 
+        // Nothing this shop sells is the brand's own make («همه کالاهای ما
+        // تولید ایران‌اند»), so a brand nobody matched still goes as
+        // «فروش کالای غیراصل» — the first send went as original and the
+        // shop had to correct it by hand on Digikala.
         if ($map === null) {
-            return ['brand_id' => self::MISCELLANEOUS_BRAND, 'fake' => false];
+            return ['brand_id' => self::MISCELLANEOUS_BRAND, 'fake' => true];
         }
 
         if ($map->original) {

@@ -115,7 +115,7 @@ class DigikalaTest extends TestCase
         $brand = Brand::query()->firstOrFail();
         $this->shoe->forceFill(['brand_id' => $brand->id])->save();
 
-        $this->assertSame(['brand_id' => 719, 'fake' => false], SendProduct::brand($this->shoe));
+        $this->assertSame(['brand_id' => 719, 'fake' => true], SendProduct::brand($this->shoe));
 
         DigikalaBrandMap::query()->create(['brand_id' => $brand->id, 'dk_brand_id' => 88, 'original' => false]);
         $this->assertSame(['brand_id' => 719, 'fake' => true, 'reference_brand_id' => 88], SendProduct::brand($this->shoe));
