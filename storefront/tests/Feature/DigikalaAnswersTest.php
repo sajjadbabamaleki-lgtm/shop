@@ -166,6 +166,15 @@ class DigikalaAnswersTest extends TestCase
         $this->assertSame('ساق بلند', ReadFromProduct::answers(new Product(['title' => 'جردن ساق بلند کرم گرید A']), $defs)[40]);
     }
 
+    public function test_an_option_with_two_names_is_found_by_either(): void
+    {
+        $sole = [['id' => 50, 'title' => 'جنس زیره', 'type' => 'checkbox', 'required' => true, 'values' => [5000 => 'رابر - لاستیک', 5001 => 'پی‌وی‌سی', 5002 => 'پلی اورتان (PU)']]];
+
+        $this->assertSame([5000], ReadFromProduct::answers(new Product(['title' => 'جردن', 'description' => 'رویه چرم مصنوعی، زیره لاستیک عطری.']), $sole)[50]);
+        $this->assertSame([5000], ReadFromProduct::answers(new Product(['title' => 'جردن', 'description' => 'زیره‌ی لاستیکی و سبک']), $sole)[50]);
+        $this->assertSame([5001], ReadFromProduct::answers(new Product(['title' => 'ونس', 'description' => 'زیره PVC']), $sole)[50]);
+    }
+
     public function test_the_shoes_own_answer_beats_its_words_and_its_words_beat_the_section(): void
     {
         $product = new Product(['title' => 'چکمه بلند', 'description' => 'با رویه چرم صنعتی و زیره لاستیکی.']);

@@ -224,8 +224,13 @@ class ReadFromProduct
         $whole = self::read($label);
         $bare = self::read(preg_replace('/\(.*?\)/u', ' ', $label) ?? $label);
         preg_match('/\((.*?)\)/u', $label, $inner);
+        // «رابر - لاستیک», «جیر / سوییت»: two names for one thing, and a shoe's
+        // copy says one of them — «زیره لاستیک عطری» never says «رابر».
+        $halves = count($parts = preg_split('/\s+[-–\/]\s+/u', (string) (preg_replace('/\(.*?\)/u', ' ', $label) ?? $label))) > 1
+            ? array_map(fn ($part) => self::read($part), $parts)
+            : [];
 
-        return array_values(array_unique(array_filter([$whole, $bare, isset($inner[1]) ? self::read($inner[1]) : null], fn ($s) => $s !== null && trim($s) !== '')));
+        return array_values(array_unique(array_filter([$whole, $bare, isset($inner[1]) ? self::read($inner[1]) : null, ...$halves], fn ($s) => $s !== null && trim($s) !== '')));
     }
 
     /** «پاشنه پهن ۵ سانتی‌متری», «لژ ۵ سانتی‌متری», «پاشنه سوزنی ۱۰ سانتی‌متری». */
