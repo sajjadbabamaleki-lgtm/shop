@@ -48,10 +48,15 @@ class Attributes
                 foreach ((array) data_get($attribute, 'values', []) as $valueId => $value) {
                     $values[(int) $valueId] = (string) (is_array($value) ? ($value['text'] ?? $valueId) : $value);
                 }
+                // Digikala names its free-text fields more than one way; the
+                // reader and the form only know select, ticks and text, and a
+                // field with no options to choose from is text whatever its name.
+                $type = (string) data_get($attribute, 'type', 'text');
+                $type = in_array($type, ['select', 'checkbox'], true) && $values !== [] ? $type : 'text';
                 $out[] = [
                     'id' => (int) (data_get($attribute, 'id') ?: $id),
                     'title' => (string) data_get($attribute, 'title', ''),
-                    'type' => (string) data_get($attribute, 'type', 'text'),
+                    'type' => $type,
                     'required' => (bool) data_get($attribute, 'required', false),
                     'values' => $values,
                 ];

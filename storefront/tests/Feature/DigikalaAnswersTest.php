@@ -156,6 +156,16 @@ class DigikalaAnswersTest extends TestCase
         $this->assertArrayNotHasKey(30, ReadFromProduct::answers(new Product(['title' => 'کتونی', 'description' => 'رویه پارچه.']), $insole));
     }
 
+    public function test_a_free_field_named_some_other_way_is_still_read_as_text(): void
+    {
+        $defs = Attributes::flatten(['data' => ['category_group_attributes' => [['attributes' => [
+            40 => ['id' => 40, 'title' => 'ارتفاع ساق', 'type' => 'input', 'required' => false, 'values' => []],
+        ]]]]]);
+
+        $this->assertSame('text', $defs[0]['type']);
+        $this->assertSame('ساق بلند', ReadFromProduct::answers(new Product(['title' => 'جردن ساق بلند کرم گرید A']), $defs)[40]);
+    }
+
     public function test_the_shoes_own_answer_beats_its_words_and_its_words_beat_the_section(): void
     {
         $product = new Product(['title' => 'چکمه بلند', 'description' => 'با رویه چرم صنعتی و زیره لاستیکی.']);

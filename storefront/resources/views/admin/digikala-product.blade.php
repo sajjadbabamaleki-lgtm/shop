@@ -21,6 +21,11 @@
                 <span class="vp-adm-card-more">دسته در دیجی‌کالا: {{ $section->dk_category_title ?: $section->dk_category_id }}</span>
             </div>
             <p class="vp-adm-sub">زیر هر خانه نوشته شده جوابش از کجا آمده. نگاه کنید، هر جا غلط است درستش کنید و «ذخیره» بزنید. بعد از ذخیره، همین جواب‌ها برای این کفش فرستاده می‌شود.</p>
+            <details class="vp-adm-sub">
+                <summary>متنی که از این کفش خوانده شد</summary>
+                <p><strong>{{ $product->title }}</strong></p>
+                <p>{{ filled($product->description) ? \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 1200) : 'این کفش توضیحات ندارد — برای همین جای کمی پر می‌شود. توضیحات را در صفحهٔ خود کالا در پنل بنویسید (مثلاً «رویه چرم مصنوعی، زیره لاستیک، بندی، کفی طبی»).' }}</p>
+            </details>
 
             @if ($missing)
                 <p class="vp-adm-empty">این خانه‌های الزامی هنوز خالی است و تا پر نشوند این کفش فرستاده نمی‌شود: {{ implode('، ', $missing) }}</p>
