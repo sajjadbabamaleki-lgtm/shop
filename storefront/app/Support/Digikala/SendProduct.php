@@ -104,7 +104,18 @@ class SendProduct
         $section = self::sectionFor($product);
         $answers = $this->answers($product, $section);
         $kind = $this->kind($product, $section);
-        $draft = $this->details($product, $section, $kind);
+        try {
+            $draft = $this->details($product, $section, $kind);
+        } catch (Refused $refused) {
+            // A division refused after the fallback below: say what Digikala
+            // listed for this category, verbatim, so the next round is read
+            // off their answer rather than guessed again.
+            if (str_contains($refused->getMessage(), 'division') && $this->divisionsSeen !== null) {
+                throw new Refused($refused->getMessage().' — زیرگروه‌هایی که دیجی‌کالا برای این دسته فرستاد: '
+                    .json_encode($this->divisionsSeen, JSON_UNESCAPED_UNICODE));
+            }
+            throw $refused;
+        }
         $images = $this->images($product);
         $this->attributes($draft, $answers);
         $this->title($draft, $product);
@@ -136,6 +147,9 @@ class SendProduct
      *
      * @return array{product_type_ids?: list<int>, division_id?: int}
      */
+    /** What `category/{id}/validation` listed as divisions, when it was asked. */
+    private ?array $divisionsSeen = null;
+
     private function kind(Product $product, DigikalaCategoryMap $section): array
     {
         $listing = DigikalaListing::query()->where('product_id', $product->id)->first();
@@ -145,11 +159,19 @@ class SendProduct
         if (! $type || ! $division) {
             $kinds = Kinds::of($this->client, (int) $section->dk_category_id);
             $type = $type ?: (count($kinds['types']) === 1 ? array_key_first($kinds['types']) : null);
+            $this->divisionsSeen = $kinds['raw_divisions'];
             $division = $division ?: (count($kinds['divisions']) === 1 ? array_key_first($kinds['divisions']) : null);
 
             if (! $type && $kinds['types'] !== []) {
                 throw new Refused('«نوع کالا» انتخاب نشده است. در صفحهٔ دستهٔ «'.$section->dk_category_title.'» (یا ویژگی‌های همین کفش) نوع کالا را انتخاب کنید.');
             }
+            if (! $division && count($kinds['divisions']) > 1) {
+                throw new Refused('«زیرگروه» انتخاب نشده است. در صفحهٔ دستهٔ «'.$section->dk_category_title.'» زیرگروه را انتخاب کنید.');
+            }
+            // A leaf with no divisions of its own is its own division: the
+            // detail validation refuses a null division_id outright, and the
+            // category's id is the one id this leaf is known to have.
+            $division = $division ?: (int) $section->dk_category_id;
         }
 
         return array_filter([

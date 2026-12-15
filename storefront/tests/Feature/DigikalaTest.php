@@ -179,6 +179,27 @@ class DigikalaTest extends TestCase
             && $r['photos_detail']['main_image'] === 'img-1');
     }
 
+    public function test_a_category_listing_its_divisions_by_title_is_sent_as_its_own_division(): void
+    {
+        $this->mapSection();
+        DigikalaCategoryMap::query()->update(['product_type_id' => 302]);
+
+        Http::fake([
+            '*/product-creation/attributes/*' => $this->definitions(),
+            '*/product-creation/category/*/validation' => Http::response(['status' => 'ok', 'data' => ['bind' => [
+                'category_product_types' => [['value' => '302', 'text' => 'بندی']],
+                'divisions' => ['کفش روزمره'],
+            ]]]),
+            '*/product-creation/product/detail/validation' => Http::response(['status' => 'error', 'errors' => ['division_id' => ['Value "<NULL>" is empty']]], 400),
+        ]);
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
+
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation') && $r['division_id'] === 7001);
+        // Refused all the same, the note carries what Digikala listed.
+        $this->assertStringContainsString('کفش روزمره', (string) DigikalaListing::query()->where('product_id', $this->shoe->id)->value('note'));
+    }
+
     public function test_a_main_photograph_their_check_refuses_stops_the_send_with_its_reasons(): void
     {
         $this->mapSection();
