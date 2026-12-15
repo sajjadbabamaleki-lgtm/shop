@@ -11,10 +11,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class DigikalaCategoryMap extends Model
 {
+    /**
+     * The general «شناسه کالا» Digikala's own panel offers for women's shoes
+     * («کفش زنانه پوشاک»), read off it on 2026-12-15: made in Iran, imported.
+     */
+    public const GENERAL_IDS = [
+        'iranian' => '2720000068494',
+        'imported' => '2710000068495',
+    ];
+
+    public const ORIGINS = [
+        'iranian' => 'تولید داخل (ایرانی)',
+        'imported' => 'وارداتی',
+    ];
+
+    /** The general id this section sends: the one typed, else its origin's. */
+    public function generalId(): ?string
+    {
+        $typed = trim((string) $this->general_mefa_id);
+
+        return $typed !== '' ? $typed : (self::GENERAL_IDS[$this->origin] ?? null);
+    }
+
     protected $fillable = [
         'category_id', 'dk_category_id', 'dk_category_title', 'attributes',
         'package_length', 'package_width', 'package_height', 'package_weight',
-        'product_type_id', 'division_id',
+        'product_type_id', 'division_id', 'origin', 'general_mefa_id',
     ];
 
     protected function casts(): array

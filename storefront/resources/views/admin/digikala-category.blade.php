@@ -71,6 +71,17 @@
                         @endforeach
                     </select>
                 @endif
+                <label for="dk-origin">مبدأ کالا <strong>(الزامی)</strong></label>
+                <select id="dk-origin" name="origin">
+                    <option value="">انتخاب کنید</option>
+                    @foreach (\App\Models\DigikalaCategoryMap::ORIGINS as $key => $text)
+                        <option value="{{ $key }}" @selected($map->origin === $key)>{{ $text }}</option>
+                    @endforeach
+                </select>
+                <p class="vp-adm-sub">«شناسه عمومی» دیجی‌کالا از همین انتخاب می‌آید: تولید داخل ۲۷۲۰۰۰۰۰۶۸۴۹۴، وارداتی ۲۷۱۰۰۰۰۰۶۸۴۹۵.</p>
+                <label for="dk-mefa">شناسهٔ دیگر (اختیاری)</label>
+                <input id="dk-mefa" name="general_mefa_id" inputmode="numeric" value="{{ $map->general_mefa_id }}">
+                <p class="vp-adm-sub">فقط اگر دیجی‌کالا برای این دسته شناسهٔ دیگری نشان داد، این‌جا بزنید.</p>
                 @foreach ($attributes as $attribute)
                     @php($value = $saved[(string) $attribute['id']] ?? null)
                     <label for="a-{{ $attribute['id'] }}">{{ $attribute['title'] }}@if ($attribute['required']) <strong>(الزامی)</strong>@endif</label>

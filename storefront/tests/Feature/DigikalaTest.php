@@ -62,6 +62,7 @@ class DigikalaTest extends TestCase
             'dk_category_title' => 'کفش ورزشی زنانه',
             'attributes' => ['11' => 501, '12' => 'جیر'],
             'product_type_id' => 302,
+            'origin' => 'iranian',
         ]);
     }
 
@@ -172,7 +173,8 @@ class DigikalaTest extends TestCase
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation')
             && $r['category_id'] === 7001 && $r['brand_id'] === 719 && $r->hasHeader('Authorization', 'Bearer test-token')
-            && $r['product_type_ids'] === [302] && $r['division_id'] === 41);
+            && $r['product_type_ids'] === [302] && $r['division_id'] === 41
+            && $r['general_mefa_id'] === '2720000068494' && $r['is_iranian'] === true);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/attributes')
             && $r['draft_product_id'] === 555 && $r['attributes'] === [[['id' => 11, 'value' => 501], ['id' => 12, 'value' => 'جیر']]]);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save')
@@ -198,6 +200,27 @@ class DigikalaTest extends TestCase
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation') && $r['division_id'] === 7001);
         // Refused all the same, the note carries what Digikala listed.
         $this->assertStringContainsString('کفش روزمره', (string) DigikalaListing::query()->where('product_id', $this->shoe->id)->value('note'));
+    }
+
+    public function test_a_section_with_no_origin_is_refused_before_their_validation(): void
+    {
+        $this->mapSection()->update(['origin' => null]);
+        Http::fake([
+            '*/product-creation/attributes/*' => $this->definitions(),
+            '*/product-creation/category/*/validation' => $this->kinds(),
+        ]);
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
+
+        $this->assertStringContainsString('مبدأ کالا', (string) DigikalaListing::query()->where('product_id', $this->shoe->id)->value('note'));
+        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation'));
+    }
+
+    public function test_an_imported_section_sends_the_imported_general_id(): void
+    {
+        $this->assertSame('2710000068495', (new DigikalaCategoryMap(['origin' => 'imported']))->generalId());
+        $this->assertSame('123', (new DigikalaCategoryMap(['origin' => 'imported', 'general_mefa_id' => ' 123 ']))->generalId());
+        $this->assertNull((new DigikalaCategoryMap)->generalId());
     }
 
     public function test_a_main_photograph_their_check_refuses_stops_the_send_with_its_reasons(): void

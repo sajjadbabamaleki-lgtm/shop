@@ -10,6 +10,8 @@ namespace App\Support\Digikala;
  */
 class Photo
 {
+    public const LARGEST = 2500;
+
     public static function jpeg(string $path): ?string
     {
         $file = public_path($path);
@@ -23,11 +25,16 @@ class Photo
             return null;
         }
 
+        // Their upload takes 600 to 2500 pixels a side and under 6MB; a
+        // larger photograph is scaled down, never cropped.
         $width = imagesx($image);
         $height = imagesy($image);
-        $canvas = imagecreatetruecolor($width, $height);
+        $scale = min(1, self::LARGEST / max($width, $height));
+        $w = (int) round($width * $scale);
+        $h = (int) round($height * $scale);
+        $canvas = imagecreatetruecolor($w, $h);
         imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
-        imagecopy($canvas, $image, 0, 0, 0, 0, $width, $height);
+        imagecopyresampled($canvas, $image, 0, 0, 0, 0, $w, $h, $width, $height);
 
         ob_start();
         imagejpeg($canvas, null, 92);

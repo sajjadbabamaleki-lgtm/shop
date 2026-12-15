@@ -215,6 +215,8 @@ class DigikalaController extends Controller
             'attributes' => $attributes,
             'product_type_id' => ((int) $request->input('product_type_id')) ?: null,
             'division_id' => ((int) $request->input('division_id')) ?: null,
+            'origin' => array_key_exists((string) $request->input('origin'), DigikalaCategoryMap::ORIGINS) ? $request->input('origin') : null,
+            'general_mefa_id' => latin_digits(trim((string) $request->input('general_mefa_id'))) ?: null,
             'package_length' => max(1, (int) latin_digits($data['package_length'])),
             'package_width' => max(1, (int) latin_digits($data['package_width'])),
             'package_height' => max(1, (int) latin_digits($data['package_height'])),

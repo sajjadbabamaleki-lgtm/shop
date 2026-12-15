@@ -182,10 +182,15 @@ class SendProduct
 
     private function details(Product $product, DigikalaCategoryMap $section, array $kind = []): int
     {
+        if ($section->generalId() === null) {
+            throw new Refused('«مبدأ کالا» انتخاب نشده است. در صفحهٔ دستهٔ «'.$section->dk_category_title.'» مبدأ کالا (ایرانی یا وارداتی) را انتخاب کنید.');
+        }
+
         $answer = $this->client->post('/open-api/v1/product-creation/product/detail/validation', array_filter($kind + [
             'category_id' => $section->dk_category_id,
             'model' => self::model($product),
-            'is_iranian' => true,
+            'is_iranian' => $section->origin !== 'imported',
+            'general_mefa_id' => $section->generalId(),
             'description' => self::description($product),
             'package_length' => $section->package_length,
             'package_width' => $section->package_width,
