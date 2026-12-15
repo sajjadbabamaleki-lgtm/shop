@@ -46,31 +46,16 @@
         <section class="vp-adm-card">
             <div class="vp-adm-card-head">
                 <h2 class="vp-adm-card-title">ویژگی‌هایی که دیجی‌کالا برای این دسته می‌خواهد</h2>
-                <span class="vp-adm-card-more">یک بار برای همهٔ کفش‌های این دسته</span>
+                <span class="vp-adm-card-more">پیش‌فرض همهٔ کفش‌های این دسته</span>
             </div>
+            <p class="vp-adm-sub">هر چه در اسم و توضیحات خودِ هر کفش نوشته شده باشد (جنس رویه و زیره، ارتفاع پاشنه، نوع ساق، زیپ یا کش…) خودکار جای این‌ها را می‌گیرد. این‌جا فقط چیزی را پر کنید که برای همهٔ کفش‌های این دسته درست است.</p>
             <form class="vp-adm-form" method="post" action="{{ route('admin.digikala.category.details', $category) }}">
                 @csrf
                 @php($saved = (array) $map->attributes)
                 @foreach ($attributes as $attribute)
                     @php($value = $saved[(string) $attribute['id']] ?? null)
                     <label for="a-{{ $attribute['id'] }}">{{ $attribute['title'] }}@if ($attribute['required']) <strong>(الزامی)</strong>@endif</label>
-                    <input type="hidden" name="attr_kind[{{ $attribute['id'] }}]" value="{{ $attribute['type'] }}">
-                    @if ($attribute['type'] === 'select' && $attribute['values'])
-                        <select id="a-{{ $attribute['id'] }}" name="attr[{{ $attribute['id'] }}]">
-                            <option value="">انتخاب کنید</option>
-                            @foreach ($attribute['values'] as $id => $text)
-                                <option value="{{ $id }}" @selected((int) $value === $id)>{{ $text }}</option>
-                            @endforeach
-                        </select>
-                    @elseif ($attribute['type'] === 'checkbox' && $attribute['values'])
-                        <div id="a-{{ $attribute['id'] }}">
-                            @foreach ($attribute['values'] as $id => $text)
-                                <label><input type="checkbox" name="attr[{{ $attribute['id'] }}][]" value="{{ $id }}" @checked(in_array($id, (array) $value, true))> {{ $text }}</label>
-                            @endforeach
-                        </div>
-                    @else
-                        <input id="a-{{ $attribute['id'] }}" name="attr[{{ $attribute['id'] }}]" value="{{ is_array($value) ? '' : $value }}">
-                    @endif
+                    @include('admin.digikala-attribute', ['attribute' => $attribute, 'value' => $value])
                 @endforeach
 
                 <label for="p-l">طول بسته (سانتی‌متر)</label>

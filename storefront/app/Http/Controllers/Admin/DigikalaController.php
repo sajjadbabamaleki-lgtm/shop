@@ -12,6 +12,7 @@ use App\Models\DigikalaListing;
 use App\Models\DigikalaSetting;
 use App\Models\Product;
 use App\Support\Catalogue\OfferPrice;
+use App\Support\Digikala\Attributes;
 use App\Support\Digikala\Client;
 use App\Support\Digikala\FollowUp;
 use App\Support\Digikala\Keys;
@@ -171,7 +172,7 @@ class DigikalaController extends Controller
             }
 
             if ($map) {
-                $attributes = self::attributes($client->get('/open-api/v1/product-creation/attributes/'.$map->dk_category_id));
+                $attributes = Attributes::flatten($client->get('/open-api/v1/product-creation/attributes/'.$map->dk_category_id));
             }
         } catch (Refused $e) {
             $problem = $e->getMessage();
@@ -204,17 +205,7 @@ class DigikalaController extends Controller
             'package_weight' => ['required', 'string', 'max:6'],
         ]);
 
-        $attributes = [];
-        foreach ((array) ($data['attr'] ?? []) as $id => $value) {
-            if (is_array($value)) {
-                $value = array_values(array_filter(array_map('intval', $value)));
-            } elseif (is_string($value) && ctype_digit(latin_digits($value)) && $request->input("attr_kind.$id") === 'select') {
-                $value = (int) $value;
-            } else {
-                $value = trim((string) $value);
-            }
-            $attributes[(string) (int) $id] = $value;
-        }
+        $attributes = Attributes::fromRequest($request);
 
         $map->forceFill([
             'attributes' => $attributes,
@@ -326,32 +317,50 @@ class DigikalaController extends Controller
             .($done['failed'] ? ' '.fa_number($done['failed']).' مورد خطا داد؛ یادداشت هر کالا را ببینید.' : ''));
     }
 
-    /**
-     * Digikala's attribute tree flattened to what a form needs.
-     *
-     * @return list<array{id: int, title: string, type: string, required: bool, values: array<int, string>}>
-     */
+    /** @see Attributes::flatten() */
     public static function attributes(array $answer): array
     {
-        $out = [];
-        foreach ((array) data_get($answer, 'data.category_group_attributes', []) as $group) {
-            foreach ((array) data_get($group, 'attributes', []) as $id => $attribute) {
-                $values = [];
-                foreach ((array) data_get($attribute, 'values', []) as $valueId => $value) {
-                    $values[(int) $valueId] = (string) (is_array($value) ? ($value['text'] ?? $valueId) : $value);
-                }
-                $out[] = [
-                    'id' => (int) (data_get($attribute, 'id') ?: $id),
-                    'title' => (string) data_get($attribute, 'title', ''),
-                    'type' => (string) data_get($attribute, 'type', 'text'),
-                    'required' => (bool) data_get($attribute, 'required', false),
-                    'values' => $values,
-                ];
+        return Attributes::flatten($answer);
+    }
+
+    /**
+     * One shoe's answers to Digikala, before it goes: what its own name and
+     * description say, what the section says, and the shoe's own corrections,
+     * each marked with where it came from.
+     */
+    public function product(Product $product, Client $client): View
+    {
+        $product->load(['categories', 'brand']);
+        $section = SendProduct::sectionFor($product);
+        $listing = DigikalaListing::query()->where('product_id', $product->id)->first();
+        $definitions = [];
+        $problem = null;
+
+        if ($section) {
+            try {
+                $definitions = Attributes::flatten($client->get('/open-api/v1/product-creation/attributes/'.$section->dk_category_id));
+            } catch (Refused $e) {
+                $problem = $e->getMessage();
             }
         }
 
-        usort($out, fn ($a, $b) => [$b['required'], $a['title']] <=> [$a['required'], $b['title']]);
+        $answers = Attributes::for($product, $section, $definitions, $listing);
 
-        return $out;
+        return view('admin.digikala-product', [
+            'product' => $product,
+            'section' => $section,
+            'definitions' => $definitions,
+            'answers' => $answers,
+            'missing' => Attributes::missing($definitions, $answers),
+            'problem' => $problem,
+        ]);
+    }
+
+    public function productAnswers(Request $request, Product $product): RedirectResponse
+    {
+        DigikalaListing::query()->firstOrNew(['product_id' => $product->id], ['status' => 'draft'])
+            ->forceFill(['answers' => Attributes::fromRequest($request)])->save();
+
+        return redirect()->route('admin.digikala.product', $product)->with('status', 'ویژگی‌های «'.$product->title.'» برای دیجی‌کالا ذخیره شد.');
     }
 }

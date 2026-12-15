@@ -24,11 +24,11 @@ class DigikalaListing extends Model
         'failed' => 'رد شد',
     ];
 
-    protected $fillable = ['product_id', 'status', 'dk_draft_id', 'dk_product_id', 'price_override', 'note', 'sent_at', 'checked_at'];
+    protected $fillable = ['product_id', 'status', 'dk_draft_id', 'dk_product_id', 'price_override', 'note', 'sent_at', 'checked_at', 'answers'];
 
     protected function casts(): array
     {
-        return ['sent_at' => 'datetime', 'checked_at' => 'datetime', 'price_override' => 'integer'];
+        return ['sent_at' => 'datetime', 'checked_at' => 'datetime', 'price_override' => 'integer', 'answers' => 'array'];
     }
 
     public function product(): BelongsTo

@@ -17,8 +17,10 @@ use App\Models\VariantMedia;
  *   1. product/detail/validation — section, brand, origin, model, package and
  *      description; answers with a `draft_product_id`
  *   2. images/upload             — each photograph, one at a time, JPEG
- *   3. attributes                — the section's attributes, answered once
- *                                  per section in the panel
+ *   3. attributes                — each shoe's own answers: its own
+ *                                  corrections, then what its name and
+ *                                  description say, then the section's
+ *                                  (`Attributes::for`)
  *   4. auto-title, auto-title/save — their title formula, our words where
  *                                  they allow editing
  *   5. save                      — the draft becomes a product for review
@@ -100,9 +102,10 @@ class SendProduct
         }
 
         $section = self::sectionFor($product);
+        $answers = $this->answers($product, $section);
         $draft = $this->details($product, $section);
         $images = $this->images($product);
-        $this->attributes($draft, $section);
+        $this->attributes($draft, $answers);
         $this->title($draft, $product);
 
         $main = $images[0];
@@ -251,16 +254,37 @@ class SendProduct
         return $reasons === [] ? 'بدون توضیح' : implode('؛ ', $reasons);
     }
 
-    private function attributes(int $draft, DigikalaCategoryMap $section): void
+    /**
+     * The shoe's answers, asked of Digikala's current list for its section —
+     * read each time, since they add attributes. A required one nobody
+     * answered stops the send before anything is uploaded, by name, rather
+     * than as a reviewer's refusal days later.
+     *
+     * @return list<array{id: int, value: mixed}>
+     */
+    private function answers(Product $product, DigikalaCategoryMap $section): array
     {
-        $values = [];
-        foreach ((array) $section->attributes as $id => $value) {
-            if ($value === null || $value === '' || $value === []) {
-                continue;
-            }
-            $values[] = ['id' => (int) $id, 'value' => $value];
+        $definitions = Attributes::flatten($this->client->get('/open-api/v1/product-creation/attributes/'.$section->dk_category_id));
+        $listing = DigikalaListing::query()->where('product_id', $product->id)->first();
+        $answers = Attributes::for($product, $section, $definitions, $listing);
+
+        if ($missing = Attributes::missing($definitions, $answers)) {
+            throw new Refused('این ویژگی‌های الزامی خالی است: '.implode('، ', $missing).'. از «ویژگی‌ها» کنار همین کالا پرشان کنید.');
         }
 
+        $values = [];
+        foreach ($answers as $id => $answer) {
+            if (Attributes::said($answer['value'])) {
+                $values[] = ['id' => (int) $id, 'value' => $answer['value']];
+            }
+        }
+
+        return $values;
+    }
+
+    /** @param list<array{id: int, value: mixed}> $values */
+    private function attributes(int $draft, array $values): void
+    {
         $this->client->post('/open-api/v1/product-creation/attributes', [
             'draft_product_id' => $draft,
             'attributes' => [$values],

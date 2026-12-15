@@ -1754,6 +1754,19 @@ the client saw an old page and had no way to tell why. So, plainly:
   request shape and the theme-value matching are read off the spec, so the
   first real send is the test, and a refusal lands verbatim in the listing's
   note. `DigikalaTest`.
+  **Each shoe answers the attributes itself** (2026-12-15): «هر جایی که تو
+  اطلاعاتی که من وارد پنل کردم اونجا بخوره … اونجا وارد بشه». A section's
+  answers were one for every shoe in it, which in «بوت و نیم‌بوت» is false for
+  half — tall and ankle, flat and a 10cm stiletto, zip and elastic.
+  `Digikala\Attributes::for()` answers each attribute from, in order, the
+  shoe's own saved answers (`digikala_listings.answers`, the «ویژگی‌ها» page
+  beside every shoe), then `ReadFromProduct` — its name and description, read
+  **next to the word each attribute is about** (upper after «رویه», sole after
+  «زیره», cut at the next part of the shoe, «چرم صنعتی» as their «چرم
+  مصنوعی») — then the section's. Nothing is guessed: no word, no answer. A
+  required attribute nobody answered stops the send by name before anything
+  uploads. The live boots' descriptions it was written against are the
+  fixtures in `DigikalaAnswersTest`.
   **Every size goes `shipping_type: seller`, fixed in `FollowUp` and not a
   setting** — «خودمون میخوایم ارسال کنه»: nothing goes to Digikala's
   warehouse.

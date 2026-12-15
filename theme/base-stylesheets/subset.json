@@ -1,7 +1,7 @@
 {
   "note": "Written by theme/make-css-subset.js. Do not edit — re-run the script.",
-  "vocabulary": "ec8e9022b1e81d5c527ce49b737338480888c25dbca2d46a7d43614268dd0d85",
-  "words": 8278,
+  "vocabulary": "c043d5362c2b919f18bc5c71ae7a871bca94c605402d85c19151394e3ebbf61e",
+  "words": 8283,
   "read": [
     "download-version/assets/js/gsap.min.js",
     "download-version/assets/js/main.js",
@@ -16,9 +16,11 @@
     "storefront/resources/views/admin/conversation.blade.php",
     "storefront/resources/views/admin/customers.blade.php",
     "storefront/resources/views/admin/dashboard.blade.php",
+    "storefront/resources/views/admin/digikala-attribute.blade.php",
     "storefront/resources/views/admin/digikala-brand.blade.php",
     "storefront/resources/views/admin/digikala-category.blade.php",
     "storefront/resources/views/admin/digikala-orders.blade.php",
+    "storefront/resources/views/admin/digikala-product.blade.php",
     "storefront/resources/views/admin/digikala-questions.blade.php",
     "storefront/resources/views/admin/digikala-tabs.blade.php",
     "storefront/resources/views/admin/digikala-ticket.blade.php",

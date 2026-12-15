@@ -18,6 +18,7 @@ use App\Support\Tenancy\TenantContext;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\CatalogueSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -61,6 +62,17 @@ class DigikalaTest extends TestCase
             'dk_category_title' => 'کفش ورزشی زنانه',
             'attributes' => ['11' => 501, '12' => 'جیر'],
         ]);
+    }
+
+    /** Two attributes nothing in a shoe's own words can answer, so the section's answer is what goes. */
+    private function definitions(): PromiseInterface
+    {
+        return Http::response(['status' => 'ok', 'data' => ['category_group_attributes' => [
+            ['attributes' => [
+                '11' => ['id' => 11, 'title' => 'گروه سنی', 'type' => 'select', 'required' => true, 'values' => ['501' => ['text' => 'بزرگسال']]],
+                '12' => ['id' => 12, 'title' => 'جزئیات', 'type' => 'text', 'required' => false, 'values' => []],
+            ]],
+        ]]]);
     }
 
     public function test_the_digikala_price_is_the_site_price_plus_the_markup_rounded_up(): void
@@ -115,6 +127,7 @@ class DigikalaTest extends TestCase
         $this->mapSection();
 
         Http::fake([
+            '*/product-creation/attributes/*' => $this->definitions(),
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'errors' => [], 'draft_product_id' => 555]]),
             '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
             '*/product-creation/images/ai' => Http::response(['status' => 'ok', 'data' => ['isValid' => true, 'data' => []]]),
@@ -145,6 +158,7 @@ class DigikalaTest extends TestCase
         $this->mapSection();
 
         Http::fake([
+            '*/product-creation/attributes/*' => $this->definitions(),
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'draft_product_id' => 555]]),
             '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
             '*/product-creation/images/ai' => Http::response(['status' => 'ok', 'data' => ['isValid' => false, 'data' => ['بک گراند عکس بهتر است سفید باشد']]]),
@@ -163,6 +177,7 @@ class DigikalaTest extends TestCase
         $this->mapSection();
 
         Http::fake([
+            '*/product-creation/attributes/*' => $this->definitions(),
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'error', 'errors' => ['model' => ['مدل نامعتبر است']]], 400),
         ]);
 

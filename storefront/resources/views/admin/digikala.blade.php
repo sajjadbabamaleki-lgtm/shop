@@ -191,7 +191,12 @@
                             <input type="checkbox" name="products[]" value="{{ $product->id }}" form="dk-send" aria-label="انتخاب {{ $product->title }}">
                         @endif
                     </td>
-                    <td>{{ $product->displayName() }}</td>
+                    <td>
+                        {{ $product->displayName() }}
+                        @if ($row['blocker'] === null)
+                            <div><a class="vp-adm-mini" href="{{ route('admin.digikala.product', $product) }}">ویژگی‌ها</a></div>
+                        @endif
+                    </td>
                     <td>{{ $row['site'] === null ? '' : toman($row['site']) }}</td>
                     <td>{{ $row['digikala'] === null ? '' : toman($row['digikala']) }}</td>
                     <td data-label="">

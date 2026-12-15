@@ -285,6 +285,8 @@ Route::middleware(['auth:web', ResolveAdminTenant::class])->group(function (): v
         Route::post('/brands/{brand}', [DigikalaController::class, 'chooseBrand'])->name('.brand.choose');
         Route::post('/brands/{brand}/forget', [DigikalaController::class, 'forgetBrand'])->name('.brand.forget');
         Route::post('/products/{product}/price', [DigikalaController::class, 'price'])->name('.price');
+        Route::get('/products/{product}', [DigikalaController::class, 'product'])->name('.product');
+        Route::post('/products/{product}', [DigikalaController::class, 'productAnswers'])->name('.product.answers');
         Route::post('/send', [DigikalaController::class, 'send'])->name('.send');
         Route::post('/follow-up', [DigikalaController::class, 'followUp'])->name('.follow-up');
 
