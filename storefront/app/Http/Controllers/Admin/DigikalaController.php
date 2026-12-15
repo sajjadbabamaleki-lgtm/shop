@@ -308,7 +308,7 @@ class DigikalaController extends Controller
             $listing->status === 'failed' ? $failed[] = $product->title.': '.$listing->note : $sent++;
         }
 
-        $message = fa_number($sent).' کالا برای بررسی به دیجی‌کالا رفت.';
+        $message = fa_number($sent).' کالا در دیجی‌کالا ساخته شد؛ در پنل دیجی‌کالا روی هر کدام «انتشار کالا» را بزنید تا برای بررسی برود.';
 
         $back = back()->with('status', $message);
 
@@ -409,7 +409,7 @@ class DigikalaController extends Controller
         }
 
         $back = redirect()->route('admin.digikala.product', $product)
-            ->with('status', $saved.' '.fa_number($sent).' کالا برای بررسی به دیجی‌کالا رفت.');
+            ->with('status', $saved.' '.fa_number($sent).' کالا در دیجی‌کالا ساخته شد؛ در پنل دیجی‌کالا روی هر کدام «انتشار کالا» را بزنید تا برای بررسی برود.');
 
         return $failed === [] ? $back : $back->withErrors(['send' => implode(' | ', $failed)]);
     }
