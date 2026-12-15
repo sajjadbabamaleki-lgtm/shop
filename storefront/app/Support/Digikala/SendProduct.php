@@ -337,12 +337,39 @@ class SendProduct
     }
 
     /** @param list<array{id: int, value: mixed}> $values */
+    /**
+     * Their document never showed this request's body, and the first real
+     * send was refused «attributes: کلید [[…]] در آرایه وجود ندارد» for the
+     * list-in-a-list it guessed. The answer is keyed by attribute id
+     * everywhere else they describe a product (`attribute_1597`), so that
+     * is asked first, then a plain list; the first shape they accept wins,
+     * and a refusal of every shape is reported in their words.
+     */
     private function attributes(int $draft, array $values): void
     {
-        $this->client->post('/open-api/v1/product-creation/attributes', [
-            'draft_product_id' => $draft,
-            'attributes' => [$values],
-        ]);
+        $keyed = [];
+        foreach ($values as $value) {
+            $keyed[(string) $value['id']] = $value['value'];
+        }
+
+        $refusal = null;
+        foreach ([$keyed, $values, [$values]] as $shape) {
+            try {
+                $this->client->post('/open-api/v1/product-creation/attributes', [
+                    'draft_product_id' => $draft,
+                    'attributes' => $shape,
+                ]);
+
+                return;
+            } catch (Refused $refused) {
+                $refusal = $refused;
+                if (! str_contains($refused->getMessage(), 'attributes')) {
+                    throw $refused;
+                }
+            }
+        }
+
+        throw $refusal;
     }
 
     private function title(int $draft, Product $product): void

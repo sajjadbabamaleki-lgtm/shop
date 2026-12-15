@@ -176,7 +176,7 @@ class DigikalaTest extends TestCase
             && $r['product_type_ids'] === [302] && $r['division_id'] === 41
             && $r['general_mefa_id'] === 8162 && $r['is_iranian'] === true);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/attributes')
-            && $r['draft_product_id'] === 555 && $r['attributes'] === [[['id' => 11, 'value' => 501], ['id' => 12, 'value' => 'جیر']]]);
+            && $r['draft_product_id'] === 555 && $r['attributes'] === ['11' => 501, '12' => 'جیر']);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save')
             && $r['photos_detail']['main_image'] === 'img-1');
     }
@@ -207,6 +207,34 @@ class DigikalaTest extends TestCase
         $this->assertSame('8163', (new DigikalaCategoryMap(['origin' => 'imported']))->generalId());
         $this->assertSame('123', (new DigikalaCategoryMap(['origin' => 'imported', 'general_mefa_id' => ' 123 ']))->generalId());
         $this->assertSame('8162', (new DigikalaCategoryMap)->generalId());
+    }
+
+    public function test_an_attribute_shape_they_refuse_is_followed_by_the_next(): void
+    {
+        $this->mapSection();
+        $shapes = [];
+
+        Http::fake(function (Request $r) use (&$shapes) {
+            $url = $r->url();
+
+            return match (true) {
+                str_contains($url, '/product-creation/attributes/') => $this->definitions(),
+                str_contains($url, '/category/') => $this->kinds(),
+                str_ends_with($url, '/product/detail/validation') => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'draft_product_id' => 555]]),
+                str_ends_with($url, '/images/upload') => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
+                str_ends_with($url, '/images/ai') => Http::response(['status' => 'ok', 'data' => ['isValid' => true, 'data' => []]]),
+                str_ends_with($url, '/product-creation/attributes') => ($shapes[] = $r['attributes']) && array_is_list($r['attributes']) && isset($r['attributes'][0]['id'])
+                    ? Http::response(['status' => 'ok', 'data' => []])
+                    : Http::response(['status' => 'error', 'errors' => ['attributes' => ['کلید در آرایه وجود ندارد']]], 400),
+                str_contains($url, '/auto-title') => Http::response(['status' => 'ok', 'data' => ['title_fa' => 'کفش', 'enable_edit' => true]]),
+                default => Http::response(['status' => 'ok', 'data' => ['data' => ['product_id' => 9900]]]),
+            };
+        });
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
+
+        $this->assertCount(2, $shapes);
+        $this->assertSame('submitted', DigikalaListing::query()->where('product_id', $this->shoe->id)->value('status'));
     }
 
     public function test_a_main_photograph_their_check_refuses_stops_the_send_with_its_reasons(): void
