@@ -12,12 +12,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DigikalaCategoryMap extends Model
 {
     /**
-     * The general «شناسه کالا» Digikala's own panel offers for women's shoes
-     * («کفش زنانه پوشاک»), read off it on 2026-12-15: made in Iran, imported.
+     * The general «شناسه کالا» for women's shoes («کفش زنانه پوشاک»). Their
+     * panel shows the codes 2720000068494 (made in Iran) and 2710000068495
+     * (imported), in that order; the API refused the code and named its own
+     * ids instead — «not an element of the valid values: 8162, 8163» — so
+     * they are matched in the order both lists were shown (2026-12-15).
      */
     public const GENERAL_IDS = [
-        'iranian' => '2720000068494',
-        'imported' => '2710000068495',
+        'iranian' => '8162',
+        'imported' => '8163',
     ];
 
     public const ORIGINS = [

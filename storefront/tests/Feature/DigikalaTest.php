@@ -174,7 +174,7 @@ class DigikalaTest extends TestCase
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation')
             && $r['category_id'] === 7001 && $r['brand_id'] === 719 && $r->hasHeader('Authorization', 'Bearer test-token')
             && $r['product_type_ids'] === [302] && $r['division_id'] === 41
-            && $r['general_mefa_id'] === '2720000068494' && $r['is_iranian'] === true);
+            && $r['general_mefa_id'] === 8162 && $r['is_iranian'] === true);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/attributes')
             && $r['draft_product_id'] === 555 && $r['attributes'] === [[['id' => 11, 'value' => 501], ['id' => 12, 'value' => 'جیر']]]);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save')
@@ -204,9 +204,9 @@ class DigikalaTest extends TestCase
 
     public function test_an_imported_section_sends_the_imported_general_id(): void
     {
-        $this->assertSame('2710000068495', (new DigikalaCategoryMap(['origin' => 'imported']))->generalId());
+        $this->assertSame('8163', (new DigikalaCategoryMap(['origin' => 'imported']))->generalId());
         $this->assertSame('123', (new DigikalaCategoryMap(['origin' => 'imported', 'general_mefa_id' => ' 123 ']))->generalId());
-        $this->assertSame('2720000068494', (new DigikalaCategoryMap)->generalId());
+        $this->assertSame('8162', (new DigikalaCategoryMap)->generalId());
     }
 
     public function test_a_main_photograph_their_check_refuses_stops_the_send_with_its_reasons(): void

@@ -187,7 +187,7 @@ class SendProduct
             'category_id' => $section->dk_category_id,
             'model' => self::model($product),
             'is_iranian' => $section->origin !== 'imported',
-            'general_mefa_id' => $section->generalId(),
+            'general_mefa_id' => (int) $section->generalId(),
             'description' => self::description($product),
             'package_length' => $section->package_length,
             'package_width' => $section->package_width,

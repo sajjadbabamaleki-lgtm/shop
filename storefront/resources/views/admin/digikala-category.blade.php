@@ -77,7 +77,7 @@
                         <option value="{{ $key }}" @selected($map->origin === $key)>{{ $text }}</option>
                     @endforeach
                 </select>
-                <p class="vp-adm-sub">«شناسه عمومی» دیجی‌کالا از همین انتخاب می‌آید: تولید داخل ۲۷۲۰۰۰۰۰۶۸۴۹۴، وارداتی ۲۷۱۰۰۰۰۰۶۸۴۹۵.</p>
+                <p class="vp-adm-sub">«شناسه عمومی» دیجی‌کالا از همین انتخاب می‌آید: تولید داخل ۸۱۶۲، وارداتی ۸۱۶۳ (شمارهٔ دیجی‌کالا برای ۲۷۲۰۰۰۰۰۶۸۴۹۴ و ۲۷۱۰۰۰۰۰۶۸۴۹۵).</p>
                 <label for="dk-mefa">شناسهٔ دیگر (اختیاری)</label>
                 <input id="dk-mefa" name="general_mefa_id" inputmode="numeric" value="{{ $map->general_mefa_id }}">
                 <p class="vp-adm-sub">فقط اگر دیجی‌کالا برای این دسته شناسهٔ دیگری نشان داد، این‌جا بزنید.</p>
