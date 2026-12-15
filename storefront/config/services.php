@@ -444,6 +444,8 @@ return [
         'base_url' => env('DIGIKALA_BASE_URL', 'https://seller.digikala.com'),
         'sync' => env('DIGIKALA_SYNC', true),
         'user_agent' => env('DIGIKALA_USER_AGENT'),
+        // The shop's Digikala seller code — public, printed on its seller page.
+        'seller_code' => env('DIGIKALA_SELLER_CODE', '1971352'),
     ],
 
 ];

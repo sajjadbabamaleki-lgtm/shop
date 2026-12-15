@@ -1722,7 +1722,13 @@ the client saw an old page and had no way to tell why. So, plainly:
   refreshes once more on a 401. All three secrets are `encrypted` casts on
   `digikala_settings`, never shown back, never in a chat. `DIGIKALA_TOKEN` on
   Liara still wins when set. The self-token lasts a year (their page: to
-  1406/09/18). **Their page also wants a «وب‌هوک»** before the token is
+  1406/09/18). **Every request carries `User-Agent:
+  DigikalaTrustedBot/SelfToken/<seller code>`** (`DIGIKALA_SELLER_CODE`,
+  default 1971352) — required since 1405/07/04 and written in no document this
+  repository read; without it the gateway answers «Invalid User-Agent!» before
+  it reads the token, so the panel's «آخرین استفاده» stays empty. The token
+  call itself is exempt, which is why it alone worked. Their support said so
+  on 2026-12-15 after a day of guessing other agents. **Their page also wants a «وب‌هوک»** before the token is
   fully active: `/webhooks/digikala` (`DigikalaWebhookController`, in
   `routes/torob.php`) answers 200 at once and treats a post as a doorbell —
   the body is never trusted or stored, it only triggers the order pull, at

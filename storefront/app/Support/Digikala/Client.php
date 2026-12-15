@@ -6,7 +6,6 @@ use App\Models\DigikalaSetting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -85,63 +84,40 @@ class Client
     }
 
     /**
-     * The User-Agents tried, in order. Digikala's gateway answered the first
-     * live product call (2026-12-14, `search/category/v2`) with «Invalid
-     * User-Agent!» to Laravel's default `GuzzleHttp/7`, while the token call
-     * an hour earlier had taken it — so which agents it accepts, and where,
-     * is not something their document says. `DIGIKALA_USER_AGENT` goes first
-     * when set; the one that worked is remembered for a day.
+     * The User-Agents tried, in order. Digikala's support, 2026-12-15: from
+     * 1405/07/04 every request made with a self token must carry
+     * `User-Agent: DigikalaTrustedBot/SelfToken/<seller code>`, or it is
+     * refused («Invalid User-Agent!» / 401) — before the token is even read,
+     * which is why the panel's «آخرین استفاده» stayed empty. The token call
+     * itself is exempt; that is why it alone had worked. `DIGIKALA_USER_AGENT`
+     * overrides the whole value; the seller code is `DIGIKALA_SELLER_CODE`.
      *
      * @return list<string>
      */
     public static function agents(): array
     {
-        $remembered = (string) Cache::get(self::AGENT_KEY, '');
+        $override = (string) config('services.digikala.user_agent');
+        if ($override !== '') {
+            return [$override];
+        }
 
-        return array_values(array_unique(array_filter([
-            (string) config('services.digikala.user_agent'),
-            $remembered,
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-            'VikyPlus/1.0 (+https://vikyplus.ir)',
-            'PostmanRuntime/7.43.0',
-            'GuzzleHttp/7',
-        ])));
-    }
-
-    public const AGENT_KEY = 'digikala:user-agent';
-
-    /** Whether an answer is the gateway refusing the agent rather than the request. */
-    public static function agentRefused(Response $response): bool
-    {
-        return $response->failed() && stripos($response->body(), 'User-Agent') !== false;
+        return ['DigikalaTrustedBot/SelfToken/'.config('services.digikala.seller_code')];
     }
 
     /**
-     * One request, asked again under the next agent while the gateway refuses
-     * the agent itself. Shared with `Keys`, whose token calls go to the same
-     * gateway.
+     * One request to Digikala's gateway, under the agent it requires. Shared
+     * with `Keys`, whose token calls go to the same gateway.
      *
-     * @param  callable(string): PendingRequest  $build
+     * @param  callable(): PendingRequest  $build
      * @param  callable(PendingRequest): Response  $call
      */
     public static function withAgents(callable $build, callable $call): Response
     {
-        $response = null;
-        foreach (self::agents() as $agent) {
-            try {
-                $response = $call($build($agent)->withUserAgent($agent));
-            } catch (ConnectionException $e) {
-                throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
-            }
-
-            if (! self::agentRefused($response)) {
-                Cache::put(self::AGENT_KEY, $agent, now()->addDay());
-
-                return $response;
-            }
+        try {
+            return $call($build()->withUserAgent(self::agents()[0]));
+        } catch (ConnectionException $e) {
+            throw new Refused('به دیجی‌کالا وصل نشد: '.$e->getMessage());
         }
-
-        return $response;
     }
 
     /** @param  callable(PendingRequest): Response  $call */

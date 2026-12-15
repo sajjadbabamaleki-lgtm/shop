@@ -9,7 +9,6 @@ use App\Support\Digikala\Client;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -194,31 +193,19 @@ class DigikalaKeyTest extends TestCase
         $this->get('/webhooks/digikala')->assertOk();
     }
 
-    public function test_an_agent_the_gateway_refuses_is_swapped_for_the_next_and_remembered(): void
+    public function test_every_request_says_it_is_the_sellers_trusted_bot(): void
     {
-        config(['services.digikala.token' => 'tok']);
-        Cache::forget(Client::AGENT_KEY);
-        $first = Client::agents()[0];
+        config(['services.digikala.token' => 'tok', 'services.digikala.seller_code' => '1971352']);
         $seen = [];
-        Http::fake(function ($request) use ($first, &$seen) {
+        Http::fake(function ($request) use (&$seen) {
             $seen[] = $request->header('User-Agent')[0] ?? '';
 
-            return end($seen) === $first
-                ? Http::response(['message' => 'Invalid User-Agent!'], 403)
-                : Http::response(['status' => 'ok', 'data' => ['items' => [['id' => 7, 'text' => 'کفش ورزشی زنانه', 'leaf' => true]]]]);
+            return Http::response(['status' => 'ok', 'data' => ['items' => []]]);
         });
 
-        $answer = app(Client::class)->get('/open-api/v1/product-creation/search/category/v2/x');
+        app(Client::class)->get('/open-api/v1/product-creation/search/category/v2/x');
 
-        $this->assertSame(7, data_get($answer, 'data.items.0.id'));
-        $this->assertCount(2, $seen);
-        $this->assertNotSame($first, $seen[1]);
-        $this->assertSame($seen[1], Cache::get(Client::AGENT_KEY));
-
-        // The next call starts with the one that worked.
-        app(Client::class)->get('/open-api/v1/product-creation/search/category/v2/y');
-        $this->assertSame($seen[1], $seen[2]);
-        $this->assertCount(3, $seen);
+        $this->assertSame(['DigikalaTrustedBot/SelfToken/1971352'], $seen);
     }
 
     public function test_the_liara_variable_still_wins(): void
