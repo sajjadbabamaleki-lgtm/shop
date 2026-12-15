@@ -33,6 +33,18 @@
 
             <form class="vp-adm-form" method="post" action="{{ route('admin.digikala.product.answers', $product) }}">
                 @csrf
+                @if ($kinds['types'] !== [])
+                    <label for="dk-type">نوع کالا <strong>(الزامی)</strong></label>
+                    <select id="dk-type" name="product_type_id">
+                        <option value="">همان نوعِ دسته{{ $section?->product_type_id && isset($kinds['types'][$section->product_type_id]) ? ' ('.$kinds['types'][$section->product_type_id].')' : '' }}</option>
+                        @foreach ($kinds['types'] as $id => $text)
+                            <option value="{{ $id }}" @selected((int) $listing?->product_type_id === $id)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                    @if (! $listing?->product_type_id && ! $section?->product_type_id)
+                        <p class="vp-adm-sub">خالی — باید انتخاب شود</p>
+                    @endif
+                @endif
                 @foreach ($definitions as $attribute)
                     @php($answer = $answers[$attribute['id']] ?? ['value' => null, 'from' => null])
                     <label for="a-{{ $attribute['id'] }}">{{ $attribute['title'] }}@if ($attribute['required']) <strong>(الزامی)</strong>@endif</label>

@@ -14,6 +14,7 @@ class DigikalaCategoryMap extends Model
     protected $fillable = [
         'category_id', 'dk_category_id', 'dk_category_title', 'attributes',
         'package_length', 'package_width', 'package_height', 'package_weight',
+        'product_type_id', 'division_id',
     ];
 
     protected function casts(): array

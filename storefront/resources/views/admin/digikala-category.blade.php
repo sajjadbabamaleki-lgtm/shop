@@ -52,6 +52,25 @@
             <form class="vp-adm-form" method="post" action="{{ route('admin.digikala.category.details', $category) }}">
                 @csrf
                 @php($saved = (array) $map->attributes)
+                @if ($kinds['types'] !== [])
+                    <label for="dk-type">نوع کالا <strong>(الزامی)</strong></label>
+                    <select id="dk-type" name="product_type_id">
+                        <option value="">انتخاب کنید</option>
+                        @foreach ($kinds['types'] as $id => $text)
+                            <option value="{{ $id }}" @selected((int) $map->product_type_id === $id)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                    <p class="vp-adm-sub">نوع معمولِ کفش‌های این دسته. برای کفشی که فرق دارد، در «ویژگی‌ها»ی همان کفش عوضش کنید.</p>
+                @endif
+                @if ($kinds['divisions'] !== [])
+                    <label for="dk-division">زیرگروه</label>
+                    <select id="dk-division" name="division_id">
+                        <option value="">انتخاب کنید</option>
+                        @foreach ($kinds['divisions'] as $id => $text)
+                            <option value="{{ $id }}" @selected((int) $map->division_id === $id)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                @endif
                 @foreach ($attributes as $attribute)
                     @php($value = $saved[(string) $attribute['id']] ?? null)
                     <label for="a-{{ $attribute['id'] }}">{{ $attribute['title'] }}@if ($attribute['required']) <strong>(الزامی)</strong>@endif</label>

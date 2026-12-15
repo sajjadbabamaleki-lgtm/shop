@@ -230,10 +230,15 @@ class DigikalaAnswersTest extends TestCase
                 'id' => $a['id'], 'title' => $a['title'], 'type' => $a['type'], 'required' => $a['required'],
                 'values' => collect($a['values'])->map(fn ($t) => ['text' => $t])->all(),
             ])->all()],
-        ]]])]);
+        ]]]),
+            '*/product-creation/category/7001/validation' => Http::response(['status' => 'ok', 'data' => ['bind' => [
+                'category_product_types' => [['value' => '301', 'text' => 'کتانی'], ['value' => '302', 'text' => 'بوت']],
+            ]]]),
+        ]);
 
         $this->actingAs($staff->fresh(), 'web')->get('/admin/digikala/products/'.$shoe->slug)
             ->assertOk()
+            ->assertSee('نوع کالا')
             ->assertSee('از اسم و توضیحات همین کفش')
             ->assertSee('وزن کفش (یک لنگه)')
             ->assertSee('خالی — باید پر شود');
@@ -241,7 +246,10 @@ class DigikalaAnswersTest extends TestCase
         $this->actingAs($staff->fresh(), 'web')->post('/admin/digikala/products/'.$shoe->slug, [
             'attr' => ['10' => '۴۵۰', '6' => '601'],
             'attr_kind' => ['10' => 'text', '6' => 'select'],
+            'product_type_id' => '302',
         ])->assertRedirect();
+
+        $this->assertSame(302, (int) DigikalaListing::query()->where('product_id', $shoe->id)->value('product_type_id'));
 
         $this->assertSame(['10' => '450', '6' => 601], DigikalaListing::query()->where('product_id', $shoe->id)->firstOrFail()->answers);
     }

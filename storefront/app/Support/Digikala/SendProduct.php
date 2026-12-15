@@ -103,7 +103,8 @@ class SendProduct
 
         $section = self::sectionFor($product);
         $answers = $this->answers($product, $section);
-        $draft = $this->details($product, $section);
+        $kind = $this->kind($product, $section);
+        $draft = $this->details($product, $section, $kind);
         $images = $this->images($product);
         $this->attributes($draft, $answers);
         $this->title($draft, $product);
@@ -128,9 +129,38 @@ class SendProduct
         return (int) $id;
     }
 
-    private function details(Product $product, DigikalaCategoryMap $section): int
+    /**
+     * «نوع کالا» and the division: the shoe's own choice, else the section's,
+     * else the only one there is. Refused here, by name, when the category has
+     * kinds and nobody chose — Digikala's own refusal names a field, not a fix.
+     *
+     * @return array{product_type_ids?: list<int>, division_id?: int}
+     */
+    private function kind(Product $product, DigikalaCategoryMap $section): array
     {
-        $answer = $this->client->post('/open-api/v1/product-creation/product/detail/validation', array_filter([
+        $listing = DigikalaListing::query()->where('product_id', $product->id)->first();
+        $type = $listing?->product_type_id ?: $section->product_type_id;
+        $division = $section->division_id;
+
+        if (! $type || ! $division) {
+            $kinds = Kinds::of($this->client, (int) $section->dk_category_id);
+            $type = $type ?: (count($kinds['types']) === 1 ? array_key_first($kinds['types']) : null);
+            $division = $division ?: (count($kinds['divisions']) === 1 ? array_key_first($kinds['divisions']) : null);
+
+            if (! $type && $kinds['types'] !== []) {
+                throw new Refused('«نوع کالا» انتخاب نشده است. در صفحهٔ دستهٔ «'.$section->dk_category_title.'» (یا ویژگی‌های همین کفش) نوع کالا را انتخاب کنید.');
+            }
+        }
+
+        return array_filter([
+            'product_type_ids' => $type ? [(int) $type] : null,
+            'division_id' => $division ? (int) $division : null,
+        ]);
+    }
+
+    private function details(Product $product, DigikalaCategoryMap $section, array $kind = []): int
+    {
+        $answer = $this->client->post('/open-api/v1/product-creation/product/detail/validation', array_filter($kind + [
             'category_id' => $section->dk_category_id,
             'model' => self::model($product),
             'is_iranian' => true,

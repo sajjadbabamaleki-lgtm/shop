@@ -61,6 +61,7 @@ class DigikalaTest extends TestCase
             'dk_category_id' => 7001,
             'dk_category_title' => 'کفش ورزشی زنانه',
             'attributes' => ['11' => 501, '12' => 'جیر'],
+            'product_type_id' => 302,
         ]);
     }
 
@@ -122,12 +123,36 @@ class DigikalaTest extends TestCase
         $this->assertSame(['brand_id' => 88, 'fake' => false], SendProduct::brand($this->shoe));
     }
 
+    private function kinds(): PromiseInterface
+    {
+        return Http::response(['status' => 'ok', 'data' => ['isValid' => true, 'bind' => [
+            'category_product_types' => [['value' => '301', 'text' => 'کتانی'], ['value' => '302', 'text' => 'اسنیکر']],
+            'divisions' => [['value' => '41', 'text' => 'کفش زنانه']],
+        ]]]);
+    }
+
+    public function test_a_category_with_kinds_wants_one_chosen_before_anything_is_sent(): void
+    {
+        $this->mapSection()->update(['product_type_id' => null]);
+        Http::fake([
+            '*/product-creation/attributes/*' => $this->definitions(),
+            '*/product-creation/category/*/validation' => $this->kinds(),
+        ]);
+
+        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
+
+        $this->assertStringContainsString('نوع کالا', (string) DigikalaListing::query()->where('product_id', $this->shoe->id)->value('note'));
+        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation'));
+    }
+
     public function test_sending_walks_their_creation_flow_and_waits_for_approval(): void
     {
         $this->mapSection();
+        DigikalaCategoryMap::query()->update(['product_type_id' => 302]);
 
         Http::fake([
             '*/product-creation/attributes/*' => $this->definitions(),
+            '*/product-creation/category/*/validation' => $this->kinds(),
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'errors' => [], 'draft_product_id' => 555]]),
             '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
             '*/product-creation/images/ai' => Http::response(['status' => 'ok', 'data' => ['isValid' => true, 'data' => []]]),
@@ -146,7 +171,8 @@ class DigikalaTest extends TestCase
         $this->assertSame(9900, (int) $listing->dk_product_id);
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation')
-            && $r['category_id'] === 7001 && $r['brand_id'] === 719 && $r->hasHeader('Authorization', 'Bearer test-token'));
+            && $r['category_id'] === 7001 && $r['brand_id'] === 719 && $r->hasHeader('Authorization', 'Bearer test-token')
+            && $r['product_type_ids'] === [302] && $r['division_id'] === 41);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/attributes')
             && $r['draft_product_id'] === 555 && $r['attributes'] === [[['id' => 11, 'value' => 501], ['id' => 12, 'value' => 'جیر']]]);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/product-creation/save')
@@ -159,6 +185,7 @@ class DigikalaTest extends TestCase
 
         Http::fake([
             '*/product-creation/attributes/*' => $this->definitions(),
+            '*/product-creation/category/*/validation' => $this->kinds(),
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'ok', 'data' => ['is_valid' => true, 'draft_product_id' => 555]]),
             '*/product-creation/images/upload' => Http::response(['status' => 'ok', 'data' => ['data' => ['id' => 'img-1']]]),
             '*/product-creation/images/ai' => Http::response(['status' => 'ok', 'data' => ['isValid' => false, 'data' => ['بک گراند عکس بهتر است سفید باشد']]]),
@@ -178,6 +205,7 @@ class DigikalaTest extends TestCase
 
         Http::fake([
             '*/product-creation/attributes/*' => $this->definitions(),
+            '*/product-creation/category/*/validation' => $this->kinds(),
             '*/product-creation/product/detail/validation' => Http::response(['status' => 'error', 'errors' => ['model' => ['مدل نامعتبر است']]], 400),
         ]);
 

@@ -16,6 +16,7 @@ use App\Support\Digikala\Attributes;
 use App\Support\Digikala\Client;
 use App\Support\Digikala\FollowUp;
 use App\Support\Digikala\Keys;
+use App\Support\Digikala\Kinds;
 use App\Support\Digikala\Price;
 use App\Support\Digikala\Refused;
 use App\Support\Digikala\SendProduct;
@@ -173,12 +174,14 @@ class DigikalaController extends Controller
 
             if ($map) {
                 $attributes = Attributes::flatten($client->get('/open-api/v1/product-creation/attributes/'.$map->dk_category_id));
+                $kinds = Kinds::of($client, (int) $map->dk_category_id);
             }
         } catch (Refused $e) {
             $problem = $e->getMessage();
         }
+        $kinds ??= ['types' => [], 'divisions' => []];
 
-        return view('admin.digikala-category', compact('category', 'map', 'search', 'found', 'attributes', 'problem'));
+        return view('admin.digikala-category', compact('category', 'map', 'search', 'found', 'attributes', 'problem', 'kinds'));
     }
 
     public function chooseCategory(Request $request, Category $category): RedirectResponse
@@ -209,6 +212,8 @@ class DigikalaController extends Controller
 
         $map->forceFill([
             'attributes' => $attributes,
+            'product_type_id' => ((int) $request->input('product_type_id')) ?: null,
+            'division_id' => ((int) $request->input('division_id')) ?: null,
             'package_length' => max(1, (int) latin_digits($data['package_length'])),
             'package_width' => max(1, (int) latin_digits($data['package_width'])),
             'package_height' => max(1, (int) latin_digits($data['package_height'])),
@@ -334,11 +339,13 @@ class DigikalaController extends Controller
         $section = SendProduct::sectionFor($product);
         $listing = DigikalaListing::query()->where('product_id', $product->id)->first();
         $definitions = [];
+        $kinds = ['types' => [], 'divisions' => []];
         $problem = null;
 
         if ($section) {
             try {
                 $definitions = Attributes::flatten($client->get('/open-api/v1/product-creation/attributes/'.$section->dk_category_id));
+                $kinds = Kinds::of($client, (int) $section->dk_category_id);
             } catch (Refused $e) {
                 $problem = $e->getMessage();
             }
@@ -353,13 +360,18 @@ class DigikalaController extends Controller
             'answers' => $answers,
             'missing' => Attributes::missing($definitions, $answers),
             'problem' => $problem,
+            'kinds' => $kinds,
+            'listing' => $listing,
         ]);
     }
 
     public function productAnswers(Request $request, Product $product): RedirectResponse
     {
         DigikalaListing::query()->firstOrNew(['product_id' => $product->id], ['status' => 'draft'])
-            ->forceFill(['answers' => Attributes::fromRequest($request)])->save();
+            ->forceFill([
+                'answers' => Attributes::fromRequest($request),
+                'product_type_id' => ((int) $request->input('product_type_id')) ?: null,
+            ])->save();
 
         return redirect()->route('admin.digikala.product', $product)->with('status', 'ویژگی‌های «'.$product->title.'» برای دیجی‌کالا ذخیره شد.');
     }
