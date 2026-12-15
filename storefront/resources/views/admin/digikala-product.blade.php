@@ -60,7 +60,24 @@
                     </span>
                 @endforeach
 
-                <button type="submit" class="vp-adm-apply">ذخیره برای همین کفش</button>
+                @if ($siblings->isNotEmpty())
+                    <fieldset class="vp-adm-form">
+                        <legend>رنگ‌های دیگر همین مدل</legend>
+                        <p class="vp-adm-sub">هر چه بالا زده‌اید برای رنگ‌های تیک‌خورده هم ذخیره می‌شود. رنگی که جنس یا ویژگی‌اش فرق دارد را تیک نزنید.</p>
+                        @foreach ($siblings as $sibling)
+                            @php($state = $sibling['listing']?->status)
+                            <label>
+                                <input type="checkbox" name="siblings[]" value="{{ $sibling['product']->id }}" checked>
+                                {{ $sibling['product']->title }}
+                                <span class="vp-adm-sub">— {{ $sibling['listing'] ? $sibling['listing']->label() : 'ارسال نشده' }}</span>
+                            </label>
+                        @endforeach
+                    </fieldset>
+                @endif
+
+                <button type="submit" class="vp-adm-apply">{{ $siblings->isNotEmpty() ? 'ذخیره برای همین کفش و رنگ‌های تیک‌خورده' : 'ذخیره برای همین کفش' }}</button>
+                <button type="submit" class="vp-adm-apply" name="and_send" value="1"
+                        onclick="return confirm('ذخیره می‌شود و {{ $siblings->isNotEmpty() ? 'این کفش و رنگ‌های تیک‌خورده' : 'این کفش' }} برای بررسی به دیجی‌کالا فرستاده می‌شود. ادامه؟')">ذخیره و ارسال به دیجی‌کالا</button>
             </form>
         </section>
     @endif

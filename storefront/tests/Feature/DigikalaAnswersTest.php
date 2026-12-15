@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Branch;
+use App\Models\Category;
 use App\Models\DigikalaCategoryMap;
 use App\Models\DigikalaListing;
 use App\Models\Product;
@@ -10,12 +11,14 @@ use App\Models\Role;
 use App\Models\User;
 use App\Support\Digikala\Attributes;
 use App\Support\Digikala\ReadFromProduct;
+use App\Support\Digikala\Siblings;
 use App\Support\Tenancy\TenantContext;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\CatalogueSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -252,5 +255,38 @@ class DigikalaAnswersTest extends TestCase
         $this->assertSame(302, (int) DigikalaListing::query()->where('product_id', $shoe->id)->value('product_type_id'));
 
         $this->assertSame(['10' => '450', '6' => 601], DigikalaListing::query()->where('product_id', $shoe->id)->firstOrFail()->answers);
+    }
+
+    public function test_the_other_colours_of_a_shoe_are_offered_and_take_the_same_answers(): void
+    {
+        $this->seed([RolesAndPermissionsSeeder::class, BranchSeeder::class, CatalogueSeeder::class]);
+        app(TenantContext::class)->set(Branch::central());
+        $staff = User::factory()->create();
+        $staff->roles()->attach(Role::where('slug', Role::ADMIN)->firstOrFail());
+        $section = Category::query()->firstOrFail();
+        $make = function (string $title) use ($section) {
+            $p = Product::query()->create(['title' => $title, 'slug' => Str::slug($title).'-'.uniqid(), 'status' => 'active']);
+            $p->categories()->attach($section->id);
+
+            return $p;
+        };
+        $cream = $make('جردن ساق بلند کرم گرید A');
+        $pink = $make('جردن ساق بلند صورتی گرید A');
+        $black = $make('جردن ساق بلند مشکی گرید A');
+        $plus = $make('جردن ساق بلند کرم گرید A+');
+        $low = $make('جردن ساق کوتاه کرم گرید A');
+
+        $this->assertEqualsCanonicalizing([$pink->id, $black->id], Siblings::of($cream)->pluck('id')->all());
+
+        $this->actingAs($staff, 'web')->post('/admin/digikala/products/'.$cream->slug, [
+            'attr' => ['10' => '450'],
+            'attr_kind' => ['10' => 'text'],
+            'siblings' => [$pink->id, $plus->id],
+        ])->assertRedirect();
+
+        $this->assertSame(['10' => '450'], DigikalaListing::query()->where('product_id', $pink->id)->value('answers'));
+        $this->assertNull(DigikalaListing::query()->where('product_id', $black->id)->first(), 'unticked');
+        $this->assertNull(DigikalaListing::query()->where('product_id', $plus->id)->first(), 'not a colour of it');
+        $this->assertNull(DigikalaListing::query()->where('product_id', $low->id)->first());
     }
 }

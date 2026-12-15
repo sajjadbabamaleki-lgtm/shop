@@ -20,6 +20,7 @@ use App\Support\Digikala\Kinds;
 use App\Support\Digikala\Price;
 use App\Support\Digikala\Refused;
 use App\Support\Digikala\SendProduct;
+use App\Support\Digikala\Siblings;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -362,17 +363,52 @@ class DigikalaController extends Controller
             'problem' => $problem,
             'kinds' => $kinds,
             'listing' => $listing,
+            'siblings' => Siblings::of($product)->map(fn (Product $p) => [
+                'product' => $p,
+                'listing' => DigikalaListing::query()->where('product_id', $p->id)->first(),
+            ]),
         ]);
     }
 
-    public function productAnswers(Request $request, Product $product): RedirectResponse
+    /**
+     * Saves a shoe's answers, and the same answers for the other colours of it
+     * that were ticked — they are one shoe to Digikala's questions. «ذخیره و
+     * ارسال» then sends this one and the ticked ones in one press.
+     */
+    public function productAnswers(Request $request, Product $product, SendProduct $sender): RedirectResponse
     {
-        DigikalaListing::query()->firstOrNew(['product_id' => $product->id], ['status' => 'draft'])
-            ->forceFill([
-                'answers' => Attributes::fromRequest($request),
-                'product_type_id' => ((int) $request->input('product_type_id')) ?: null,
-            ])->save();
+        $answers = Attributes::fromRequest($request);
+        $type = ((int) $request->input('product_type_id')) ?: null;
 
-        return redirect()->route('admin.digikala.product', $product)->with('status', 'ویژگی‌های «'.$product->title.'» برای دیجی‌کالا ذخیره شد.');
+        $chosen = array_map('intval', (array) $request->input('siblings', []));
+        $siblings = Siblings::of($product)->filter(fn (Product $p) => in_array($p->id, $chosen, true));
+        $all = collect([$product])->merge($siblings);
+
+        foreach ($all as $shoe) {
+            $listing = DigikalaListing::query()->firstOrNew(['product_id' => $shoe->id], ['status' => 'draft']);
+            $listing->forceFill(['answers' => $answers, 'product_type_id' => $type])->save();
+        }
+
+        $saved = $siblings->isEmpty()
+            ? 'ویژگی‌های «'.$product->title.'» برای دیجی‌کالا ذخیره شد.'
+            : 'ویژگی‌ها برای «'.$product->title.'» و '.fa_number($siblings->count()).' رنگ دیگرش ذخیره شد.';
+
+        if (! $request->boolean('and_send')) {
+            return redirect()->route('admin.digikala.product', $product)->with('status', $saved);
+        }
+
+        @set_time_limit(300);
+        $sent = 0;
+        $failed = [];
+        foreach ($all->take(self::PER_PRESS) as $shoe) {
+            $shoe->load(['categories', 'brand', 'media']);
+            $listing = $sender->run($shoe);
+            $listing->status === 'failed' ? $failed[] = $shoe->title.': '.$listing->note : $sent++;
+        }
+
+        $back = redirect()->route('admin.digikala.product', $product)
+            ->with('status', $saved.' '.fa_number($sent).' کالا برای بررسی به دیجی‌کالا رفت.');
+
+        return $failed === [] ? $back : $back->withErrors(['send' => implode(' | ', $failed)]);
     }
 }

@@ -1767,6 +1767,14 @@ the client saw an old page and had no way to tell why. So, plainly:
   required attribute nobody answered stops the send by name before anything
   uploads. The live boots' descriptions it was written against are the
   fixtures in `DigikalaAnswersTest`.
+  **A shoe's other colours are answered with it** (2026-12-15): the
+  «ویژگی‌ها» page lists them (`Digikala\Siblings` — same brand, a shared
+  section, the same title once colour words are out; «ساق بلند»/«گرید A+»
+  still separate) ticked, saves the same answers and «نوع کالا» to the
+  ticked ones, and «ذخیره و ارسال» sends them all. «نوع کالا» and the
+  division are required by Digikala and come from
+  `category/{id}/validation` (`Digikala\Kinds`); a section picks the usual
+  one, a shoe may override, and a send with none is refused here by name.
   **Every size goes `shipping_type: seller`, fixed in `FollowUp` and not a
   setting** — «خودمون میخوایم ارسال کنه»: nothing goes to Digikala's
   warehouse.
