@@ -1,0 +1,26 @@
+name: Temporary - read boot descriptions
+on:
+  push:
+    branches: [ccr-17848d61-vf1gel]
+    paths: ['.github/workflows/tmp-read-boots.yml']
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for s in bot-blnd-srbazy-chytak bot-chadry bot-nymsak-kshy-do-mtryal bot-nymsak-kshy-do-mtryal-3 bot-pashnh-chrok bot-pashnh-chrok-3 bot-pashnh-lobotyn-paramys bot-yrak-dar-hrms-paramys bot-znanh-nym-sak-kshy-do-mtryal bot-znanh-psht-zyp chkmh-zara-kshdar chkmh-zara-sgkdar chkmh-znanh-zara chkmh-znanh-zara-2; do
+            echo "=== $s"
+            curl -s "https://vikyplus.ir/products/$s" | python3 -c "
+          import sys,re,json,html
+          t=sys.stdin.read()
+          for m in re.findall(r'<script type=\"application/ld\+json\">(.*?)</script>',t,re.S):
+              try: d=json.loads(m)
+              except Exception: continue
+              for x in (d if isinstance(d,list) else d.get('@graph',[d])):
+                  if x.get('@type')=='Product': print('NAME',x.get('name')); print('DESC',x.get('description'))
+          m=re.search(r'class=\"vp-pdp-desc[^\"]*\"[^>]*>(.*?)</(section|div)>',t,re.S)
+          if m: print('BODY',html.unescape(re.sub(r'<[^>]+>',' ',m.group(1)))[:1500])
+          for k in ['جنس','زیره','رویه','پاشنه','ساق','سانت']:
+              print(k, len(re.findall(k,t)))
+          "
+          done
