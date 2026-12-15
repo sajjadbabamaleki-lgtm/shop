@@ -139,6 +139,14 @@ class DigikalaAnswersTest extends TestCase
         $this->assertArrayNotHasKey(self::HEEL, $elastic);
     }
 
+    public function test_a_plain_material_question_is_the_upper_and_not_the_sole(): void
+    {
+        $plain = [['id' => 20, 'title' => 'جنس', 'type' => 'checkbox', 'required' => true, 'values' => [2000 => 'پلی اورتان', 2001 => 'چرم مصنوعی', 2002 => 'پارچه']]];
+        $answers = ReadFromProduct::answers(new Product(['title' => 'کتونی', 'description' => 'با رویه چرم صنعتی و زیره PU.']), $plain);
+
+        $this->assertSame([2001], $answers[20]);
+    }
+
     public function test_the_shoes_own_answer_beats_its_words_and_its_words_beat_the_section(): void
     {
         $product = new Product(['title' => 'چکمه بلند', 'description' => 'با رویه چرم صنعتی و زیره لاستیکی.']);

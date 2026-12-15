@@ -83,6 +83,11 @@ class ReadFromProduct
         if ($has('رویه')) {
             return self::options($attribute, self::after($text, 'رویه'));
         }
+        // «کفش روزمره زنانه» asks for plain «جنس», and means the upper. Read
+        // anywhere in the text it would tick a sneaker's PU sole as its upper.
+        if (trim($title) === 'جنس' || trim($title) === 'جنس کفش') {
+            return self::options($attribute, self::after($text, 'رویه').' '.self::after($text, 'جنس'));
+        }
         if ($has('زیره') && ! $has('ارتفاع')) {
             return self::options($attribute, self::after($text, 'زیره'));
         }
