@@ -37,6 +37,21 @@ class ReadFromProduct
 
     /** The shop's words, in Digikala's. Applied to the folded text, whole words. */
     private const SAME_THING = [
+        // Persian spellings of a Latin name become the Latin name first, so
+        // the expansions below cover «پی یو», «PU» and «پلی اورتان (PU)» alike.
+        'تی پی یو' => 'tpu',
+        'پی یو' => 'pu',
+        'پی وی سی' => 'pvc',
+        'ای وی ای' => 'eva',
+        'پلی یورتان' => 'پلی اورتان',
+        'پلییورتان' => 'پلی اورتان',
+        'پلیاورتان' => 'پلی اورتان',
+        'پلیاستر' => 'پلی استر',
+        'رابر' => 'لاستیک',
+        'کانواس' => 'برزنت',
+        'کنواس' => 'برزنت',
+        'چرم گاوی' => 'چرم طبیعی',
+        'چرم اصل' => 'چرم طبیعی',
         'چرم صنعتی' => 'چرم مصنوعی',
         'جیر مصنوعی' => 'سوییت',
         'سویت' => 'سوییت',

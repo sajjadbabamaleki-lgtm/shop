@@ -257,6 +257,26 @@ class DigikalaAnswersTest extends TestCase
         $this->assertSame(['10' => '450', '6' => 601], DigikalaListing::query()->where('product_id', $shoe->id)->firstOrFail()->answers);
     }
 
+    public function test_the_shops_name_for_a_material_finds_digikalas(): void
+    {
+        $sole = [['id' => 70, 'title' => 'جنس زیره', 'type' => 'checkbox', 'required' => true, 'values' => [
+            7000 => 'رابر - لاستیک', 7001 => 'پی‌وی‌سی', 7002 => 'پلی اورتان (PU)', 7003 => 'ترموپلاستیک پلی اورتان (TPU)', 7004 => 'اتیلن وینیل استات (EVA)',
+        ]]];
+        $upper = [['id' => 71, 'title' => 'جنس رویه', 'type' => 'checkbox', 'required' => true, 'values' => [7100 => 'برزنت', 7101 => 'چرم طبیعی', 7102 => 'پلی استر']]];
+        $read = fn (array $defs, string $copy) => ReadFromProduct::answers(new Product(['title' => 'کفش', 'description' => $copy]), $defs)[$defs[0]['id']] ?? null;
+
+        $this->assertSame([7000], $read($sole, 'زیره رابر'));
+        $this->assertSame([7001], $read($sole, 'زیره پی وی سی'));
+        $this->assertSame([7001], $read($sole, 'زیره PVC'));
+        $this->assertSame([7002], $read($sole, 'زیره پی یو'));
+        $this->assertSame([7002], $read($sole, 'زیره پلی‌یورتان'));
+        $this->assertSame([7003], $read($sole, 'زیره تی پی یو'));
+        $this->assertSame([7004], $read($sole, 'زیره ای وی ای'));
+        $this->assertSame([7100], $read($upper, 'رویه کانواس'));
+        $this->assertSame([7101], $read($upper, 'رویه چرم گاوی'));
+        $this->assertSame([7102], $read($upper, 'رویه پلی‌استر'));
+    }
+
     public function test_the_other_colours_of_a_shoe_are_offered_and_take_the_same_answers(): void
     {
         $this->seed([RolesAndPermissionsSeeder::class, BranchSeeder::class, CatalogueSeeder::class]);
