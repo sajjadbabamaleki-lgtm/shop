@@ -71,9 +71,8 @@
                         @endforeach
                     </select>
                 @endif
-                <label for="dk-origin">مبدأ کالا <strong>(الزامی)</strong></label>
+                <label for="dk-origin">مبدأ کالا</label>
                 <select id="dk-origin" name="origin">
-                    <option value="">انتخاب کنید</option>
                     @foreach (\App\Models\DigikalaCategoryMap::ORIGINS as $key => $text)
                         <option value="{{ $key }}" @selected($map->origin === $key)>{{ $text }}</option>
                     @endforeach

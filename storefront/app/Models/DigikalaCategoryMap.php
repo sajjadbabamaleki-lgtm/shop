@@ -26,11 +26,13 @@ class DigikalaCategoryMap extends Model
     ];
 
     /** The general id this section sends: the one typed, else its origin's. */
-    public function generalId(): ?string
+    public function generalId(): string
     {
         $typed = trim((string) $this->general_mefa_id);
 
-        return $typed !== '' ? $typed : (self::GENERAL_IDS[$this->origin] ?? null);
+        // Every shoe this shop sells is made in Iran, so a section nobody
+        // has set is Iranian.
+        return $typed !== '' ? $typed : self::GENERAL_IDS[$this->origin ?: 'iranian'];
     }
 
     protected $fillable = [

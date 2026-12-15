@@ -202,25 +202,11 @@ class DigikalaTest extends TestCase
         $this->assertStringContainsString('کفش روزمره', (string) DigikalaListing::query()->where('product_id', $this->shoe->id)->value('note'));
     }
 
-    public function test_a_section_with_no_origin_is_refused_before_their_validation(): void
-    {
-        $this->mapSection()->update(['origin' => null]);
-        Http::fake([
-            '*/product-creation/attributes/*' => $this->definitions(),
-            '*/product-creation/category/*/validation' => $this->kinds(),
-        ]);
-
-        $this->actingAs($this->staff, 'web')->post('/admin/digikala/send', ['products' => [$this->shoe->id]]);
-
-        $this->assertStringContainsString('مبدأ کالا', (string) DigikalaListing::query()->where('product_id', $this->shoe->id)->value('note'));
-        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/product/detail/validation'));
-    }
-
     public function test_an_imported_section_sends_the_imported_general_id(): void
     {
         $this->assertSame('2710000068495', (new DigikalaCategoryMap(['origin' => 'imported']))->generalId());
         $this->assertSame('123', (new DigikalaCategoryMap(['origin' => 'imported', 'general_mefa_id' => ' 123 ']))->generalId());
-        $this->assertNull((new DigikalaCategoryMap)->generalId());
+        $this->assertSame('2720000068494', (new DigikalaCategoryMap)->generalId());
     }
 
     public function test_a_main_photograph_their_check_refuses_stops_the_send_with_its_reasons(): void
