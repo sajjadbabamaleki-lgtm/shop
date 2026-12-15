@@ -175,6 +175,25 @@ class DigikalaAnswersTest extends TestCase
         $this->assertSame([5001], ReadFromProduct::answers(new Product(['title' => 'ونس', 'description' => 'زیره PVC']), $sole)[50]);
     }
 
+    public function test_the_care_sentence_is_the_shops_own(): void
+    {
+        $defs = [
+            ['id' => 60, 'title' => 'نگهداری', 'type' => 'text', 'required' => false, 'values' => []],
+            ['id' => 61, 'title' => 'جنس', 'type' => 'checkbox', 'required' => true, 'values' => [6100 => 'چرم مصنوعی', 6101 => 'پارچه']],
+            ['id' => 62, 'title' => 'جنس زیره', 'type' => 'checkbox', 'required' => true, 'values' => [6200 => 'رابر - لاستیک', 6201 => 'چرم مصنوعی']],
+        ];
+        $shoe = new Product([
+            'title' => 'جردن ساق بلند کرم گرید A',
+            'material' => 'جنس زیره: لاستیک عطری جنس رویه: چرم مصنوعی',
+            'care_instructions' => 'با دستمال نرم و مرطوب تمیز کنید.',
+        ]);
+        $answers = ReadFromProduct::answers($shoe, $defs);
+
+        $this->assertSame('با دستمال نرم و مرطوب تمیز کنید.', $answers[60]);
+        $this->assertSame([6100], $answers[61]);
+        $this->assertSame([6200], $answers[62]);
+    }
+
     public function test_the_shoes_own_answer_beats_its_words_and_its_words_beat_the_section(): void
     {
         $product = new Product(['title' => 'چکمه بلند', 'description' => 'با رویه چرم صنعتی و زیره لاستیکی.']);

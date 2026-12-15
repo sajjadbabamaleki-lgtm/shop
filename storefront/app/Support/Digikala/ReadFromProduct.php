@@ -62,7 +62,10 @@ class ReadFromProduct
 
         $out = [];
         foreach ($definitions as $attribute) {
-            $value = self::answer($attribute, $text);
+            // «نگهداری» is a sentence the shop already wrote for its own page.
+            $value = $attribute['type'] === 'text' && self::contains(self::read($attribute['title']), 'نگهداری')
+                ? trim((string) $product->care_instructions)
+                : self::answer($attribute, $text);
             if (Attributes::said($value)) {
                 $out[$attribute['id']] = $value;
             }
