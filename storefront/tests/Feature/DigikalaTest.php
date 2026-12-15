@@ -318,6 +318,38 @@ class DigikalaTest extends TestCase
         Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/seller-stock/update'));
     }
 
+    public function test_a_seller_not_yet_allowed_to_ship_their_own_falls_back_to_digikala_shipping(): void
+    {
+        $this->mapSection();
+        $listing = DigikalaListing::query()->create(['product_id' => $this->shoe->id, 'status' => 'submitted', 'dk_product_id' => 9900]);
+        $sizes = $this->shoe->variants->pluck('size_value')->map(fn ($s, $i) => ['id' => 300 + $i, 'titleFa' => (string) $s, 'titleEn' => (string) $s])->values()->all();
+        $asked = [];
+
+        Http::fake([
+            '*/variants/creation/themes/*' => Http::response(['status' => 'ok', 'data' => ['items' => $sizes, 'pager' => ['total_pages' => 1]]]),
+            '*/variants/creation/9900' => function (Request $r) use (&$asked) {
+                if ($r->method() === 'GET') {
+                    return Http::response(['status' => 'ok', 'data' => ['global_error_message' => '', 'themes' => [['id' => 7, 'themeType' => 'sized']]]]);
+                }
+                $asked[] = $r['shipping_type'];
+
+                return $r['shipping_type'] === 'seller'
+                    ? Http::response(['status' => 'error', 'errors' => ['shipping_type' => ['ارسال توسط فروشنده برای شما فعال نیست']]], 400)
+                    : Http::response(['status' => 'ok', 'data' => ['id' => 1000 + count($asked)]]);
+            },
+        ]);
+
+        app(FollowUp::class)->run();
+
+        $listing->refresh();
+        $this->assertSame('live', $listing->status);
+        $this->assertGreaterThan(0, $listing->sizes()->count());
+        // Seller asked once; every size after it goes straight to Digikala shipping.
+        $this->assertSame('seller', $asked[0]);
+        $this->assertSame(1, count(array_filter($asked, fn ($s) => $s === 'seller')));
+        $this->assertStringContainsString('ارسال توسط دیجی‌کالا', (string) $listing->note);
+    }
+
     public function test_a_product_still_under_review_is_left_waiting(): void
     {
         $listing = DigikalaListing::query()->create(['product_id' => $this->shoe->id, 'status' => 'submitted', 'dk_product_id' => 9900]);

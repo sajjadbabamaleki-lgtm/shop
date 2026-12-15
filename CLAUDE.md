@@ -1775,9 +1775,11 @@ the client saw an old page and had no way to tell why. So, plainly:
   division are required by Digikala and come from
   `category/{id}/validation` (`Digikala\Kinds`); a section picks the usual
   one, a shoe may override, and a send with none is refused here by name.
-  **Every size goes `shipping_type: seller`, fixed in `FollowUp` and not a
-  setting** — «خودمون میخوایم ارسال کنه»: nothing goes to Digikala's
-  warehouse.
+  **Every size asks `shipping_type: seller` first, fixed in `FollowUp` and
+  not a setting** — «خودمون میخوایم ارسال کنه». Digikala's support told the
+  shop a new seller may not be offered that yet, so a refusal about
+  shipping is asked once more as `digikala` and the rest of that shoe
+  follows; the listing's note says so. Nothing else falls back.
   **The day-to-day half is `DigikalaDeskController`** — four tabs under
   `/admin/digikala`, plus «سفارش‌های دیجی‌کالا» in the فروش group and a line on
   `/admin/orders` when one waits. Orders are their *ship-by-seller* list,

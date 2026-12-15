@@ -81,6 +81,7 @@ class FollowUp
         $product = $listing->product()->with('variants')->first();
         $missing = [];
 
+        $shipping = 'seller';
         foreach ($product->variants as $variant) {
             /** @var Variant $variant */
             if (! $variant->isListed() || DigikalaListingSize::query()->where('variant_id', $variant->id)->exists()) {
@@ -97,7 +98,7 @@ class FollowUp
             $price = Price::for((int) $variant->offer->price, $listing, $settings);
             $stock = $variant->sellableStock();
 
-            $answer = $this->client->post("/open-api/v1/variants/creation/{$listing->dk_product_id}", array_filter([
+            $body = array_filter([
                 'is_active' => true,
                 'order_limit' => $settings->order_limit,
                 'marketplace_seller_stock' => $stock,
@@ -105,13 +106,26 @@ class FollowUp
                 'price' => $price,
                 'warranty_id' => $warranty ? (int) $warranty : null,
                 'site' => 'digikala',
-                // This shop ships its own Digikala parcels; nothing goes to
-                // Digikala's warehouse. Fixed here, not a setting.
-                'shipping_type' => 'seller',
+                'shipping_type' => $shipping,
                 'lead_time' => $settings->lead_time,
                 'fbs_lead_time' => $settings->lead_time,
                 'size_id' => $sizeId,
-            ], fn ($v) => $v !== null));
+            ], fn ($v) => $v !== null);
+
+            // The shop ships its own parcels («خودمون میخوایم ارسال کنه»),
+            // but Digikala's support said a new seller may not be offered
+            // that at first. A refusal about shipping is asked once more
+            // with Digikala shipping, and the rest of this shoe follows
+            // whichever was accepted, so it never stops a size going up.
+            try {
+                $answer = $this->client->post("/open-api/v1/variants/creation/{$listing->dk_product_id}", $body);
+            } catch (Refused $refused) {
+                if ($shipping !== 'seller' || ! self::aboutShipping($refused->getMessage())) {
+                    throw $refused;
+                }
+                $shipping = 'digikala';
+                $answer = $this->client->post("/open-api/v1/variants/creation/{$listing->dk_product_id}", ['shipping_type' => $shipping] + $body);
+            }
 
             $listing->sizes()->create([
                 'variant_id' => $variant->id,
@@ -124,7 +138,8 @@ class FollowUp
 
         $listing->forceFill([
             'status' => 'live',
-            'note' => $missing === [] ? null : 'این سایزها در دیجی‌کالا پیدا نشدند و فرستاده نشدند: '.implode('، ', $missing),
+            'note' => trim(($shipping === 'digikala' ? 'دیجی‌کالا «ارسال توسط فروشنده» را نپذیرفت؛ سایزها با «ارسال توسط دیجی‌کالا» ساخته شدند. ' : '')
+                .($missing === [] ? '' : 'این سایزها در دیجی‌کالا پیدا نشدند و فرستاده نشدند: '.implode('، ', $missing))) ?: null,
         ])->save();
 
         return true;
@@ -214,5 +229,11 @@ class FollowUp
     public static function sizeKey(string $size): string
     {
         return preg_replace('/[^0-9.]/', '', latin_digits($size)) ?: mb_strtolower(trim($size));
+    }
+
+    /** Whether a refusal is about how the parcel is sent. */
+    public static function aboutShipping(string $message): bool
+    {
+        return (bool) preg_match('/shipping|fbs|ارسال|انبار/iu', $message);
     }
 }
