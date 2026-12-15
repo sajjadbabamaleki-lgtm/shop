@@ -147,6 +147,15 @@ class DigikalaAnswersTest extends TestCase
         $this->assertSame([2001], $answers[20]);
     }
 
+    public function test_a_medical_insole_is_read_off_the_shoe_and_beats_the_sections_plain_one(): void
+    {
+        $insole = [['id' => 30, 'title' => 'ویژگی کفی کفش', 'type' => 'checkbox', 'required' => true, 'values' => [3000 => 'ساده', 3001 => 'طبی', 3002 => 'قابل تعویض']]];
+
+        $this->assertSame([3001], ReadFromProduct::answers(new Product(['title' => 'کتونی طبی', 'description' => 'راحت و سبک.']), $insole)[30]);
+        $this->assertSame([3001], ReadFromProduct::answers(new Product(['title' => 'کتونی', 'description' => 'کفی طبی و زیره PU.']), $insole)[30]);
+        $this->assertArrayNotHasKey(30, ReadFromProduct::answers(new Product(['title' => 'کتونی', 'description' => 'رویه پارچه.']), $insole));
+    }
+
     public function test_the_shoes_own_answer_beats_its_words_and_its_words_beat_the_section(): void
     {
         $product = new Product(['title' => 'چکمه بلند', 'description' => 'با رویه چرم صنعتی و زیره لاستیکی.']);

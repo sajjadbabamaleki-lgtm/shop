@@ -88,6 +88,12 @@ class ReadFromProduct
         if (trim($title) === 'جنس' || trim($title) === 'جنس کفش') {
             return self::options($attribute, self::after($text, 'رویه').' '.self::after($text, 'جنس'));
         }
+        // «ویژگی کفی کفش»: a medical insole is said as «کفی طبی», and as often
+        // as «طبی» alone anywhere in the copy. The section's «ساده» stands only
+        // where the shoe's own words say nothing.
+        if ($has('کفی')) {
+            return self::options($attribute, ' '.self::after($text, 'کفی').' '.(self::contains($text, 'طبی') ? 'طبی ' : ''));
+        }
         if ($has('زیره') && ! $has('ارتفاع')) {
             return self::options($attribute, self::after($text, 'زیره'));
         }
