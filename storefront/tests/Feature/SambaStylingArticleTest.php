@@ -79,7 +79,8 @@ class SambaStylingArticleTest extends TestCase
         $this->assertSame(count($light), count(array_unique($light)));
 
         $size = array_column(Article::where('slug', 'اندازه-گرفتن-درست-سایز-پا-در-خانه')->firstOrFail()->shop_links, 'path');
-        $this->assertSame(['/size-guide', '/categories/sneaker'], $size);
+        // Later runs add more pages to it; these two must stay first.
+        $this->assertSame(['/size-guide', '/categories/sneaker'], array_slice($size, 0, 2));
 
         $this->seed([BranchSeeder::class, CatalogueSeeder::class]);
         // A link to another article is left out: in a fresh database the
